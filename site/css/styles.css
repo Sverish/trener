@@ -1247,6 +1247,14 @@ body.modal-open {
   box-shadow: 0 0 0 4px rgba(54, 89, 217, 0.14);
 }
 
+/* Убираем нативный крестик браузера, чтобы не было двух кнопок очистки */
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 .search-clear {
   position: absolute;
   right: 10px;
@@ -1269,7 +1277,7 @@ body.modal-open {
 }
 
 .catalog-filters.searching .filter-row {
-  display: none;
+  display: flex;
 }
 
 .catalog-search-status {

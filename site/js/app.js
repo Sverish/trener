@@ -433,53 +433,54 @@ function normalizeSearchText(text) {
 }
 
 /**
- * Поиск по названиям разделов, тем и подтем по всему каталогу.
+ * Поиск по названиям разделов, тем и подтем только в выбранном предмете и классе.
  * Возвращает список групп: subject → course → grade → sections с отфильтрованными темами.
  */
 function searchCatalog(query) {
   const q = normalizeSearchText(query);
   if (!q) return [];
+  const subject = getSelectedSubject();
+  if (!subject) return [];
+  const gradeNumber = Number(state.selectedGrade);
   const results = [];
 
-  for (const subject of getSubjects()) {
-    for (const course of subject.courses || []) {
-      for (const grade of course.grades || []) {
-        const matchedSections = [];
+  for (const course of subject.courses || []) {
+    const grade = (course.grades || []).find((g) => Number(g.grade) === gradeNumber);
+    if (!grade) continue;
+    const matchedSections = [];
 
-        for (const section of grade.sections || []) {
-          const sectionMatched = normalizeSearchText(section.title).includes(q);
-          const topics = [];
+    for (const section of grade.sections || []) {
+      const sectionMatched = normalizeSearchText(section.title).includes(q);
+      const topics = [];
 
-          for (const topic of sectionTopics(section)) {
-            const subtopics = topicSubtopics(topic);
-            const topicMatched = normalizeSearchText(topic.title).includes(q);
+      for (const topic of sectionTopics(section)) {
+        const subtopics = topicSubtopics(topic);
+        const topicMatched = normalizeSearchText(topic.title).includes(q);
 
-            if (subtopics.length === 0) {
-              if (sectionMatched || topicMatched) {
-                topics.push({ topic, subtopicsOverride: [] });
-              }
-              continue;
-            }
-
-            if (sectionMatched || topicMatched) {
-              topics.push({ topic, subtopicsOverride: null });
-            } else {
-              const matchedSubtopics = subtopics.filter((sub) =>
-                normalizeSearchText(sub.title).includes(q)
-              );
-              if (matchedSubtopics.length) {
-                topics.push({ topic, subtopicsOverride: matchedSubtopics });
-              }
-            }
+        if (subtopics.length === 0) {
+          if (sectionMatched || topicMatched) {
+            topics.push({ topic, subtopicsOverride: [] });
           }
-
-          if (topics.length) matchedSections.push({ section, topics });
+          continue;
         }
 
-        if (matchedSections.length) {
-          results.push({ subject, course, grade, matchedSections });
+        if (sectionMatched || topicMatched) {
+          topics.push({ topic, subtopicsOverride: null });
+        } else {
+          const matchedSubtopics = subtopics.filter((sub) =>
+            normalizeSearchText(sub.title).includes(q)
+          );
+          if (matchedSubtopics.length) {
+            topics.push({ topic, subtopicsOverride: matchedSubtopics });
+          }
         }
       }
+
+      if (topics.length) matchedSections.push({ section, topics });
+    }
+
+    if (matchedSections.length) {
+      results.push({ subject, course, grade, matchedSections });
     }
   }
   return results;
@@ -488,20 +489,24 @@ function searchCatalog(query) {
 function renderSearchResults() {
   const q = state.searchQuery.trim();
   const results = searchCatalog(q);
+  const subject = getSelectedSubject();
+  const gradeNumber = Number(state.selectedGrade);
+  const context = subject ? `${subject.title}, ${gradeNumber} класс` : 'выбранный класс';
+
   if (!results.length) {
-    els.catalogList.append(makeEl('p', 'catalog-empty', `По запросу «${q}» ничего не найдено.`));
+    els.catalogList.append(makeEl('p', 'catalog-empty', `По запросу «${q}» в выбранном классе (${context}) ничего не найдено.`));
     return;
   }
 
   let foundSections = 0;
-  results.forEach(({ subject, course, grade, matchedSections }) => {
+  results.forEach(({ subject: resSubject, course, grade, matchedSections }) => {
     foundSections += matchedSections.length;
     const sectionEls = matchedSections.map(({ section, topics }) =>
       buildSectionBlock(section, grade.grade, { forceOpen: true, topicsOverride: topics })
     );
-    els.catalogList.append(buildCourseGroup(subject.title, course, grade, sectionEls));
+    els.catalogList.append(buildCourseGroup(resSubject.title, course, grade, sectionEls));
   });
-  els.catalogList.prepend(makeEl('p', 'catalog-search-status', `Результаты поиска по всему каталогу: найдено разделов — ${foundSections}.`));
+  els.catalogList.prepend(makeEl('p', 'catalog-search-status', `Результаты поиска (${context}): найдено разделов — ${foundSections}.`));
 }
 
 function renderCatalog() {
@@ -515,9 +520,8 @@ function renderCatalog() {
 }
 
 function updateSearchUI() {
-  const hasQuery = Boolean(state.searchQuery.trim());
   els.searchClearBtn.hidden = !state.searchQuery;
-  els.catalogFilters.classList.toggle('searching', hasQuery);
+  els.catalogFilters.classList.toggle('searching', Boolean(state.searchQuery.trim()));
 }
 
 els.catalogSearch.addEventListener('input', () => {
