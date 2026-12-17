@@ -1,0 +1,318 @@
+# План разработки бэкенда «Тренажёр» (версия после ревью)
+
+- **Дата:** 17.12.2026
+- **Статус:** согласованный план, код ещё не пишется
+- **История:** черновик проверен независимым ревьюером; обязательные правки (см. раздел 12) внесены в план. Итог — этот документ.
+
+---
+
+## 1. Что есть сейчас
+
+- `server/server.js` — один файл на встроенном `node:http`: статика `site/` + `/api/health`, `/api/catalog`, `/api/topics/:id`, `/api/last-answers/:id`, `/api/answer`, `/api/reset`.
+- `server/checker.js` — проверка `answer_rule: "roots"`.
+- Прогресс — один общий профиль `default` в `server/data/progress.json`.
+- Контент — JSON в `site/data/**`; ответы/решения не отдаются статикой и публичным API.
+- Тесты — `node:test` (`tests/checker.test.js`, `tests/qa/*.test.js`), внешних зависимостей нет.
+- Ограничения: нет аккаунтов/ролей, один пользователь, JSON-файл не годится для нагрузки, открыт `/api/reset`, нет CI/деплоя/бэкапов/валидации контента по схеме.
+
+## 2. Цели и границы этапа «бэкенд»
+
+**Входит:**
+1. Аккаунты: регистрация учеников, вход, выход, смена пароля, удаление аккаунта; роль `tutor` выдаётся администратором (скрипт), не публичной регистрацией.
+2. Персональный прогресс в БД: попытки, статистика, последние ответы привязаны к пользователю; изоляция данных между учениками.
+3. Связка «репетитор → ученики» через одноразовые инвайт-коды и её отзыв с обеих сторон; просмотр прогресса только связанных учеников.
+4. Версионированный API `/api/v1`, Zod-валидация входов, DTO-ответы без `answer`/`solution`, удаление публичного `/api/reset`.
+5. Безопасность интернет-версии: scrypt, cookie-сессии, Origin/CSRF, rate limit, security headers/CSP, HTTPS за прокси, приватность и retention.
+6. Тесты (unit + integration на временной БД), миграции, CI, конфигурация через env, ранний smoke-деплой.
+7. Готовность к эксплуатации: VPS в РФ + Docker Compose + постоянный диск для SQLite, бэкапы и восстановление.
+
+**Не входит (позже):**
+- ОГЭ-варианты, генераторы, справочник, новые типы заданий.
+- Домашние задания/расписание/оплаты в кабинете репетитора.
+- Восстановление пароля по email, OAuth, уведомления, админка контента.
+
+## 3. Зафиксированные архитектурные решения
+
+### 3.1. Платформа и версии
+| Слой | Решение | Обоснование / ограничения |
+|---|---|---|
+| Runtime | **Node.js 26.x**, версия фиксируется в `.node-version` (локально проверено 26.15), `engines.node: ">=26 <27"`, Docker `node:26.15-slim` (точный тег проверить при сборке), CI — `node-version-file` | `node:sqlite`, Fastify 5 и встроенный `--env-file` требуют современной версии; одна версия для локали, Docker и CI |
+| Язык | JavaScript CommonJS + JSDoc, `// @ts-check` в новых серверных файлах | без сборки и транспиляции; в CI — `tsc --noEmit --allowJs --checkJs` (devDependency), ошибки типов ловятся без изменения рантайма |
+| HTTP | **Fastify 5** + `@fastify/static`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/rate-limit`; **`fastify-type-provider-zod`** для схем роутов | зрелые плагины безопасности; Zod используется и для HTTP, и для контента; один `setErrorHandler` и один формат ошибок; ответы отдаются только через allowlist-DTO |
+| Валидация | **Zod** | входные данные API, параметры, контент `catalog.json`/банков; Zod сам не вырезает поля ответа — DTO формируются явно |
+| БД | **SQLite (встроенный `node:sqlite`, `DatabaseSync`)** — один инстанс приложения | без внешних сервисов и нативных сборок; синхронный API допустим при одном инстансе и нагрузке класса; кластеризацию не используем |
+| Пароли | `node:crypto.scrypt` (async) с OWASP-параметрами: `N=2^17=131072, r=8, p=1`, `keylen=64`, `maxmem=256*1024*1024`; формат `scrypt$v=1$N$r$p$salt_b64$hash_b64` | при N≥2^16 дефолтный `maxmem` 32 МиБ даёт ошибку — задаём явно; лимит пароля 128 символов; `timingSafeEqual` по буферам ключа; при смене параметров — перехеширование при входе |
+| Сессии | Серверные сессии в БД; случайный токен 32 байта в HttpOnly-cookie, в БД только SHA-256 хеш токена | отзыв сессий, смена пароля/блокировка; без JWT |
+| Тесты | `node:test` + `fastify.inject()` + временная SQLite в tmp | без новых фреймворков; интеграционные тесты не требуют реального порта |
+| Логи | `pino` (в составе Fastify) + redaction | структурные логи; без cookie, authorization, паролей, кодов инвайтов, полных ответов |
+
+**Отказ от «лёгкого перехода на Postgres»:** код и миграции пишутся под SQLite. Переход на PostgreSQL при необходимости — отдельный этап с новыми миграциями и реализацией репозиториев, а не «тот же слой без изменений».
+
+### 3.2. Хостинг, БД и приватность (решается до этапа B)
+- **Целевой хостинг:** VPS или контейнерный хостинг **в РФ** с постоянным диском (volume), Docker Compose: приложение + reverse proxy (Caddy/Nginx) с HTTPS; порт приложения наружу не публикуется.
+- **SQLite-файл** — на постоянном volume (`server/data/trener.sqlite`); бесплатные PaaS с эфемерным диском не подходят (данные пропадут).
+- **Персональные данные:** минимум (логин, ник `display_name`, ответы, время); без ФИО и email в MVP; в интерфейсе и документации рекомендовать ник, а не настоящее имя. До публичного запуска: страница политики обработки ПДн и согласие (для несовершеннолетних — с участием родителя/законного представителя), `DELETE /api/v1/me` для удаления/анонимизации, retention: попытки хранятся пока аккаунт активен (или 12 месяцев после последней активности), логи — 30 дней, IP не хранить в БД; бэкапы — с правами 0600, вне web-root, с ограниченным сроком хранения.
+
+### 3.3. Границы данных: контент vs пользовательские данные
+- **Контент** остаётся в Git: JSON `site/data/**` по `docs/api/content-schema.md`; при старте сервер валидирует Zod-схемой (ссылочная целостность каталог↔банки, уникальность `task.id`, `answer` парсится `checker`, `dataFile` внутри `site/data`), строит индексы `Map<subtopicId, bank>` и `Map<taskId, task>` и падает при ошибке (fail fast). В CI — `npm run validate:content`.
+- **Пользовательские данные** (аккаунты, сессии, попытки, связи, инвайты) — только в БД. Контент в БД не копируется.
+- Статика `site/` раздаётся Fastify; `site/data/**` закрыт через `allowedPath`/явный запрет в плагине статики и покрыт тестами (`/data/...`, `%2e%2e`, `..%2f`, `\`); если перед приложением стоит Caddy/Nginx — запрет дублируется в прокси.
+
+### 3.4. Модель данных (SQLite)
+
+Все временные метки — **ISO 8601 UTC-строки, сформированные в JS** (`new Date().toISOString()`); SQLite `datetime('now')` не используется, сравнение строк корректно. Сортировка попыток — по `id DESC` (не по `created_at`).
+
+```sql
+PRAGMA foreign_keys = ON;       -- на каждом соединении
+PRAGMA journal_mode = WAL;
+PRAGMA busy_timeout = 5000;
+
+users
+  id TEXT PRIMARY KEY
+  login TEXT UNIQUE NOT NULL              -- нормализованный: NFKC + lower, ^[a-z0-9_.-]{3,32}$
+  display_name TEXT NOT NULL CHECK (length(display_name) BETWEEN 1 AND 64)
+  role TEXT NOT NULL CHECK (role IN ('student','tutor'))
+  password_hash TEXT NOT NULL
+  created_at TEXT NOT NULL
+  disabled_at TEXT NULL
+  CHECK (login = lower(login))
+
+sessions
+  token_hash TEXT PRIMARY KEY             -- sha256(случайный токен cookie)
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE
+  created_at TEXT NOT NULL                -- абсолютный срок: created_at + 90 дней
+  expires_at TEXT NOT NULL                -- скользящий: last_seen + 30 дней
+  last_seen_at TEXT NOT NULL
+  INDEX sessions_user_idx (user_id)
+  INDEX sessions_expires_idx (expires_at)
+
+attempts
+  id INTEGER PRIMARY KEY AUTOINCREMENT
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE
+  subtopic_id TEXT NOT NULL CHECK (length(subtopic_id) BETWEEN 1 AND 100)
+  task_id TEXT NOT NULL CHECK (length(task_id) BETWEEN 1 AND 100)
+  answer TEXT NOT NULL CHECK (length(answer) <= 300)
+  correct INTEGER NOT NULL CHECK (correct IN (0,1))
+  created_at TEXT NOT NULL
+  INDEX attempts_user_topic_idx (user_id, subtopic_id, created_at)
+  INDEX attempts_user_topic_task_idx (user_id, subtopic_id, task_id, id)
+
+tutor_students
+  tutor_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE
+  student_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE
+  created_at TEXT NOT NULL
+  PRIMARY KEY (tutor_id, student_id)
+  CHECK (tutor_id <> student_id)
+  INDEX tutor_students_student_idx (student_id)
+
+invite_codes
+  id TEXT PRIMARY KEY
+  code_hash TEXT UNIQUE NOT NULL          -- sha256(код), сам код показывается один раз
+  tutor_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE
+  created_at TEXT NOT NULL
+  expires_at TEXT NOT NULL
+  used_by TEXT NULL REFERENCES users(id) ON DELETE SET NULL
+  used_at TEXT NULL
+  INDEX invite_codes_tutor_idx (tutor_id)
+```
+
+- **Прогресс/статистика** не дублируются: считаются SQL-агрегацией по `attempts`, как сейчас, но **только по текущим заданиям темы** (неизвестные `task_id` из старых попыток не попадают в `byTask` и не завышают `tasksSolved`/`tasksInBank`).
+- **Инвайт — атомарно:** в одной транзакции `UPDATE invite_codes SET used_by=?, used_at=? WHERE code_hash=? AND used_by IS NULL AND expires_at > ?` (ISO-время из JS), проверить `changes === 1`, затем `INSERT INTO tutor_students ...`; иначе откат и ошибка `409/410`. Есть тест на повторное использование и конкурентный захват.
+- **Очистка:** при старте и по таймеру (раз в час) удалять истёкшие сессии и просроченные неиспользованные инвайты; проверка сессии делает JOIN с `users` и отклоняет `disabled_at IS NOT NULL`. Абсолютный срок сессии 90 дней, скользящий — 30 дней; при продлении cookie переустанавливается с тем же `Max-Age`.
+- **Миграции:** SQL-файлы `server/db/migrations/001_init.sql`, … + таблица `schema_version`; применение в `BEGIN IMMEDIATE` в транзакции; идемпотентность (повторный запуск ничего не делает) и тест «с нуля + повторно». ORM не используем; параметризованные запросы в репозиториях.
+- **Логин:** нормализуется NFKC + lower, допустимы только `[a-z0-9_.-]{3,32}` (кириллица/пробелы отклоняются с понятной ошибкой 400). `display_name` — отдельное отображаемое имя (ник).
+- **Пароли:** `scrypt` с форматом и параметрами из 3.1; при входе, если параметры хеша устарели, хеш пересчитывается.
+- **Аудит:** структурные события `login_ok`, `login_fail`, `password_changed`, `invite_created`, `invite_used`, `link_removed`, `account_deleted` с `requestId` и `userId` (где есть), без логина/пароля/кода инвайта/тела ответа.
+
+### 3.5. Аутентификация, роли, доступ
+
+- **Регистрация:** публичная — только роль `student` (`login`, `password` 8–128 символов, `display_name`). **Роль `tutor`** создаётся администратором скриптом `scripts/create-user.js --role tutor --login ... --name ...` (или через env при первом запуске); публичная регистрация `tutor` запрещена. Пароль генерируется/задаётся, выводится один раз.
+- **Вход:** проверка логина/пароля; при успехе создаётся сессия и ставится cookie:
+  - prod: `__Host-trener_sid=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=...`;
+  - dev: `trener_sid` без `Secure`/префикса; значения из env `COOKIE_SECURE`/`NODE_ENV`; `COOKIE_SECURE=false` в production запрещён (fail fast, кроме явного `ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST=1`).
+- **Выход:** `POST /api/v1/auth/logout` (POST, удаляет сессию в БД и очищает cookie с теми же атрибутами) → 204.
+- **Смена пароля:** `POST /api/v1/auth/password` (текущий пароль + новый); удаляет все сессии пользователя, кроме текущей.
+- **Профиль:** `PATCH /api/v1/me` (только `display_name`), `DELETE /api/v1/me` (подтверждение паролем; каскадно удаляет попытки/сессии/связи/инвайты, чистит cookie).
+- **Восстановление пароля:** без email; администратор запускает `scripts/reset-password.js <login>` — генерирует временный пароль, инвалидирует все сессии, выводит пароль один раз. Smoke-тест на фикстуре.
+- **CSRF/Origin:** для всех не-GET запросов обязательны `Content-Type: application/json` (иначе 415) и заголовок `Origin` (или `Referer`), совпадающий с `PUBLIC_ORIGIN` из конфига; если оба отсутствуют или не совпадают — 403 fail closed. CORS не подключаем (same-origin).
+- **Rate limit** (in-memory, один инстанс; лимиты из env, для тестов уменьшаются):
+  - вход: жёсткий лимит по `IP + login` (например, 10/15 мин) и мягкий по IP (например, 50/15 мин), чтобы школьный NAT не блокировал весь класс; после неудач — задержка/блокировка по аккаунту;
+  - регистрация: по IP (например, 10/час);
+  - ответы: 120/мин на пользователя;
+  - инвайты: 10/час на репетитора, принятие инвайта — 10/час на ученика.
+  - 429 возвращается в общем конверте ошибок.
+- **trustProxy:** `TRUST_PROXY` — число хопов (0 по умолчанию) или список доверенных CIDR; `true` запрещён. Приложение слушает `127.0.0.1`/внутренний интерфейс Docker, наружу смотрит только reverse proxy. Тест: поддельный `X-Forwarded-For` не влияет на лимиты при неверной настройке.
+- **Роли и доступ:** студент не может вызывать `/tutor/*` (403); репетитор видит только связанных учеников; несвязанный `studentId` → 404 (не раскрываем существование); проверка связи на каждом запросе. Отвязка: `DELETE /api/v1/tutor/students/:studentId` (репетитор) и `DELETE /api/v1/me/tutors/:tutorId` (ученик).
+
+### 3.6. API `/api/v1`
+
+**Публичные (без сессии):**
+- `GET /api/v1/health` — liveness `{ ok: true, time }` без обращения к БД; `GET /api/v1/ready` — readiness с `SELECT 1`, при недоступной БД 503 (без деталей и версий).
+- `GET /api/v1/catalog` — каталог с `taskCount` (без персональных данных, можно кэшировать).
+- `GET /api/v1/topics/:subtopicId` — **только контент**: `{ topic, tasks: [{ id, statement, difficulty, hint }] }`; никаких `progress`/`lastAnswers`/`answer`/`solution`; кэшируемый ответ без `Vary: Cookie`.
+- `POST /api/v1/auth/register` (201), `POST /api/v1/auth/login` (200), `POST /api/v1/auth/logout` (204).
+
+**Требуют сессию (`401` без неё):**
+- `GET /api/v1/me` — профиль `{ id, login, displayName, role }`.
+- `POST /api/v1/auth/password`, `PATCH /api/v1/me`, `DELETE /api/v1/me` (204).
+- `GET /api/v1/me/topics/:subtopicId` — персональные данные темы: `{ stats, progress, lastAnswers }`; заголовки `Cache-Control: private, no-store`, `Vary: Cookie` (тест заголовков). Если тема/подтема не найдена — 404.
+- `POST /api/v1/answer` — `{ subtopicId, taskId, answer }` (лимит тела 2 КБ, строки по Zod-лимитам: answer ≤ 300 и т.д.); проверка на сервере, запись попытки за `user_id`; ответ: `{ taskId, correct, reason, stats, progress }` — **`correctAnswer` и `solution` не возвращаются никогда, даже под флагом**. `reason`: `null | "empty" | "unparseable" | "wrong"`. Для анонима — 401.
+- `GET /api/v1/tutor/students?limit=&offset=` — связанные ученики (только `tutor`; пагинация, сортировка по `display_name`/`created_at`).
+- `POST /api/v1/tutor/invites` — создать инвайт `{ expiresInDays?: 1..30, default 7 }`, ответ 201 с кодом один раз; `GET /api/v1/tutor/invites` (список без кодов), `DELETE /api/v1/tutor/invites/:id` (отозвать неиспользованный).
+- `POST /api/v1/me/invite` — принять код (только `student`; тело ≤ 64 байт); 200 `{ tutor: { id, displayName } }`; ошибки: 404/409/410 для неизвестного/использованного/истёкшего.
+- `GET /api/v1/tutor/students/:studentId/progress?subtopicId=...` — только для связанного ученика: `{ stats, progress, lastAnswers }`; `no-store`.
+
+**Единый формат ошибок** (`setErrorHandler` + `setNotFoundHandler` + `errorResponseBuilder` rate-limit):
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Кратко для пользователя", "details": { } }, "requestId": "req-…" }
+```
+Статусы: 400 валидация; 401 нет/просрочена сессия; 403 роль/Origin/CSRF; 404 не найдено/несвязанный ученик; 409 дубликат логина/инвайт уже использован; 410 инвайт истёк; 413 слишком большое тело; 415 неверный Content-Type; 429 лимит; 500 без стектрейсов и путей. `details` — только безопасные поля.
+
+**Переход со старых `/api/*`:**
+
+| Старый путь | Что делаем | Когда удаляем |
+|---|---|---|
+| `/api/health` | оставить алиасом `/api/v1/health` для мониторинга | не удалять (или перенаправить документацию) |
+| `/api/catalog` | read-only алиас на `/api/v1/catalog` | после релиза фронтенда с v1 |
+| `/api/topics/:id` | алиас: контент + **нулевые** `stats`/`progress` (не `null`) и пустой `lastAnswers` для совместимости; без `Cache-Control`-утечек | после релиза фронтенда с v1 |
+| `/api/last-answers/:id` | убрать; фронтенд берёт из `/api/v1/me/topics/:id` | сразу при обновлении фронтенда |
+| `/api/answer` | внутренний алиас на `/api/v1/answer` с требованием сессии (без HTTP-redirect); старый анонимный фронт до релиза не совместим — обновляем одновременно | после релиза фронтенда с v1 |
+| `/api/reset` | **удалить из публичного API**; маршрут существует только в тестовом app-builder (`buildApp({ test: true })` / `NODE_ENV==='test'`) и не регистрируется в production | сразу |
+
+Важно: анонимный `GET /api/v1/topics/:id` (и временный старый алиас) отдаёт нулевую статистику той же формы (`score: 0, totalAttempts: 0, correctAttempts: 0, tasksInBank: N, tasksSolved: 0, tasksCorrect: 0`), чтобы текущий фронтенд не падал на `stats === null`.
+
+### 3.7. Что переписывается в тестах и QA при переходе
+- `server/server.js` разбивается на `app.js` (factory) + `server.js` (запуск); тестовый builder — без `/api/reset` в prod-сборке.
+- Переписываются: `tests/qa/helpers.js`, `tests/qa/api.test.js`, `tests/qa/persistence.test.js`, `tests/qa/live-check.js`, `tests/qa/browser-scenario.playwright.js` — на `app.inject`/временную БД, либо на запуск с `NODE_ENV=test` и тестовым маршрутом сброса. `tests/checker.test.js` и `tests/qa/checker.test.js` остаются.
+- `package.json`: `"test": "node --test tests/"` (или явные globs, включая `tests/api/*.test.js` и `tests/qa/*.test.js`); отдельный `npm run validate:content`; CI вызывает оба + `tsc --checkJs`.
+- `browser-scenario.playwright.js` в CI не должен молча пропускаться: job ставит Playwright, поднимает сервер с тестовой БД и отдельным портом, сценарий обновляется под вход/регистрацию.
+
+### 3.8. Безопасность и заголовки
+- **CSP (helmet):**
+  `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`.
+  Для этого до включения CSP убрать inline `style="--score: 0"` из `site/index.html` (перенести в CSS), favicon `data:` разрешён через `img-src`. `upgrade-insecure-requests` в dev отключить/проверить, чтобы не ломать локальный HTTP. Проверка CSP — в браузерном тесте уже на этапе A/B.
+- Дополнительно: `@fastify/helmet` (X-Content-Type-Options, Referrer-Policy, frameguard), отключить `x-powered-by`.
+- Cookie: `HttpOnly`, `SameSite=Lax`, `Secure` в prod, `__Host-` префикс в prod; не логировать.
+- Логи pino: redaction `req.headers.cookie`, `req.headers.authorization`, `set-cookie`; не логировать тело запросов и ответы целиком.
+- XSS: весь пользовательский контент (`display_name`, ответы) в UI — только через `textContent`/безопасные узлы; тест XSS на `display_name`.
+- Бэкапы: `node:sqlite` `backup()` в отдельный файл с правами 0600 вне web-root; расписание — внешний cron хоста/контейнера (в slim-образе cron нет); офсайт-копия; описанный runbook восстановления; smoke-тест «бэкап → восстановление на временной БД».
+- Секреты — только env (`.env.example` в репо, `.env` в `.gitignore`); загрузка через `process.loadEnvFile()`/`--env-file` без dotenv.
+- `npm audit`/фиксация `package-lock.json`; версии зависимостей закрепляются.
+
+### 3.9. Деплой и эксплуатация
+- `Dockerfile`: `node:26.15-slim` (точный тег проверить), non-root пользователь `node` (uid 1000), каталог данных с корректными правами; `docker-compose.yml`: сервис `app` (порт только во внутренней сети/127.0.0.1), `caddy` (HTTPS, reverse proxy, volume для сертификатов), named volume для SQLite.
+- Graceful shutdown: по SIGTERM/SIGINT — `fastify.close()`, затем `db.close()` (checkpoint WAL); таймаут принудительного выхода.
+- Docker `HEALTHCHECK` через `node -e "fetch('http://127.0.0.1:3000/api/v1/health').then(...)"` (в slim нет curl); ротация логов Docker.
+- **Ранний smoke-деплой — уже на этапе B:** проверить, что volume переживает рестарт, HTTPS-куки работают за прокси, `trustProxy`/Origin настроены, приложение недоступно напрямую снаружи.
+- Бэкапы и восстановление — на этапе F, но скрипт `backup-db.js` и тест восстановления делаются вместе с БД (этап B).
+
+### 3.10. Конфигурация (`.env.example`)
+```
+NODE_ENV=development
+PORT=3000
+HOST=127.0.0.1
+DATABASE_PATH=server/data/trener.sqlite
+PUBLIC_ORIGIN=http://localhost:3000
+COOKIE_SECURE=false
+SESSION_IDLE_DAYS=30
+SESSION_ABSOLUTE_DAYS=90
+TRUST_PROXY=0              # число хопов или CIDR; never true
+LOG_LEVEL=info
+RATE_LIMIT_LOGIN_IP_LOGIN=10
+RATE_LIMIT_LOGIN_IP=50
+RATE_LIMIT_REGISTER_IP=10
+RATE_LIMIT_ANSWER_USER=120
+RATE_LIMIT_INVITES_USER=10
+```
+В production: `COOKIE_SECURE=true`, `TRUST_PROXY` по факту прокси, `PUBLIC_ORIGIN` — реальный HTTPS-домен; неверные комбинации (например, `COOKIE_SECURE=false` в prod) — fail fast.
+
+### 3.11. Структура каталогов сервера (план)
+```
+server/
+├── server.js                 # загрузка env, сборка app, listen, graceful shutdown
+├── app.js                    # buildApp({ test?: boolean }): плагины, роуты, статика, error handlers
+├── config.js                 # чтение и валидация env (Zod)
+├── db/
+│   ├── connection.js         # DatabaseSync, PRAGMA foreign_keys/WAL/busy_timeout
+│   ├── migrate.js            # BEGIN IMMEDIATE, schema_version, идемпотентность
+│   ├── migrations/001_init.sql
+│   └── repositories/{users,sessions,attempts,links,invites}.js
+├── auth/{password.js,sessions.js,guards.js}
+├── routes/{auth,catalog,topics,answers,me,tutor}.js
+├── content/{load.js,validate.js,schemas.js,index.js}
+├── checker.js
+├── dto.js                    # allowlist-DTO ответов
+└── data/                     # SQLite, .gitignore
+tests/{checker.test.js, api/*.test.js, content/*.test.js}
+tests/qa/*                    # переписываются под новое API
+scripts/{build-catalog.js, validate-content.js, create-user.js, reset-password.js, backup-db.js, import-progress.js}
+```
+
+### 3.12. Тестирование и CI
+- **Unit:** `checker.js`; пароли (verify, смена параметров/перехеширование, `maxmem`, лимит длины); нормализация логина; Zod-схемы контента; DTO не содержит `answer`/`solution`.
+- **Integration (`app.inject` + временная БД):**
+  - регистрация/логин/логаут, 201/204, дубликат логина 409, неверный пароль 401;
+  - атрибуты cookie (`HttpOnly`, `SameSite=Lax`, `Secure` в prod-режиме, `__Host-`), истечение/отзыв сессии, logout, `disabled_at`, смена пароля инвалидирует другие сессии;
+  - Origin/CSRF: cross-origin POST → 403, без Origin/Referer → 403, не-JSON Content-Type → 415;
+  - rate limit: `IP+login`, IP-лимит, 429 в едином конверте; поддельный X-Forwarded-For при `TRUST_PROXY=0/1`;
+  - изоляция прогресса двух учеников, `stats`/`progress`/`lastAnswers` только для своих попыток; анонимный `/api/v1/topics/:id` → нулевая статистика в старом алиасе и без персональных данных; заголовки `private, no-store`/`Vary: Cookie` у `/me/*`;
+  - инвайты: создание/список/отзыв, истёкший/использованный/повторный/конкурентный захват, привязка и отвязка с двух сторон, IDOR (чужой ученик → 404), `student` на `/tutor/*` → 403;
+  - `DELETE /api/v1/me` удаляет данные; `reset` отсутствует в prod-приложении (fail fast при попытке включить тестовый флаг вне test);
+  - в публичных ответах и логах нет `answer`/`solution`/паролей/cookie/кодов инвайтов;
+  - миграции: с нуля + повторный запуск идемпотентен; backup/restore smoke;
+  - валидация контента: битые ссылки, дубли ID, `answer` не парсится чекером, `dataFile` вне `site/data`.
+- **CI (GitHub Actions):** Node из `.node-version`; `npm ci`; `npm run validate:content`; `npm run typecheck` (`tsc --noEmit --allowJs --checkJs`); `npm test` (unit + integration + QA static/api); job с Playwright (поднять сервер с тестовой БД, обновить сценарий под логин/регистрацию, не пропускать молча); `npm audit --omit=dev` (информационно/по политике).
+- **QA-документация:** обновить `docs/qa/README.md`, `docs/api/rest.md`, `docs/api/content-schema.md` под v1 (включая форму ответа анонима и новые эндпоинты).
+
+### 3.13. Этапы работ (исправленный порядок)
+
+**Этап A — фундамент и контракт (безопасность сразу):**
+1. ADR-0003: хостинг в РФ (VPS/volume), SQLite + один инстанс, отказ от «лёгкого Postgres», Node 26.x, Fastify+Zod+node:sqlite, scrypt, единый формат ошибок.
+2. Каркас Fastify (`app.js` factory + `server.js`), `config.js` (Zod-валидация env), `.env.example`, `allowedPath` для статики, helmet/CSP (убрать inline `style` из `index.html`), Origin-проверка, `setErrorHandler`/`setNotFoundHandler`, DTO.
+3. Контент: Zod-схемы, валидатор `validate-content`, загрузка с индексами `Map`, fail fast.
+4. `/api/v1/health`, `/api/v1/ready`, `/api/v1/catalog`, `/api/v1/topics/:id` + временные алиасы `/api/health`, `/api/catalog`, `/api/topics/:id` (нулевые stats/progress); `tests/api/*`; CI (Node из файла, validate, typecheck, test); Dockerfile/compose скелет + ранний smoke-деплой на выбранный хостинг.
+5. Тестовый builder с `/api/reset` только для `test`; переписывание QA-хелперов на `app.inject`/временную БД начинается здесь.
+
+**Этап B — БД, аккаунты, сессии:**
+1. Миграция `001_init`, репозитории, PRAGMA, идемпотентные миграции, очистка сессий/инвайтов.
+2. `auth/register` (только student), `auth/login`, `auth/logout`, `me` (GET/PATCH/DELETE), `auth/password`; cookie/CSRF/rate limit/trustProxy; логи с redaction; скрипты `create-user.js`, `reset-password.js`, `backup-db.js` + тест восстановления.
+3. Интеграционные тесты всего из 3.12; CI зелёный; повторный smoke-деплой: volume, HTTPS-cookie, Origin, недоступность порта приложения снаружи.
+
+**Этап C — персональный прогресс и фронтенд:**
+1. `/api/v1/answer` (без `correctAnswer`/`solution`), `/api/v1/me/topics/:subtopicId` (`no-store`, `Vary: Cookie`), статистика только по текущим заданиям.
+2. Удаление `/api/reset` из публичного API; обновление `tests/qa/{helpers,api,persistence,live-check,browser-scenario}.js`; удаление старых алиасов после релиза фронтенда.
+3. Фронтенд: экран входа/регистрации/выхода, `credentials` same-origin, запрос персонального прогресса, отображение пользователя; при желании — скрипт `import-progress.js` для старого `progress.json` (опционально, с тестом на фикстуре).
+
+**Этап D — репетитор:**
+1. Инвайты (атомарный захват), список/отзыв, принятие учеником, отвязка с двух сторон, список учеников с пагинацией, просмотр прогресса связанного ученика; тесты IDOR/ролей.
+2. Минимальный UI репетитора (список учеников, инвайт-код, прогресс) — отдельной задачей.
+
+**Этап E — усиление и QA:**
+1. Playwright-сценарий в CI (логин, прохождение, итоговое окно, репетитор), проверка CSP в браузере, нагрузочный smoke (например, 50 учеников × ответы), проверка логов на отсутствие секретов.
+2. Политика ПДн/согласие, страница удаления аккаунта, retention-задачи (очистка старых логов/попыток по политике), финальный аудит безопасности.
+
+**Этап F — продакшен-эксплуатация:**
+1. Боевой VPS в РФ: Docker Compose + Caddy + HTTPS + volume, внешние бэкапы с ротацией и проверкой восстановления, мониторинг/алерты health, обновление и откат.
+2. При реальной необходимости перехода на PostgreSQL — отдельный проект: новые миграции/репозитории, тесты на обоих диалектах, перенос данных; «бесплатный PaaS без диска» не используем.
+
+### 3.14. Риски и открытые вопросы
+- **Выбор конкретного хостинга в РФ** и его стоимость/доступность — решить до этапа B (нужен VPS с Docker и постоянным диском).
+- **`node:sqlite`:** проверить стабильность API в закреплённой версии Node 26 на хостинге; при проблемах — `better-sqlite3` (нативная сборка) или отдельный проект на Postgres.
+- **Юридические требования 152-ФЗ/согласие несовершеннолетних:** нужна консультация/проверка перед публичным запуском; до этого — закрытый тестовый контур без реальных данных учеников.
+- **CSP и favicon/стили:** проверить, что после удаления inline `style` и с `img-src 'self' data:` страница работает без ошибок в браузере.
+- **Браузерные тесты в CI:** требуется установка Playwright и запуск сервера с тестовой БД; без этого job не считать успешным.
+- **Сложность для второго участника:** появление `npm install`/`package-lock.json`; зафиксировать версии и порядок запуска в README.
+
+---
+
+## 4. Что изменилось после ревью черновика
+
+Приняты и внесены в план обязательные правки ревьюера:
+1. **Версии и хостинг:** закреплён Node 26.x (`.node-version`, `engines`, Docker, CI); выбраны VPS в РФ + постоянный диск + SQLite; обещание «лёгкого перехода на Postgres» убрано, PostgreSQL — отдельный этап.
+2. **API и приватность:** `GET /api/v1/topics/:id` стал публичным только для контента; персональные `stats/progress/lastAnswers` вынесены в `/api/v1/me/topics/:id` с `private, no-store`, `Vary: Cookie`; для совместимости старый алиас отдаёт нулевую статистику (не `null`). `/answer` никогда не возвращает `correctAnswer`/`solution`.
+3. **Сброс и тесты:** `/api/reset` только в тестовом app-builder, в prod отсутствует и флаг `ALLOW_TEST_RESET` удалён; обновлён `npm test`, перечислены переписываемые QA-файлы, добавлена матрица старых `/api/*`.
+4. **Модель данных:** индексы и FK-каскады (`SET NULL` для `invite_codes.used_by`), CHECK-длины и `tutor_id <> student_id`, атомарный захват инвайта, единое UTC-время из JS, сортировка попыток по `id DESC`, очистка истёкших сессий/инвайтов, абсолютный срок сессии, нормализация логина `[a-z0-9_.-]`.
+5. **Аутентификация:** scrypt с OWASP-параметрами и явным `maxmem`, async; `trustProxy` числом/CIDR (не `true`), Origin fail-closed, обязательный JSON Content-Type, rate limit по `IP+login` и мягкий по IP, смена пароля/профиля/удаление аккаунта, отвязка, проверка `disabled_at`, скрипты создания тьютора и сброса пароля, запрет публичной регистрации тьютора.
+6. **Приватность:** хостинг данных в РФ, политика/согласие, retention, удаление аккаунта, рекомендации по `display_name`, бэкапы 0600.
+7. **Безопасность/CI/этапы:** CSP с `img-src 'self' data:` и удалением inline `style`, helmet/Origin/лимиты/валидатор контента/CI перенесены в этапы A–B, ранний smoke-деплой — в B, расширен список обязательных тестов (CSRF, cookie, сессии, IDOR, гонка инвайтов, XFF, заголовки кэша, DTO, миграции, backup/restore).
+8. **Zod↔Fastify:** зафиксирован `fastify-type-provider-zod`, allowlist-DTO, единый error handler; убраны опечатка и лишние обещания.
