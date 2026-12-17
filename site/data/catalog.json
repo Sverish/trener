@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "subjects": [
+    {
+      "id": "math",
+      "title": "Математика",
+      "courses": [
+        {
+          "id": "algebra",
+          "title": "Алгебра",
+          "grades": [
+            {
+              "grade": 8,
+              "sections": [
+                {
+                  "id": "math-8-uravneniya-i-sistemy",
+                  "title": "Уравнения и системы уравнений",
+                  "topics": [
+                    {
+                      "id": "math-8-uravneniya-i-sistemy-t01",
+                      "title": "Квадратное уравнение и его корни",
+                      "subtopics": [
+                        {
+                          "id": "math-8-uravneniya-i-sistemy-t01-s01",
+                          "title": "Неполные квадратные уравнения",
+                          "paragraphRef": "п. 20",
+                          "description": "Уравнения видов ax² + c = 0, ax² + bx = 0 и ax² = 0: нахождение корней и случаи, когда корней нет.",
+                          "dataFile": "math/8/algebra/uravneniya-i-sistemy.json"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

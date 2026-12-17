@@ -1,3 +1,4 @@
+// ID первой темы — запасной вариант для старых ссылок вида #/topic
 const SUBTOPIC_ID = 'math-8-uravneniya-i-sistemy-t01-s01';
 
 const els = {
@@ -5,10 +6,24 @@ const els = {
   error: document.getElementById('errorState'),
   errorText: document.getElementById('errorText'),
   retryBtn: document.getElementById('retryBtn'),
+  crumbRoot: document.getElementById('crumbRoot'),
+  crumbSep: document.getElementById('crumbSep'),
+  crumbCurrent: document.getElementById('crumbCurrent'),
+
+  catalogView: document.getElementById('catalogView'),
+  catalogList: document.getElementById('catalogList'),
+
+  topicView: document.getElementById('topicView'),
+  topicTitle: document.getElementById('topicTitle'),
+  topicMeta: document.getElementById('topicMeta'),
+  taskNavList: document.getElementById('taskNavList'),
+  topicProgress: document.getElementById('topicProgress'),
+
   taskView: document.getElementById('taskView'),
   taskCounter: document.getElementById('taskCounter'),
   taskNumber: document.getElementById('taskNumber'),
   difficulty: document.getElementById('difficulty'),
+  taskStatusNote: document.getElementById('taskStatusNote'),
   statement: document.getElementById('statement'),
   answerForm: document.getElementById('answerForm'),
   answerInput: document.getElementById('answerInput'),
@@ -20,9 +35,11 @@ const els = {
   feedbackAnswer: document.getElementById('feedbackAnswer'),
   solutionBox: document.getElementById('solutionBox'),
   nextBtn: document.getElementById('nextBtn'),
+
   showResultBtn: document.getElementById('showResultBtn'),
-  resetBtn: document.getElementById('resetBtn'),
+
   resultModal: document.getElementById('resultModal'),
+  modalSubtitle: document.getElementById('modalSubtitle'),
   modalCloseBtn: document.getElementById('modalCloseBtn'),
   modalCloseBtnBottom: document.getElementById('modalCloseBtnBottom'),
   modalErrorsBtn: document.getElementById('modalErrorsBtn'),
@@ -40,6 +57,8 @@ const DIFFICULTY_LABELS = {
 };
 
 const state = {
+  catalog: null,
+  route: { view: 'catalog', subtopicId: null },
   topic: null,
   tasks: [],
   progress: {},
@@ -68,23 +87,150 @@ async function api(path, options = {}) {
   return data;
 }
 
+function makeEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
 function showLoading() {
   els.loading.hidden = false;
   els.error.hidden = true;
-  els.taskView.hidden = true;
+  els.catalogView.hidden = true;
+  els.topicView.hidden = true;
 }
 
 function showError(message) {
   els.loading.hidden = true;
-  els.taskView.hidden = true;
+  els.catalogView.hidden = true;
+  els.topicView.hidden = true;
   els.error.hidden = false;
   els.errorText.textContent = message || 'Проверьте, что сервер запущен, и обновите страницу.';
 }
 
-function totalTasks() {
-  const stats = state.stats || {};
-  return Number(stats.tasksInBank || state.tasks.length || 0);
+function setBreadcrumbs(root, current) {
+  els.crumbRoot.textContent = root;
+  if (current) {
+    els.crumbSep.hidden = false;
+    els.crumbCurrent.hidden = false;
+    els.crumbCurrent.textContent = current;
+  } else {
+    els.crumbSep.hidden = true;
+    els.crumbCurrent.hidden = true;
+    els.crumbCurrent.textContent = '';
+  }
 }
+
+// ---------------------------------------------------------------------------
+// Каталог тем
+// ---------------------------------------------------------------------------
+
+function findSubtopicMeta(subtopicId) {
+  if (!state.catalog || !Array.isArray(state.catalog.subjects)) return null;
+  for (const subject of state.catalog.subjects) {
+    for (const course of subject.courses || []) {
+      for (const grade of course.grades || []) {
+        for (const section of grade.sections || []) {
+          for (const topic of section.topics || []) {
+            for (const subtopic of topic.subtopics || []) {
+              if (subtopic.id === subtopicId) {
+                return { subject, course, grade, section, topic, subtopic };
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function renderCatalog() {
+  els.catalogList.innerHTML = '';
+  const subjects = (state.catalog && state.catalog.subjects) || [];
+
+  if (!subjects.length) {
+    els.catalogList.append(makeEl('p', 'catalog-empty', 'Каталог тем пока пуст.'));
+    return;
+  }
+
+  for (const subject of subjects) {
+    for (const course of subject.courses || []) {
+      for (const grade of course.grades || []) {
+        for (const section of grade.sections || []) {
+          for (const topic of section.topics || []) {
+            for (const subtopic of topic.subtopics || []) {
+              const group = makeEl('div', 'catalog-group');
+              const head = makeEl('div', 'catalog-group-head');
+              head.append(
+                makeEl('span', 'catalog-subject', subject.title),
+                makeEl('span', 'catalog-course', `${course.title} · ${grade.grade} класс`)
+              );
+              group.append(head);
+
+              const sectionTitle = makeEl('div', 'catalog-section-title', section.title);
+              const topicTitle = makeEl('div', 'catalog-topic-title', topic.title);
+              group.append(sectionTitle, topicTitle);
+
+              const cards = makeEl('div', 'catalog-cards');
+              const count = Number(subtopic.taskCount || 0);
+
+              if (count > 0) {
+                const card = makeEl('a', 'topic-card');
+                card.href = `#/topic/${encodeURIComponent(subtopic.id)}`;
+                const top = makeEl('div', 'topic-card-top');
+                top.append(
+                  makeEl('span', 'badge', `${grade.grade} класс`),
+                  makeEl('span', 'topic-card-count', `${count} заданий`)
+                );
+                const title = makeEl('h3', 'topic-card-title', subtopic.title);
+                const desc = makeEl('p', 'topic-card-desc', subtopic.description || '');
+                const footer = makeEl('div', 'topic-card-footer');
+                footer.append(
+                  makeEl('span', 'topic-card-paragraph', subtopic.paragraphRef || ''),
+                  makeEl('span', 'topic-card-go', 'Перейти к заданиям →')
+                );
+                card.append(top, title, desc, footer);
+                cards.append(card);
+              } else {
+                const card = makeEl('div', 'topic-card topic-card-disabled');
+                card.append(
+                  makeEl('h3', 'topic-card-title', subtopic.title),
+                  makeEl('p', 'topic-card-desc', 'Задания по этой теме ещё готовятся.')
+                );
+                cards.append(card);
+              }
+              group.append(cards);
+              els.catalogList.append(group);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+async function renderCatalogRoute() {
+  showLoading();
+  setBreadcrumbs('Каталог тем', null);
+  document.title = 'Тренажёр — Каталог тем';
+  try {
+    if (!state.catalog) {
+      state.catalog = await api('/api/catalog');
+    }
+    renderCatalog();
+    els.loading.hidden = true;
+    els.catalogView.hidden = false;
+    updateFooter();
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Тема и задания
+// ---------------------------------------------------------------------------
 
 function isAllSolved(stats = state.stats) {
   if (!stats) return false;
@@ -94,29 +240,69 @@ function isAllSolved(stats = state.stats) {
 }
 
 function updateFooter() {
-  els.showResultBtn.hidden = !isAllSolved();
+  const inTopic = state.route.view === 'topic' && Boolean(state.topic);
+  els.showResultBtn.hidden = !(inTopic && isAllSolved());
 }
 
 function getTaskById(taskId) {
   return state.tasks.find((t) => t.id === taskId) || null;
 }
 
-function chooseNextTask() {
+function getTaskProgress(taskId) {
+  return state.progress[taskId] || { attempts: 0, correct: 0, lastCorrect: null };
+}
+
+function chooseInitialTaskId() {
   if (!state.tasks.length) return null;
+  const untouched = state.tasks.find((t) => getTaskProgress(t.id).attempts === 0);
+  if (untouched) return untouched.id;
+  const wrong = state.tasks.find((t) => getTaskProgress(t.id).correct === 0);
+  if (wrong) return wrong.id;
+  return state.tasks[0].id;
+}
 
-  const taskProgress = (task) => state.progress[task.id] || { attempts: 0, correct: 0 };
+function renderTaskNav() {
+  els.taskNavList.innerHTML = '';
+  state.tasks.forEach((task, index) => {
+    const p = getTaskProgress(task.id);
+    const attempted = (p.attempts || 0) > 0;
+    const correct = (p.correct || 0) > 0;
+    const isCurrent = task.id === state.currentTaskId;
 
-  // 1. Ещё не решавшиеся задания — по порядку
-  const untouched = state.tasks.filter((t) => taskProgress(t).attempts === 0);
-  if (untouched.length) return untouched[0];
+    const btn = makeEl('button', 'task-nav-btn', String(index + 1));
+    btn.type = 'button';
+    if (isCurrent) btn.classList.add('current');
+    if (attempted) btn.classList.add(correct ? 'correct' : 'incorrect');
+    if (isCurrent) btn.setAttribute('aria-current', 'true');
 
-  // 2. Задания, которые ещё ни разу не были решены верно (работа над ошибками)
-  const notCorrect = state.tasks.filter((t) => taskProgress(t).correct === 0);
-  if (notCorrect.length) return notCorrect[0];
+    let label = `Задание ${index + 1}`;
+    if (isCurrent) label += ' — открыто сейчас';
+    if (attempted) label += correct ? ' — решено верно' : ' — решено с ошибкой';
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.addEventListener('click', () => selectTask(task.id));
+    els.taskNavList.append(btn);
+  });
 
-  // 3. Все задания освоены — можно продолжить тренировку (следующее по кругу)
-  const currentIndex = state.tasks.findIndex((t) => t.id === state.currentTaskId);
-  return state.tasks[(currentIndex + 1 + state.tasks.length) % state.tasks.length];
+  const stats = state.stats || {};
+  const total = Number(stats.tasksInBank || state.tasks.length || 0);
+  const solved = Number(stats.tasksSolved || 0);
+  els.topicProgress.textContent = `Пройдено: ${solved} из ${total}`;
+}
+
+function selectTask(taskId) {
+  if (!getTaskById(taskId)) return;
+  if (state.modalTimer) {
+    clearTimeout(state.modalTimer);
+    state.modalTimer = null;
+  }
+  if (!els.resultModal.hidden) {
+    els.resultModal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  state.currentTaskId = taskId;
+  renderTaskNav();
+  renderTask();
 }
 
 function renderTask() {
@@ -129,8 +315,6 @@ function renderTask() {
   state.answered = false;
   state.lastAnsweredTaskId = null;
   els.taskView.hidden = false;
-  els.loading.hidden = true;
-  els.error.hidden = true;
 
   const index = state.tasks.findIndex((t) => t.id === task.id);
   els.taskCounter.textContent = 'Задание';
@@ -138,6 +322,21 @@ function renderTask() {
   els.difficulty.textContent = DIFFICULTY_LABELS[task.difficulty] || task.difficulty || 'базовый';
   els.difficulty.dataset.level = task.difficulty || 'basic';
   els.statement.textContent = task.statement;
+
+  const p = getTaskProgress(task.id);
+  if ((p.attempts || 0) > 0) {
+    els.taskStatusNote.hidden = false;
+    if ((p.correct || 0) > 0) {
+      els.taskStatusNote.className = 'task-status-note correct';
+      els.taskStatusNote.textContent = 'Вы уже решали это задание верно. Можно потренироваться ещё раз.';
+    } else {
+      els.taskStatusNote.className = 'task-status-note incorrect';
+      els.taskStatusNote.textContent = 'В прошлый раз в этом задании была ошибка. Попробуйте решить снова.';
+    }
+  } else {
+    els.taskStatusNote.hidden = true;
+    els.taskStatusNote.textContent = '';
+  }
 
   els.answerInput.value = '';
   els.answerInput.disabled = false;
@@ -184,6 +383,17 @@ function renderFeedback(result) {
   state.stats = result.stats;
   state.progress = result.progress || state.progress;
   updateFooter();
+  renderTaskNav();
+
+  // Обновляем заметку о статусе задания (теперь оно уже решено)
+  const p = getTaskProgress(result.taskId);
+  if ((p.attempts || 0) > 0) {
+    els.taskStatusNote.hidden = false;
+    els.taskStatusNote.className = `task-status-note ${result.correct ? 'correct' : 'incorrect'}`;
+    els.taskStatusNote.textContent = result.correct
+      ? 'Вы уже решали это задание верно. Можно потренироваться ещё раз.'
+      : 'В прошлый раз в этом задании была ошибка. Попробуйте решить снова.';
+  }
 
   els.feedback.hidden = false;
   els.feedback.className = `feedback ${result.correct ? 'correct' : 'incorrect'}`;
@@ -243,41 +453,41 @@ function renderFeedback(result) {
 function buildTaskNumberList() {
   els.modalTaskList.innerHTML = '';
   state.tasks.forEach((task, index) => {
-    const p = state.progress[task.id] || { attempts: 0, correct: 0 };
+    const p = getTaskProgress(task.id);
     const attempted = (p.attempts || 0) > 0;
     const correct = (p.correct || 0) > 0;
 
-    const item = document.createElement('span');
-    item.className = 'task-chip';
+    const item = makeEl('button', 'task-chip', String(index + 1));
+    item.type = 'button';
     if (!attempted) {
       item.classList.add('unanswered');
-      item.textContent = String(index + 1);
       item.setAttribute('aria-label', `Задание ${index + 1} — не решено`);
     } else if (correct) {
       item.classList.add('correct');
-      item.textContent = String(index + 1);
       item.setAttribute('aria-label', `Задание ${index + 1} — решено верно`);
     } else {
       item.classList.add('incorrect');
-      item.textContent = String(index + 1);
       item.setAttribute('aria-label', `Задание ${index + 1} — решено неверно`);
     }
+    item.addEventListener('click', () => selectTask(task.id));
     els.modalTaskList.append(item);
   });
 }
 
 function openResultModal() {
+  if (state.route.view !== 'topic' || !state.topic) return;
   const stats = state.stats || {};
   const score = Math.max(0, Math.min(100, Number(stats.score) || 0));
   els.modalScoreValue.textContent = String(score);
   els.modalScoreRing.style.setProperty('--score', String(score));
   els.modalCorrect.textContent = `${stats.correctAttempts || 0} из ${stats.totalAttempts || 0}`;
   els.modalTotal.textContent = String(stats.totalAttempts || 0);
+  els.modalSubtitle.textContent = `Ваш результат по теме «${state.topic.subtopicTitle}»`;
 
   buildTaskNumberList();
 
   const hasMistakes = state.tasks.some((task) => {
-    const p = state.progress[task.id] || { attempts: 0, correct: 0 };
+    const p = getTaskProgress(task.id);
     return (p.attempts || 0) > 0 && (p.correct || 0) === 0;
   });
   els.modalErrorsBtn.hidden = !hasMistakes;
@@ -292,32 +502,25 @@ function closeResultModal() {
     clearTimeout(state.modalTimer);
     state.modalTimer = null;
   }
+  if (els.resultModal.hidden) return;
   els.resultModal.hidden = true;
   document.body.classList.remove('modal-open');
-  if (state.answered) {
-    els.nextBtn.focus();
-  } else {
-    els.showResultBtn.focus();
-  }
 }
 
 function startCorrection() {
   const firstMistake = state.tasks.find((task) => {
-    const p = state.progress[task.id] || { attempts: 0, correct: 0 };
+    const p = getTaskProgress(task.id);
     return (p.attempts || 0) > 0 && (p.correct || 0) === 0;
   });
   closeResultModal();
-  if (firstMistake) {
-    state.currentTaskId = firstMistake.id;
-    renderTask();
-  }
+  if (firstMistake) selectTask(firstMistake.id);
 }
 
 async function submitAnswer(event) {
   event.preventDefault();
   if (state.checking || state.answered) return;
   const task = getTaskById(state.currentTaskId);
-  if (!task) return;
+  if (!task || !state.topic) return;
 
   const answer = els.answerInput.value.trim();
   if (!answer) {
@@ -335,7 +538,7 @@ async function submitAnswer(event) {
   try {
     const result = await api('/api/answer', {
       method: 'POST',
-      body: JSON.stringify({ subtopicId: SUBTOPIC_ID, taskId: task.id, answer }),
+      body: JSON.stringify({ subtopicId: state.topic.subtopicId, taskId: task.id, answer }),
     });
     renderFeedback(result);
   } catch (err) {
@@ -353,53 +556,91 @@ async function submitAnswer(event) {
 }
 
 function goNext() {
-  if (!state.answered) return;
-  const next = chooseNextTask();
-  if (next) state.currentTaskId = next.id;
-  renderTask();
+  if (!state.answered || !state.tasks.length) return;
+  const index = state.tasks.findIndex((t) => t.id === state.currentTaskId);
+  const next = state.tasks[(index + 1) % state.tasks.length];
+  selectTask(next.id);
 }
 
-async function resetProgress() {
-  const ok = window.confirm('Сбросить весь прогресс по этой теме? Баллы и история ответов будут удалены.');
-  if (!ok) return;
-  try {
-    const result = await api('/api/reset', {
-      method: 'POST',
-      body: JSON.stringify({ subtopicId: SUBTOPIC_ID }),
-    });
-    state.stats = result.stats;
-    state.progress = result.progress || {};
-    state.currentTaskId = chooseNextTask()?.id || state.tasks[0]?.id || null;
-    closeResultModal();
-    updateFooter();
-    renderTask();
-  } catch (err) {
-    window.alert(err.message || 'Не удалось сбросить прогресс');
-  }
-}
+// ---------------------------------------------------------------------------
+// Загрузка темы и роутер
+// ---------------------------------------------------------------------------
 
-async function loadTopic() {
+async function loadTopic(subtopicId) {
   showLoading();
   try {
-    const data = await api(`/api/topics/${encodeURIComponent(SUBTOPIC_ID)}`);
+    const data = await api(`/api/topics/${encodeURIComponent(subtopicId)}`);
     state.topic = data.topic;
     state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
     state.progress = data.progress || {};
     state.stats = data.stats;
-    state.currentTaskId = chooseNextTask()?.id || null;
     if (!state.tasks.length) throw new Error('В банке пока нет заданий для этой темы.');
-    updateFooter();
+
+    const meta = findSubtopicMeta(subtopicId);
+    const title = state.topic.subtopicTitle || (meta && meta.subtopic.title) || 'Тема';
+    const parts = [];
+    if (meta) {
+      parts.push(meta.subject.title, `${meta.course.title} · ${meta.grade.grade} класс`);
+      parts.push(meta.section.title);
+    } else if (state.topic.sectionTitle) {
+      parts.push(state.topic.sectionTitle);
+    }
+    if (state.topic.subtopicParagraphRef) parts.push(state.topic.subtopicParagraphRef);
+
+    els.topicTitle.textContent = title;
+    els.topicMeta.textContent = parts.join(' · ');
+    setBreadcrumbs('Каталог тем', title);
+    document.title = `Тренажёр — ${title}`;
+
+    state.currentTaskId = chooseInitialTaskId();
+    renderTaskNav();
+    els.loading.hidden = true;
+    els.topicView.hidden = false;
     renderTask();
+    updateFooter();
   } catch (err) {
     showError(err.message);
+  }
+}
+
+function parseHash() {
+  const hash = window.location.hash || '#/';
+  if (hash === '#/topic') {
+    return { view: 'topic', subtopicId: SUBTOPIC_ID };
+  }
+  const match = hash.match(/^#\/topic\/(.+)$/);
+  if (match) {
+    return { view: 'topic', subtopicId: decodeURIComponent(match[1]) };
+  }
+  return { view: 'catalog', subtopicId: null };
+}
+
+async function renderRoute() {
+  if (state.modalTimer) {
+    clearTimeout(state.modalTimer);
+    state.modalTimer = null;
+  }
+  if (!els.resultModal.hidden) {
+    els.resultModal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  state.route = parseHash();
+  if (state.route.view === 'topic') {
+    await loadTopic(state.route.subtopicId);
+  } else {
+    state.topic = null;
+    state.tasks = [];
+    state.progress = {};
+    state.stats = null;
+    state.currentTaskId = null;
+    await renderCatalogRoute();
   }
 }
 
 els.answerForm.addEventListener('submit', submitAnswer);
 els.nextBtn.addEventListener('click', goNext);
 els.hintBtn.addEventListener('click', showHint);
-els.resetBtn.addEventListener('click', resetProgress);
-els.retryBtn.addEventListener('click', loadTopic);
 els.showResultBtn.addEventListener('click', openResultModal);
 els.modalCloseBtn.addEventListener('click', closeResultModal);
 els.modalCloseBtnBottom.addEventListener('click', closeResultModal);
@@ -407,6 +648,7 @@ els.modalErrorsBtn.addEventListener('click', startCorrection);
 els.resultModal.addEventListener('click', (event) => {
   if (event.target === els.resultModal) closeResultModal();
 });
+els.retryBtn.addEventListener('click', renderRoute);
 
 els.answerInput.addEventListener('input', () => {
   if (els.answerInput.getAttribute('aria-invalid') === 'true') {
@@ -428,4 +670,5 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-loadTopic();
+window.addEventListener('hashchange', renderRoute);
+renderRoute();

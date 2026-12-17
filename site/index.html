@@ -3,103 +3,132 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Тренажёр — Неполные квадратные уравнения</title>
-  <meta name="description" content="Тренажёр по алгебре 8 класса: неполные квадратные уравнения" />
+  <title>Тренажёр</title>
+  <meta name="description" content="Учебный тренажёр по математике, физике и информатике" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233659d9'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='white' font-family='Arial'%3Ex%C2%B2%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
   <div class="page">
     <header class="topbar">
-      <div class="brand">
+      <a class="brand" href="#/" aria-label="Тренажёр — на главную">
         <div class="brand-mark" aria-hidden="true">x²</div>
         <div>
           <div class="brand-name">Тренажёр</div>
-          <div class="brand-sub">Алгебра · 8 класс</div>
+          <div class="brand-sub">Учебный тренажёр</div>
         </div>
-      </div>
-      <nav class="crumbs" aria-label="Раздел">
-        <span>Уравнения и системы уравнений</span>
-        <span class="sep">/</span>
-        <span class="crumb-current">Неполные квадратные уравнения</span>
+      </a>
+      <nav class="crumbs" aria-label="Навигация">
+        <span id="crumbRoot">Каталог тем</span>
+        <span id="crumbSep" class="sep" hidden>/</span>
+        <span id="crumbCurrent" class="crumb-current" hidden></span>
       </nav>
     </header>
 
     <main class="layout">
-      <section class="card task-card" aria-live="polite">
-        <div id="loadingState" class="state-box">
-          <div class="spinner" aria-hidden="true"></div>
-          <p>Загружаем задания…</p>
+      <div id="loadingState" class="state-box card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Загружаем данные…</p>
+      </div>
+
+      <div id="errorState" class="state-box error card" hidden>
+        <h2>Не удалось загрузить данные</h2>
+        <p id="errorText"></p>
+        <button id="retryBtn" class="btn primary" type="button">Попробовать снова</button>
+      </div>
+
+      <!-- Каталог тем -->
+      <section id="catalogView" class="catalog-view" hidden>
+        <div class="catalog-head">
+          <h1 class="catalog-title">Каталог тем</h1>
+          <p class="catalog-subtitle">Выберите тему, чтобы перейти к заданиям. Внутри темы можно решать задания в любом порядке и возвращаться к ним.</p>
+        </div>
+        <div id="catalogList" class="catalog-list"></div>
+      </section>
+
+      <!-- Страница темы -->
+      <section id="topicView" class="topic-view" hidden>
+        <div class="topic-top">
+          <a href="#/" class="btn ghost back-btn">← Все темы</a>
+          <div class="topic-heading-wrap">
+            <h2 id="topicTitle" class="topic-heading"></h2>
+            <p id="topicMeta" class="topic-meta"></p>
+          </div>
         </div>
 
-        <div id="errorState" class="state-box error" hidden>
-          <h2>Не удалось загрузить задания</h2>
-          <p id="errorText"></p>
-          <button id="retryBtn" class="btn primary" type="button">Попробовать снова</button>
-        </div>
+        <nav id="taskNavWrap" class="card task-nav-card" aria-label="Выбор задания">
+          <div class="task-nav-head">
+            <span class="task-nav-title">Выберите задание</span>
+            <span id="topicProgress" class="task-nav-progress"></span>
+          </div>
+          <div id="taskNavList" class="task-nav-grid"></div>
+        </nav>
 
-        <div id="taskView" hidden>
-          <div class="task-head">
-            <div class="badges">
-              <span id="taskCounter" class="badge">Задание</span>
-              <span id="difficulty" class="badge badge-diff">базовый</span>
+        <section class="card task-card" aria-live="polite">
+          <div id="taskView" hidden>
+            <div class="task-head">
+              <div class="badges">
+                <span id="taskCounter" class="badge">Задание</span>
+                <span id="difficulty" class="badge badge-diff">базовый</span>
+              </div>
+              <span class="task-number" id="taskNumber"></span>
             </div>
-            <span class="task-number" id="taskNumber"></span>
-          </div>
 
-          <h1 id="statement" class="statement"></h1>
+            <p id="taskStatusNote" class="task-status-note" hidden></p>
 
-          <form id="answerForm" novalidate>
-            <label for="answerInput" class="label">Ваш ответ</label>
-            <div class="answer-row">
-              <input
-                id="answerInput"
-                name="answer"
-                type="text"
-                inputmode="text"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                placeholder="Например: −3; 3 или нет корней"
-                aria-describedby="answerHelp"
-              />
-              <button id="checkBtn" class="btn primary" type="submit">Проверить</button>
+            <h1 id="statement" class="statement"></h1>
+
+            <form id="answerForm" novalidate>
+              <label for="answerInput" class="label">Ваш ответ</label>
+              <div class="answer-row">
+                <input
+                  id="answerInput"
+                  name="answer"
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="Например: −3; 3 или нет корней"
+                  aria-describedby="answerHelp"
+                />
+                <button id="checkBtn" class="btn primary" type="submit">Проверить</button>
+              </div>
+              <p id="answerHelp" class="help-text">
+                Несколько корней разделяйте точкой с запятой. Если корней нет, напишите «нет корней».
+              </p>
+            </form>
+
+            <div class="hint-row">
+              <button id="hintBtn" class="btn ghost" type="button">Подсказка</button>
             </div>
-            <p id="answerHelp" class="help-text">
-              Несколько корней разделяйте точкой с запятой. Если корней нет, напишите «нет корней».
-            </p>
-          </form>
+            <div id="hintBox" class="hint-box" hidden></div>
 
-          <div class="hint-row">
-            <button id="hintBtn" class="btn ghost" type="button">Подсказка</button>
+            <div id="feedback" class="feedback" hidden>
+              <div id="feedbackTitle" class="feedback-title"></div>
+              <div id="feedbackAnswer" class="feedback-answer"></div>
+              <div id="solutionBox" class="solution" hidden></div>
+              <button id="nextBtn" class="btn primary next-btn" type="button">Следующее задание →</button>
+            </div>
           </div>
-          <div id="hintBox" class="hint-box" hidden></div>
-
-          <div id="feedback" class="feedback" hidden>
-            <div id="feedbackTitle" class="feedback-title"></div>
-            <div id="feedbackAnswer" class="feedback-answer"></div>
-            <div id="solutionBox" class="solution" hidden></div>
-            <button id="nextBtn" class="btn primary next-btn" type="button">Следующее задание →</button>
-          </div>
-        </div>
+        </section>
       </section>
     </main>
 
     <footer class="footer">
       <div class="footer-actions">
         <button id="showResultBtn" class="btn ghost" type="button" hidden>Показать результат</button>
-        <button id="resetBtn" class="btn link-btn" type="button">Сбросить прогресс</button>
       </div>
       <span class="footer-note">Черновая версия · без ограничения по времени</span>
     </footer>
   </div>
 
-  <!-- Итоговое окно: появляется после решения всех заданий -->
+  <!-- Итоговое окно: появляется после решения всех заданий темы -->
   <div id="resultModal" class="modal-overlay" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-label="Результат">
       <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Закрыть окно результата">×</button>
       <h2 id="modalTitle" class="modal-title">Все задания пройдены!</h2>
-      <p class="modal-subtitle">Ваш результат по теме «Неполные квадратные уравнения»</p>
+      <p id="modalSubtitle" class="modal-subtitle">Ваш результат по теме</p>
 
       <div class="modal-body">
         <div class="modal-score">
@@ -124,7 +153,7 @@
 
         <div class="modal-tasks">
           <h3 class="modal-tasks-title">Задания</h3>
-          <p class="modal-tasks-hint">Номера заданий: зелёные — решены верно, красные — с ошибкой.</p>
+          <p class="modal-tasks-hint">Нажмите на номер, чтобы открыть задание. Зелёные — решены верно, красные — с ошибкой.</p>
           <div id="modalTaskList" class="task-number-grid" aria-label="Список заданий"></div>
           <div class="legend">
             <span class="legend-item"><span class="legend-dot legend-dot-correct"></span>Верно</span>

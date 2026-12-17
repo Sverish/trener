@@ -83,6 +83,44 @@ function publicTask(task) {
   };
 }
 
+function countTasksForSubtopic(subtopicId, dataFile) {
+  try {
+    if (!dataFile) return 0;
+    const target = path.resolve(DATA_DIR, dataFile);
+    if (!target.startsWith(DATA_DIR + path.sep)) return 0;
+    const data = JSON.parse(fs.readFileSync(target, 'utf8'));
+    if (!data || !Array.isArray(data.tasks)) return 0;
+    return data.tasks.filter((t) => t.subtopicId === subtopicId).length;
+  } catch {
+    return 0;
+  }
+}
+
+function loadCatalog() {
+  const catalogFile = path.join(DATA_DIR, 'catalog.json');
+  let catalog;
+  try {
+    catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
+  } catch {
+    return { schemaVersion: '1.0', subjects: [] };
+  }
+  const subjects = Array.isArray(catalog.subjects) ? catalog.subjects : [];
+  for (const subject of subjects) {
+    for (const course of subject.courses || []) {
+      for (const grade of course.grades || []) {
+        for (const section of grade.sections || []) {
+          for (const topic of section.topics || []) {
+            for (const subtopic of topic.subtopics || []) {
+              subtopic.taskCount = countTasksForSubtopic(subtopic.id, subtopic.dataFile);
+            }
+          }
+        }
+      }
+    }
+  }
+  return { schemaVersion: catalog.schemaVersion || '1.0', subjects };
+}
+
 // ---------------------------------------------------------------------------
 // Прогресс (для чернового MVP — один общий ученик, файл JSON)
 // ---------------------------------------------------------------------------
@@ -241,6 +279,11 @@ async function handleApi(req, res, url) {
   if (pathname === '/api/health') {
     if (req.method !== 'GET') return methodNotAllowed(res);
     return sendJson(res, 200, { ok: true, service: 'trener', time: new Date().toISOString() });
+  }
+
+  if (pathname === '/api/catalog') {
+    if (req.method !== 'GET') return methodNotAllowed(res);
+    return sendJson(res, 200, loadCatalog());
   }
 
   if (pathname.startsWith('/api/topics/')) {
