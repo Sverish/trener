@@ -51,7 +51,7 @@
 ### 3.2. Хостинг, БД и приватность (решается до этапа B)
 - **Целевой хостинг:** VPS или контейнерный хостинг **в РФ** с постоянным диском (volume), Docker Compose: приложение + reverse proxy (Caddy/Nginx) с HTTPS; порт приложения наружу не публикуется.
 - **SQLite-файл** — на постоянном volume (`server/data/trener.sqlite`); бесплатные PaaS с эфемерным диском не подходят (данные пропадут).
-- **Персональные данные:** минимум (логин, ник `display_name`, ответы, время); без ФИО и email в MVP; в интерфейсе и документации рекомендовать ник, а не настоящее имя. До публичного запуска: страница политики обработки ПДн и согласие (для несовершеннолетних — с участием родителя/законного представителя), `DELETE /api/v1/me` для удаления/анонимизации, retention: попытки хранятся пока аккаунт активен (или 12 месяцев после последней активности), логи — 30 дней, IP не хранить в БД; бэкапы — с правами 0600, вне web-root, с ограниченным сроком хранения.
+- **Персональные данные:** минимум (случайный логин, псевдоним `display_name`, ответы, время); настоящее имя ученика хранится только в `student_private` в зашифрованном виде и показывается только владельцу (`admin`) — это нужно для отчётов и будущих Telegram-уведомлений; в интерфейсе ученика и публичных ответах — только логин. Без email/телефона/ФИО в открытых полях. До публичного запуска: страница политики обработки ПДн и согласие (для несовершеннолетних — с участием родителя/законного представителя), `DELETE /api/v1/me` для удаления/анонимизации, retention: попытки хранятся пока аккаунт активен (или 12 месяцев после последней активности), логи — 30 дней, IP не хранить в БД; бэкапы — с правами 0600, вне web-root, с ограниченным сроком хранения.
 
 ### 3.3. Границы данных: контент vs пользовательские данные
 - **Контент** остаётся в Git: JSON `site/data/**` по `docs/api/content-schema.md`; при старте сервер валидирует Zod-схемой (ссылочная целостность каталог↔банки, уникальность `task.id`, `answer` парсится `checker`, `dataFile` внутри `site/data`), строит индексы `Map<subtopicId, bank>` и `Map<taskId, task>` и падает при ошибке (fail fast). В CI — `npm run validate:content`.
@@ -70,12 +70,19 @@ PRAGMA busy_timeout = 5000;
 users
   id TEXT PRIMARY KEY
   login TEXT UNIQUE NOT NULL              -- нормализованный: NFKC + lower, ^[a-z0-9_.-]{3,32}$
-  display_name TEXT NOT NULL CHECK (length(display_name) BETWEEN 1 AND 64)
-  role TEXT NOT NULL CHECK (role IN ('student','tutor'))
-  password_hash TEXT NOT NULL
+  display_name TEXT NOT NULL CHECK (length(display_name) BETWEEN 1 AND 64) -- только псевдоним!
+  role TEXT NOT NULL CHECK (role IN ('student','tutor','admin'))
+  password_hash TEXT NOT NULL             -- для учеников — хеш ключа доступа; для админа/репетитора — scrypt
   created_at TEXT NOT NULL
   disabled_at TEXT NULL
   CHECK (login = lower(login))
+
+student_private
+  student_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
+  real_name_enc TEXT NOT NULL             -- AES-256-GCM (iv|tag|ciphertext, base64), ключ PRIVATE_DATA_KEY в env
+  updated_at TEXT NOT NULL
+  -- настоящее имя НЕ хранится в users/attempts/логах/публичных API;
+  -- расшифровывается только на сервере для роли admin и для Telegram-уведомлений владельцу
 
 sessions
   token_hash TEXT PRIMARY KEY             -- sha256(случайный токен cookie)
@@ -114,7 +121,21 @@ invite_codes
   used_by TEXT NULL REFERENCES users(id) ON DELETE SET NULL
   used_at TEXT NULL
   INDEX invite_codes_tutor_idx (tutor_id)
+
+notifications                            -- outbox для Telegram-бота (и других уведомлений)
+  id INTEGER PRIMARY KEY AUTOINCREMENT
+  type TEXT NOT NULL                       -- 'topic_completed' | 'student_linked' | ...
+  student_id TEXT NULL REFERENCES users(id) ON DELETE SET NULL
+  payload_json TEXT NOT NULL               -- БЕЗ имени: только id/login/subtopic/score и т.п.
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','failed'))
+  attempts INTEGER NOT NULL DEFAULT 0
+  created_at TEXT NOT NULL
+  sent_at TEXT NULL
+  last_error TEXT NULL
+  INDEX notifications_pending_idx (status, id)
 ```
+
+**Приватные имена:** настоящее имя ученика хранится только в `student_private.real_name_enc` в зашифрованном виде (AES-256-GCM, ключ `PRIVATE_DATA_KEY` — 32 байта в base64 в env, вне БД и репозитория; при его отсутствии админ-функции с именами отключены / сервер падает в production). В `users.display_name`, `attempts`, `notifications.payload_json`, логах и любых публичных/ученических ответах — только случайный `login` (`u-7f3k9a`), без имени. Расшифровка — только на сервере для роли `admin` (суперпользователь). Удаление пользователя каскадно удаляет и `student_private`.
 
 - **Прогресс/статистика** не дублируются: считаются SQL-агрегацией по `attempts`, как сейчас, но **только по текущим заданиям темы** (неизвестные `task_id` из старых попыток не попадают в `byTask` и не завышают `tasksSolved`/`tasksInBank`).
 - **Инвайт — атомарно:** в одной транзакции `UPDATE invite_codes SET used_by=?, used_at=? WHERE code_hash=? AND used_by IS NULL AND expires_at > ?` (ISO-время из JS), проверить `changes === 1`, затем `INSERT INTO tutor_students ...`; иначе откат и ошибка `409/410`. Есть тест на повторное использование и конкурентный захват.
@@ -126,7 +147,7 @@ invite_codes
 
 ### 3.5. Аутентификация, роли, доступ
 
-- **Регистрация:** публичная — только роль `student` (`login`, `password` 8–128 символов, `display_name`). **Роль `tutor`** создаётся администратором скриптом `scripts/create-user.js --role tutor --login ... --name ...` (или через env при первом запуске); публичная регистрация `tutor` запрещена. Пароль генерируется/задаётся, выводится один раз.
+- **Регистрация:** публичная — только роль `student` по **уникальному ключу**, который выдаёт владелец в админке (регистрация логина/пароля учениками не требуется). **Роль `admin` (суперпользователь, владелец)** создаётся только скриптом `scripts/create-user.js --role admin` (или bootstrap-env при первом запуске); в системе один владелец, его супер-ключ/пароль хранится только в виде хеша и показывается один раз; восстановление — CLI `scripts/reset-admin-key.js`. **Роль `tutor`** (если появятся помощники) создаётся владельцем отдельно; публичной регистрации `tutor`/`admin` нет. Реальные имена учеников хранятся только в `student_private` (см. 3.4) и доступны только роли `admin`.
 - **Вход:** проверка логина/пароля; при успехе создаётся сессия и ставится cookie:
   - prod: `__Host-trener_sid=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=...`;
   - dev: `trener_sid` без `Secure`/префикса; значения из env `COOKIE_SECURE`/`NODE_ENV`; `COOKIE_SECURE=false` в production запрещён (fail fast, кроме явного `ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST=1`).
@@ -150,7 +171,8 @@ invite_codes
 - `GET /api/v1/health` — liveness `{ ok: true, time }` без обращения к БД; `GET /api/v1/ready` — readiness с `SELECT 1`, при недоступной БД 503 (без деталей и версий).
 - `GET /api/v1/catalog` — каталог с `taskCount` (без персональных данных, можно кэшировать).
 - `GET /api/v1/topics/:subtopicId` — **только контент**: `{ topic, tasks: [{ id, statement, difficulty, hint }] }`; никаких `progress`/`lastAnswers`/`answer`/`solution`; кэшируемый ответ без `Vary: Cookie`.
-- `POST /api/v1/auth/register` (201), `POST /api/v1/auth/login` (200), `POST /api/v1/auth/logout` (204).
+- `POST /api/v1/auth/key` — вход ученика по личному ключу (200 + сессионная cookie; ключ не логируется; rate limit по IP/ключу); `POST /api/v1/auth/admin` — вход владельца по супер-ключу/паролю (только админ; rate limit); `POST /api/v1/auth/logout` (204).
+- `POST /api/v1/guest/answer` — проверка ответа для гостя без ключа и без записи в БД: возвращает только `{ taskId, correct, reason }` (без `correctAnswer`/`solution`/`stats`); rate limit по IP; гостевой счёт считается в браузере.
 
 **Требуют сессию (`401` без неё):**
 - `GET /api/v1/me` — профиль `{ id, login, displayName, role }`.
@@ -161,6 +183,15 @@ invite_codes
 - `POST /api/v1/tutor/invites` — создать инвайт `{ expiresInDays?: 1..30, default 7 }`, ответ 201 с кодом один раз; `GET /api/v1/tutor/invites` (список без кодов), `DELETE /api/v1/tutor/invites/:id` (отозвать неиспользованный).
 - `POST /api/v1/me/invite` — принять код (только `student`; тело ≤ 64 байт); 200 `{ tutor: { id, displayName } }`; ошибки: 404/409/410 для неизвестного/использованного/истёкшего.
 - `GET /api/v1/tutor/students/:studentId/progress?subtopicId=...` — только для связанного ученика: `{ stats, progress, lastAnswers }`; `no-store`.
+
+**Только для роли `admin` (суперпользователь; `403` для остальных, `401` без админ-сессии):**
+- `POST /api/v1/admin/students` — `{ realName }` → создаёт ученика со случайным `login` (`u-xxxxxxxx`) и личным ключом; ключ и логин возвращаются **один раз** (201); имя шифруется и кладётся в `student_private`.
+- `GET /api/v1/admin/students` — список учеников: `{ id, login, realName, createdAt, lastSeenAt, progressSummary }` (имя расшифровывается только здесь; пагинация).
+- `PATCH /api/v1/admin/students/:studentId` — изменить `realName` (шифруется заново) и/или `disabled_at`.
+- `POST /api/v1/admin/students/:studentId/rotate-key` — выпустить новый ключ, старый отозвать, все сессии ученика удалить; новый ключ показывается один раз.
+- `GET /api/v1/admin/students/:studentId/progress?subtopicId=...` — прогресс ученика (`{ stats, progress, lastAnswers, realName }`, `no-store`).
+- `DELETE /api/v1/admin/students/:studentId` — удалить ученика и все его данные (каскад, включая `student_private`).
+- `GET /api/v1/me` для ученика возвращает только `{ id, login, role }` — **без `realName`**; имя не попадает в ученические ответы, JWT/сессии, логи и outbox-полезную нагрузку.
 
 **Единый формат ошибок** (`setErrorHandler` + `setNotFoundHandler` + `errorResponseBuilder` rate-limit):
 ```json
@@ -186,6 +217,18 @@ invite_codes
 - Переписываются: `tests/qa/helpers.js`, `tests/qa/api.test.js`, `tests/qa/persistence.test.js`, `tests/qa/live-check.js`, `tests/qa/browser-scenario.playwright.js` — на `app.inject`/временную БД, либо на запуск с `NODE_ENV=test` и тестовым маршрутом сброса. `tests/checker.test.js` и `tests/qa/checker.test.js` остаются.
 - `package.json`: `"test": "node --test tests/"` (или явные globs, включая `tests/api/*.test.js` и `tests/qa/*.test.js`); отдельный `npm run validate:content`; CI вызывает оба + `tsc --checkJs`.
 - `browser-scenario.playwright.js` в CI не должен молча пропускаться: job ставит Playwright, поднимает сервер с тестовой БД и отдельным портом, сценарий обновляется под вход/регистрацию.
+
+### 3.7a. Приватные имена и Telegram-уведомления владельцу
+- **Где хранится имя:** только `student_private.real_name_enc` (AES-256-GCM). На сервере есть функции `encryptPrivateName` / `decryptPrivateName` (модуль `server/private-data.js`, ключ `PRIVATE_DATA_KEY`); без ключа в production сервер не стартует, в dev/test допускается тестовый ключ из env. В БД/бэкапах/логах — только шифротекст. В `users`, `attempts`, `notifications`, API ученика/гостя и публичных ответах имени нет.
+- **Кто видит имя:** только владелец в админке (`/api/v1/admin/*`, роль `admin`). Ученик видит только свой случайный логин; будущие помощники-репетиторы (`tutor`) имя не видят, пока владелец явно не откроет такой доступ (не в MVP).
+- **Telegram-бот (задел, реализация — этап D):**
+  - таблица `notifications` — outbox: при завершении темы учеником (в той же транзакции, что и запись попытки) создаётся событие `topic_completed` с `payload_json = { studentId, login, subtopicId, score, correctAttempts, totalAttempts }` — **без имени**;
+  - отдельный воркер (в том же процессе по таймеру или отдельный сервис) читает `pending`-события, по `studentId` достаёт и расшифровывает `real_name_enc`, формирует текст «Иван завершил тему „Неполные квадратные уравнения“: 87 из 100» и отправляет через Telegram Bot API `sendMessage` в `TELEGRAM_ADMIN_CHAT_ID`;
+  - секреты бота — только в env (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`), не в БД/коде; если переменные не заданы — уведомления отключены;
+  - бот отправляет сообщения только владельцу (whitelist chat_id); входящие команды бота либо отключены (только рассылка), либо принимаются только от `TELEGRAM_ADMIN_CHAT_ID`; webhook (если появится) — с secret token; long polling не требует публичного входящего порта;
+  - при ошибке отправки — `attempts += 1`, `status='failed'` после N попыток, `last_error` без имени и токена; ретраи с backoff; нагрузка на ответ ученику не влияет (отправка асинхронная);
+  - в логах — только `notificationId`, `type`, `studentId`, статус; имя и токен не логируются; `payload_json` не содержит имени.
+- **Тесты:** имя есть только в ответах `/api/v1/admin/*` под админ-сессией; в `/api/v1/me`, `/api/v1/topics`, `/api/v1/guest/answer`, `/api/v1/answer` и логах имени нет; в файле БД/бэкапе нет открытого имени (проверка по байтам); без `PRIVATE_DATA_KEY` production-старт падает; воркер отправляет уведомление только в настроенный chat_id, при ошибке Telegram делает ретрай и не падает; `payload_json` не содержит `realName`.
 
 ### 3.8. Безопасность и заголовки
 - **CSP (helmet):**
@@ -223,6 +266,10 @@ RATE_LIMIT_LOGIN_IP=50
 RATE_LIMIT_REGISTER_IP=10
 RATE_LIMIT_ANSWER_USER=120
 RATE_LIMIT_INVITES_USER=10
+PRIVATE_DATA_KEY=            # 32 случайных байта в base64 (обязателен в production; генерируется: openssl rand -base64 32)
+TELEGRAM_BOT_TOKEN=          # опционально; без него уведомления отключены
+TELEGRAM_ADMIN_CHAT_ID=      # chat_id владельца, только ему отправляются уведомления
+TELEGRAM_NOTIFICATIONS_ENABLED=0
 ```
 В production: `COOKIE_SECURE=true`, `TRUST_PROXY` по факту прокси, `PUBLIC_ORIGIN` — реальный HTTPS-домен; неверные комбинации (например, `COOKIE_SECURE=false` в prod) — fail fast.
 
@@ -279,13 +326,15 @@ scripts/{build-catalog.js, validate-content.js, create-user.js, reset-password.j
 3. Интеграционные тесты всего из 3.12; CI зелёный; повторный smoke-деплой: volume, HTTPS-cookie, Origin, недоступность порта приложения снаружи.
 
 **Этап C — персональный прогресс и фронтенд:**
-1. `/api/v1/answer` (без `correctAnswer`/`solution`), `/api/v1/me/topics/:subtopicId` (`no-store`, `Vary: Cookie`), статистика только по текущим заданиям.
+1. `/api/v1/answer` (без `correctAnswer`/`solution`), `/api/v1/me/topics/:subtopicId` (`no-store`, `Vary: Cookie`), `/api/v1/guest/answer` (гость без записи в БД), статистика только по текущим заданиям; ученик входит по личному ключу (`/api/v1/auth/key`), владелец — по супер-ключу (`/api/v1/auth/admin`).
 2. Удаление `/api/reset` из публичного API; обновление `tests/qa/{helpers,api,persistence,live-check,browser-scenario}.js`; удаление старых алиасов после релиза фронтенда.
 3. Фронтенд: экран входа/регистрации/выхода, `credentials` same-origin, запрос персонального прогресса, отображение пользователя; при желании — скрипт `import-progress.js` для старого `progress.json` (опционально, с тестом на фикстуре).
 
-**Этап D — репетитор:**
-1. Инвайты (атомарный захват), список/отзыв, принятие учеником, отвязка с двух сторон, список учеников с пагинацией, просмотр прогресса связанного ученика; тесты IDOR/ролей.
-2. Минимальный UI репетитора (список учеников, инвайт-код, прогресс) — отдельной задачей.
+**Этап D — админка владельца, приватные имена, Telegram-бот (и репетиторы при необходимости):**
+1. Админ-роль/супер-ключ, `student_private` (AES-256-GCM), админ-эндпоинты создания учеников с ключами, просмотра прогресса, отзыва/ротации ключей, изменения имени, удаления ученика; тесты приватности имени (никогда не попадает в публичные ответы/логи/БД-плейнтекст).
+2. Минимальный UI админки: список учеников (`login` + имя только владельцу), создание ученика и выдача ключа, прогресс ученика, отзыв/ротация ключа.
+3. Telegram-бот: outbox `notifications`, событие `topic_completed`, воркер отправки в `TELEGRAM_ADMIN_CHAT_ID` с ретраями, тесты с заглушкой Telegram API (сообщение содержит имя, только владельцу; payload без имени; секреты не логируются).
+4. При появлении помощников-репетиторов — инвайты/связка tutor↔student и просмотр прогресса без имён (имена только у admin).
 
 **Этап E — усиление и QA:**
 1. Playwright-сценарий в CI (логин, прохождение, итоговое окно, репетитор), проверка CSP в браузере, нагрузочный smoke (например, 50 учеников × ответы), проверка логов на отсутствие секретов.
