@@ -1,0 +1,33 @@
+# ОС и редакторы
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Зависимости и сборка
+node_modules/
+dist/
+build/
+*.log
+
+# Секреты и локальные настройки
+.env
+.env.*
+*.local
+
+# Личные данные учеников и экспорт прогресса
+*.progress.json
+progress-export-*.json
+students-private/
+journal-private/
+
+# Временные файлы
+*.tmp
+*.bak
+~$*
+
+# Локальные учебники и пособия (не публиковать в Git)
+materials/Учебники/

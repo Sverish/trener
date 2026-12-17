@@ -1,0 +1,2446 @@
+{
+  "schemaVersion": "0.1.0-skeleton",
+  "status": "skeleton-no-tasks",
+  "schemaVersionNote": "Пока заданий нет, schemaVersion = 0.1.0-skeleton, status = skeleton-no-tasks. При появлении первых заданий файлы разделов и каталог получают schemaVersion = 1.0; статус задания — draft/review/published/reserve.",
+  "createdAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "subject": "math",
+  "course": "algebra",
+  "courseTitle": "Алгебра",
+  "grade": 9,
+  "catalogPath": "math/9/algebra",
+  "textbook": {
+    "authors": "Макарычев Ю. Н., Миндюк Н. Г., Нешков К. И., Суворова С. Б.",
+    "editor": "под ред. С. А. Теляковского",
+    "title": "Алгебра. 9 класс",
+    "edition": "21-е изд.",
+    "publisher": "Просвещение",
+    "year": 2014,
+    "isbn": "978-5-09-032009-2",
+    "pages": "271 с.",
+    "file": "materials/Учебники/Алгебра/9 класс/algebra_9.pdf",
+    "sourceNote": "PDF — скан без текстового слоя (275 страниц). Титул, оборот титула и оглавление (с. 269–271 книги; PDF-страницы 270–272) прочитаны по изображениям страниц. В docs/План_сайта.md указаны издания 2023–2024; фактический PDF — 21-е изд., 2014; структура глав и нумерация пунктов сверены с оглавлением."
+  },
+  "idPatterns": {
+    "section": "math-9-<section-slug>",
+    "topic": "math-9-<section-slug>-tNN",
+    "subtopic": "math-9-<section-slug>-tNN-sNN",
+    "fixedTask": "math-9-<section-slug>-NNN",
+    "generator": "gen-math-9-<section-slug>-<gen-slug>",
+    "reference": "ref-math-9-<section-slug>-tNN",
+    "ogeTask": "oge-math-<year>-lNN-NNN",
+    "ogeBlock": "oge-math-<year>-block-NN",
+    "ogeVariant": "oge-math-<year>-vNN",
+    "set": "set-math-9-<course>-<slug>"
+  },
+  "difficultyScale": {
+    "basic": "базовый: прямое применение правила/формулы, 1–2 шага",
+    "intermediate": "повышенный: 2–4 шага, комбинирование нескольких правил, текстовая задача",
+    "advanced": "высокий: многошаговое решение, исследование, доказательство, параметр"
+  },
+  "reservePolicy": "Плановые counts — минимальный целевой объём после ревью; авторы готовят на 10–15 % больше черновиков, запас в counts не входит.",
+  "priorityPolicy": {
+    "MVP": "обязательное ядро первого релиза (все основные темы, не менее 12 MVP-позиций на тему)",
+    "next": "следующий этап: оставшиеся повышенные/высокие задания и дополнительные пункты учебника"
+  },
+  "taskTypes": [
+    "short_answer",
+    "single_choice",
+    "multi_select",
+    "matching",
+    "ordering",
+    "open_answer"
+  ],
+  "stats": {
+    "sections": 6,
+    "topics": 32,
+    "topicsCore": 26,
+    "topicsOptional": 6,
+    "subtopics": 90,
+    "total": 586,
+    "fixed": 331,
+    "generators": 255,
+    "difficulty": {
+      "basic": 296,
+      "intermediate": 199,
+      "advanced": 91
+    },
+    "mvp": 395,
+    "next": 191,
+    "types": {
+      "short_answer": 354,
+      "single_choice": 66,
+      "multi_select": 36,
+      "matching": 37,
+      "ordering": 12,
+      "open_answer": 81
+    }
+  },
+  "sections": [
+    {
+      "id": "math-9-kvadratichnaya-funkciya",
+      "slug": "kvadratichnaya-funkciya",
+      "title": "Квадратичная функция",
+      "chapterRef": "Глава I",
+      "paragraphs": "§1–4, п. 1–11",
+      "bookPages": "3–71",
+      "priority": "MVP",
+      "ogeLines": [
+        6,
+        8,
+        9,
+        11,
+        20,
+        22
+      ],
+      "idPatterns": {
+        "topic": "math-9-kvadratichnaya-funkciya-tNN",
+        "subtopic": "math-9-kvadratichnaya-funkciya-tNN-sNN",
+        "task": "math-9-kvadratichnaya-funkciya-NNN",
+        "generator": "gen-math-9-kvadratichnaya-funkciya-<gen-slug>"
+      },
+      "dataFile": "math/9/algebra/kvadratichnaya-funkciya.json",
+      "counts": {
+        "topics": 6,
+        "topicsCore": 4,
+        "topicsOptional": 2,
+        "subtopics": 14,
+        "total": 108,
+        "fixed": 62,
+        "generators": 46,
+        "difficulty": {
+          "basic": 56,
+          "intermediate": 36,
+          "advanced": 16
+        },
+        "mvp": 69,
+        "next": 39,
+        "types": {
+          "short_answer": 64,
+          "single_choice": 14,
+          "multi_select": 8,
+          "matching": 7,
+          "ordering": 2,
+          "open_answer": 13
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-kvadratichnaya-funkciya-t01",
+          "title": "Функции и их свойства",
+          "paragraphs": "§1, п. 1–2",
+          "bookPages": "3–18",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            11
+          ],
+          "referenceId": "ref-math-9-kvadratichnaya-funkciya-t01",
+          "counts": {
+            "total": 23,
+            "fixed": 12,
+            "generators": 11,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 3
+            },
+            "mvp": 17,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t01-s01",
+              "title": "Функция. Область определения и область значений функции",
+              "paragraphRef": "п. 1",
+              "skill": "находить значения функции, область определения и область значений; узнавать графики y = kx, y = kx + b, y = k/x, y = x³, y = √x, y = |x| (повторение 7–8 классов)",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t01-s02",
+              "title": "Свойства функций: нули, знакопостоянство, монотонность",
+              "paragraphRef": "п. 2",
+              "skill": "определять нули, промежутки знакопостоянства, возрастание и убывание по графику",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t01-s03",
+              "title": "Наибольшее и наименьшее значения функции",
+              "paragraphRef": "п. 2",
+              "skill": "находить наибольшее и наименьшее значения функции на промежутке",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-kvadratichnaya-funkciya-t02",
+          "title": "Квадратный трёхчлен",
+          "paragraphs": "§2, п. 3–4",
+          "bookPages": "19–27",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            8,
+            9,
+            20
+          ],
+          "referenceId": "ref-math-9-kvadratichnaya-funkciya-t02",
+          "counts": {
+            "total": 15,
+            "fixed": 8,
+            "generators": 7,
+            "difficulty": {
+              "basic": 8,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 9,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 12,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t02-s01",
+              "title": "Квадратный трёхчлен и его корни",
+              "paragraphRef": "п. 3",
+              "skill": "находить корни квадратного трёхчлена, исследовать знаки (повторение 8 класса; опора для квадратичной функции и неравенств 9 класса)",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t02-s02",
+              "title": "Разложение квадратного трёхчлена на множители",
+              "paragraphRef": "п. 4",
+              "skill": "раскладывать квадратный трёхчлен на множители и применять это к преобразованиям, решению уравнений и неравенств 9 класса (не дублировать однотипные задания 8 класса)",
+              "plannedCount": 8
+            }
+          ]
+        },
+        {
+          "id": "math-9-kvadratichnaya-funkciya-t03",
+          "title": "Квадратичная функция и её график",
+          "paragraphs": "§3, п. 5–7",
+          "bookPages": "28–45",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            11,
+            22
+          ],
+          "referenceId": "ref-math-9-kvadratichnaya-funkciya-t03",
+          "counts": {
+            "total": 30,
+            "fixed": 16,
+            "generators": 14,
+            "difficulty": {
+              "basic": 16,
+              "intermediate": 10,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 3,
+              "ordering": 1,
+              "open_answer": 3
+            },
+            "mvp": 22,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t03-s01",
+              "title": "Функция y = ax², её график и свойства",
+              "paragraphRef": "п. 5",
+              "skill": "строить график и описывать свойства функции y = ax²",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t03-s02",
+              "title": "Графики функций y = ax² + n и y = a(x − m)²",
+              "paragraphRef": "п. 6",
+              "skill": "выполнять преобразования графика, находить вершину и ось симметрии",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t03-s03",
+              "title": "Построение графика квадратичной функции",
+              "paragraphRef": "п. 7",
+              "skill": "строить график квадратичной функции по алгоритму, исследовать свойства",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-9-kvadratichnaya-funkciya-t04",
+          "title": "Степенная функция. Корень n-й степени",
+          "paragraphs": "§4, п. 8–9",
+          "bookPages": "46–56",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            6,
+            8
+          ],
+          "referenceId": "ref-math-9-kvadratichnaya-funkciya-t04",
+          "counts": {
+            "total": 24,
+            "fixed": 14,
+            "generators": 10,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 18,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t04-s01",
+              "title": "Функция y = xⁿ, свойства и графики",
+              "paragraphRef": "п. 8",
+              "skill": "строить графики и описывать свойства степенной функции при чётном и нечётном n (задания на y = xⁿ при n ≥ 3 — без ОГЭ-тегов)",
+              "plannedCount": 11
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t04-s02",
+              "title": "Корень n-й степени. Свойства корня",
+              "paragraphRef": "п. 9",
+              "skill": "вычислять квадратные корни и степени в рамках кодификатора ОГЭ (теги 6/8 — только для них); корни n-й степени (n ≥ 3) — без ОГЭ-тегов",
+              "plannedCount": 13
+            }
+          ]
+        },
+        {
+          "id": "math-9-kvadratichnaya-funkciya-t05",
+          "title": "Дробно-линейная функция и её график",
+          "paragraphs": "§4, п. 10 (доп.)",
+          "bookPages": "57–61",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-kvadratichnaya-funkciya-t05",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 2,
+              "intermediate": 4,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 4,
+              "single_choice": 2,
+              "matching": 1,
+              "open_answer": 1
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t05-s01",
+              "title": "Дробно-линейная функция и её график",
+              "paragraphRef": "п. 10",
+              "skill": "строить график дробно-линейной функции (ознакомительно)",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t05-s02",
+              "title": "Свойства и преобразования графика",
+              "paragraphRef": "п. 10",
+              "skill": "описывать свойства и преобразования графика",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-kvadratichnaya-funkciya-t06",
+          "title": "Степень с рациональным показателем",
+          "paragraphs": "§4, п. 11 (доп.)",
+          "bookPages": "62–64",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-kvadratichnaya-funkciya-t06",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 2,
+              "intermediate": 4,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 5,
+              "single_choice": 1,
+              "multi_select": 1,
+              "open_answer": 1
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t06-s01",
+              "title": "Понятие степени с рациональным показателем",
+              "paragraphRef": "п. 11",
+              "skill": "вычислять степень с рациональным показателем (ознакомительно)",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-kvadratichnaya-funkciya-t06-s02",
+              "title": "Свойства степени с рациональным показателем",
+              "paragraphRef": "п. 11",
+              "skill": "применять свойства степени в простейших преобразованиях",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-uravneniya-neravenstva-odna-peremennaya",
+      "slug": "uravneniya-neravenstva-odna-peremennaya",
+      "title": "Уравнения и неравенства с одной переменной",
+      "chapterRef": "Глава II",
+      "paragraphs": "§5–6, п. 12–16",
+      "bookPages": "72–102",
+      "priority": "MVP",
+      "ogeLines": [
+        9,
+        13,
+        20,
+        21
+      ],
+      "idPatterns": {
+        "topic": "math-9-uravneniya-neravenstva-odna-peremennaya-tNN",
+        "subtopic": "math-9-uravneniya-neravenstva-odna-peremennaya-tNN-sNN",
+        "task": "math-9-uravneniya-neravenstva-odna-peremennaya-NNN",
+        "generator": "gen-math-9-uravneniya-neravenstva-odna-peremennaya-<gen-slug>"
+      },
+      "dataFile": "math/9/algebra/uravneniya-neravenstva-odna-peremennaya.json",
+      "counts": {
+        "topics": 5,
+        "topicsCore": 4,
+        "topicsOptional": 1,
+        "subtopics": 14,
+        "total": 92,
+        "fixed": 53,
+        "generators": 39,
+        "difficulty": {
+          "basic": 46,
+          "intermediate": 31,
+          "advanced": 15
+        },
+        "mvp": 61,
+        "next": 31,
+        "types": {
+          "short_answer": 57,
+          "single_choice": 11,
+          "multi_select": 5,
+          "matching": 6,
+          "ordering": 1,
+          "open_answer": 12
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t01",
+          "title": "Целое уравнение и его корни",
+          "paragraphs": "§5, п. 12",
+          "bookPages": "72–77",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            20
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t01",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 2
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t01-s01",
+              "title": "Целое уравнение. Степень уравнения. Корни",
+              "paragraphRef": "п. 12",
+              "skill": "определять степень уравнения, проверять корни, находить корни простейших уравнений",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t01-s02",
+              "title": "Биквадратные уравнения и уравнения, сводящиеся к квадратным",
+              "paragraphRef": "п. 12",
+              "skill": "решать биквадратные уравнения и уравнения заменой переменной (углубление 9 класса: комбинированные уравнения; простейшие квадратные уравнения — 8 класс, не дублировать)",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t01-s03",
+              "title": "Уравнения третьей и четвёртой степени разложением на множители",
+              "paragraphRef": "п. 12",
+              "skill": "решать уравнения разложением на множители",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t02",
+          "title": "Дробные рациональные уравнения",
+          "paragraphs": "§5, п. 13",
+          "bookPages": "78–82",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            20,
+            21
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t02",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 6,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t02-s01",
+              "title": "Решение дробных рациональных уравнений",
+              "paragraphRef": "п. 13",
+              "skill": "решать дробные рациональные уравнения повышенной сложности с проверкой ОДЗ (простейшие дробно-рациональные уравнения — 8 класс, не дублировать)",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t02-s02",
+              "title": "ОДЗ и посторонние корни",
+              "paragraphRef": "п. 13",
+              "skill": "находить область допустимых значений и отбрасывать посторонние корни",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t02-s03",
+              "title": "Текстовые задачи с помощью дробных рациональных уравнений",
+              "paragraphRef": "п. 13",
+              "skill": "составлять и решать текстовые задачи алгебраическим методом",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t03",
+          "title": "Неравенства второй степени с одной переменной",
+          "paragraphs": "§6, п. 14",
+          "bookPages": "83–87",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            13,
+            20
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t03",
+          "counts": {
+            "total": 24,
+            "fixed": 13,
+            "generators": 11,
+            "difficulty": {
+              "basic": 13,
+              "intermediate": 8,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 18,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t03-s01",
+              "title": "Квадратное неравенство. Графический способ",
+              "paragraphRef": "п. 14",
+              "skill": "решать квадратные неравенства с опорой на график параболы",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t03-s02",
+              "title": "Решение квадратных неравенств по корням",
+              "paragraphRef": "п. 14",
+              "skill": "применять алгоритм решения квадратного неравенства",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t03-s03",
+              "title": "Системы неравенств с квадратным неравенством",
+              "paragraphRef": "п. 14",
+              "skill": "решать системы, включающие квадратное неравенство",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t04",
+          "title": "Решение неравенств методом интервалов",
+          "paragraphs": "§6, п. 15",
+          "bookPages": "88–92",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            13,
+            20
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t04",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t04-s01",
+              "title": "Метод интервалов",
+              "paragraphRef": "п. 15",
+              "skill": "применять метод интервалов к неравенствам, разложенным на множители",
+              "plannedCount": 11
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t04-s02",
+              "title": "Кратность корней и знак на промежутках",
+              "paragraphRef": "п. 15",
+              "skill": "учитывать кратность корней при расстановке знаков",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t04-s03",
+              "title": "Применение метода интервалов к неравенствам разных видов",
+              "paragraphRef": "п. 15",
+              "skill": "решать дробно-рациональные неравенства и неравенства степени выше второй",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t05",
+          "title": "Некоторые приёмы решения целых уравнений",
+          "paragraphs": "§6, п. 16 (доп.)",
+          "bookPages": "93–97",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t05",
+          "counts": {
+            "total": 10,
+            "fixed": 8,
+            "generators": 2,
+            "difficulty": {
+              "basic": 2,
+              "intermediate": 4,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 5,
+              "single_choice": 2,
+              "open_answer": 3
+            },
+            "mvp": 0,
+            "next": 10
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t05-s01",
+              "title": "Приёмы решения целых уравнений",
+              "paragraphRef": "п. 16",
+              "skill": "применять специальные приёмы решения целых уравнений (ознакомительно)",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-odna-peremennaya-t05-s02",
+              "title": "Нестандартные замены и разложение",
+              "paragraphRef": "п. 16",
+              "skill": "выполнять замены переменной и разложение на множители",
+              "plannedCount": 5
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-uravneniya-neravenstva-dve-peremennye",
+      "slug": "uravneniya-neravenstva-dve-peremennye",
+      "title": "Уравнения и неравенства с двумя переменными",
+      "chapterRef": "Глава III",
+      "paragraphs": "§7–8, п. 17–23",
+      "bookPages": "103–137",
+      "priority": "MVP",
+      "ogeLines": [
+        9,
+        11,
+        20,
+        21
+      ],
+      "idPatterns": {
+        "topic": "math-9-uravneniya-neravenstva-dve-peremennye-tNN",
+        "subtopic": "math-9-uravneniya-neravenstva-dve-peremennye-tNN-sNN",
+        "task": "math-9-uravneniya-neravenstva-dve-peremennye-NNN",
+        "generator": "gen-math-9-uravneniya-neravenstva-dve-peremennye-<gen-slug>"
+      },
+      "dataFile": "math/9/algebra/uravneniya-neravenstva-dve-peremennye.json",
+      "counts": {
+        "topics": 7,
+        "topicsCore": 6,
+        "topicsOptional": 1,
+        "subtopics": 20,
+        "total": 128,
+        "fixed": 76,
+        "generators": 52,
+        "difficulty": {
+          "basic": 60,
+          "intermediate": 47,
+          "advanced": 21
+        },
+        "mvp": 87,
+        "next": 41,
+        "types": {
+          "short_answer": 73,
+          "single_choice": 15,
+          "multi_select": 7,
+          "matching": 10,
+          "ordering": 1,
+          "open_answer": 22
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-uravneniya-neravenstva-dve-peremennye-t01",
+          "title": "Уравнение с двумя переменными и его график",
+          "paragraphs": "§7, п. 17",
+          "bookPages": "103–108",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            11
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t01",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 6,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t01-s01",
+              "title": "Уравнение с двумя переменными. График уравнения",
+              "paragraphRef": "п. 17",
+              "skill": "строить график уравнения с двумя переменными",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t01-s02",
+              "title": "Окружность как график уравнения x² + y² = r²",
+              "paragraphRef": "п. 17",
+              "skill": "узнавать уравнение окружности и строить её",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t01-s03",
+              "title": "Графики простейших уравнений с двумя переменными",
+              "paragraphRef": "п. 17",
+              "skill": "читать и строить графики простейших уравнений",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-dve-peremennye-t02",
+          "title": "Графический способ решения систем уравнений",
+          "paragraphs": "§7, п. 18",
+          "bookPages": "109–111",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            11
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t02",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 9,
+              "intermediate": 7,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 3,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t02-s01",
+              "title": "Графический способ решения систем уравнений",
+              "paragraphRef": "п. 18",
+              "skill": "решать системы уравнений графически",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t02-s02",
+              "title": "Число решений системы по графикам",
+              "paragraphRef": "п. 18",
+              "skill": "определять число решений системы по взаимному расположению графиков",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t02-s03",
+              "title": "Решение систем с окружностью и прямой",
+              "paragraphRef": "п. 18",
+              "skill": "находить точки пересечения окружности и прямой по графику",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-dve-peremennye-t03",
+          "title": "Решение систем уравнений второй степени",
+          "paragraphs": "§7, п. 19",
+          "bookPages": "112–116",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            20
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t03",
+          "counts": {
+            "total": 24,
+            "fixed": 13,
+            "generators": 11,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 9,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 3
+            },
+            "mvp": 18,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t03-s01",
+              "title": "Системы, где одно уравнение линейное, а другое — второй степени",
+              "paragraphRef": "п. 19",
+              "skill": "решать системы подстановкой",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t03-s02",
+              "title": "Системы двух уравнений второй степени",
+              "paragraphRef": "п. 19",
+              "skill": "решать системы двух уравнений второй степени",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t03-s03",
+              "title": "Симметричные системы и специальные приёмы",
+              "paragraphRef": "п. 19",
+              "skill": "применять специальные приёмы решения систем",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-dve-peremennye-t04",
+          "title": "Решение задач с помощью систем уравнений второй степени",
+          "paragraphs": "§7, п. 20",
+          "bookPages": "117–119",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            20,
+            21
+          ],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t04",
+          "counts": {
+            "total": 20,
+            "fixed": 14,
+            "generators": 6,
+            "difficulty": {
+              "basic": 8,
+              "intermediate": 8,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 6
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t04-s01",
+              "title": "Задачи на движение и работу",
+              "paragraphRef": "п. 20",
+              "skill": "составлять систему уравнений по условию задачи на движение и работу",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t04-s02",
+              "title": "Задачи на числа, площадь и геометрию",
+              "paragraphRef": "п. 20",
+              "skill": "составлять систему уравнений по геометрическому условию",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t04-s03",
+              "title": "Задачи на смеси, проценты и совместную работу",
+              "paragraphRef": "п. 20",
+              "skill": "решать текстовые задачи с помощью систем уравнений",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-dve-peremennye-t05",
+          "title": "Неравенства с двумя переменными",
+          "paragraphs": "§8, п. 21",
+          "bookPages": "120–124",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t05",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 3,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 3
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t05-s01",
+              "title": "Неравенство с двумя переменными и его решение",
+              "paragraphRef": "п. 21",
+              "skill": "изображать решение неравенства с двумя переменными на координатной плоскости (ОГЭ-теги не ставятся: неравенства с двумя переменными не проверяются на ОГЭ)",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t05-s02",
+              "title": "Графическая интерпретация неравенства",
+              "paragraphRef": "п. 21",
+              "skill": "определять полуплоскость по знаку неравенства (ОГЭ-теги не ставятся: неравенства с двумя переменными не проверяются на ОГЭ)",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t05-s03",
+              "title": "Простейшие задачи",
+              "paragraphRef": "п. 21",
+              "skill": "применять неравенства с двумя переменными к задачам (ОГЭ-теги не ставятся: неравенства с двумя переменными не проверяются на ОГЭ)",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-dve-peremennye-t06",
+          "title": "Системы неравенств с двумя переменными",
+          "paragraphs": "§8, п. 22",
+          "bookPages": "125–127",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t06",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 9,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 3
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t06-s01",
+              "title": "Система неравенств с двумя переменными",
+              "paragraphRef": "п. 22",
+              "skill": "изображать решение системы неравенств с двумя переменными (ОГЭ-теги не ставятся: неравенства с двумя переменными не проверяются на ОГЭ)",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t06-s02",
+              "title": "Пересечение решений на координатной плоскости",
+              "paragraphRef": "п. 22",
+              "skill": "находить пересечение областей решений (ОГЭ-теги не ставятся: неравенства с двумя переменными не проверяются на ОГЭ)",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t06-s03",
+              "title": "Применение к задачам",
+              "paragraphRef": "п. 22",
+              "skill": "применять системы неравенств к простейшим задачам (ОГЭ-теги не ставятся: неравенства с двумя переменными не проверяются на ОГЭ)",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-uravneniya-neravenstva-dve-peremennye-t07",
+          "title": "Некоторые приёмы решения систем уравнений второй степени",
+          "paragraphs": "§8, п. 23 (доп.)",
+          "bookPages": "128–131",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t07",
+          "counts": {
+            "total": 10,
+            "fixed": 8,
+            "generators": 2,
+            "difficulty": {
+              "basic": 2,
+              "intermediate": 4,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 6,
+              "single_choice": 1,
+              "open_answer": 3
+            },
+            "mvp": 0,
+            "next": 10
+          },
+          "subtopics": [
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t07-s01",
+              "title": "Приёмы решения систем уравнений второй степени",
+              "paragraphRef": "п. 23",
+              "skill": "применять специальные приёмы решения систем (ознакомительно)",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-uravneniya-neravenstva-dve-peremennye-t07-s02",
+              "title": "Специальные замены и симметрия",
+              "paragraphRef": "п. 23",
+              "skill": "использовать симметрию и замены",
+              "plannedCount": 5
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-progressii",
+      "slug": "progressii",
+      "title": "Арифметическая и геометрическая прогрессии",
+      "chapterRef": "Глава IV",
+      "paragraphs": "§9–10, п. 24–29",
+      "bookPages": "138–170",
+      "priority": "MVP",
+      "ogeLines": [
+        14
+      ],
+      "idPatterns": {
+        "topic": "math-9-progressii-tNN",
+        "subtopic": "math-9-progressii-tNN-sNN",
+        "task": "math-9-progressii-NNN",
+        "generator": "gen-math-9-progressii-<gen-slug>"
+      },
+      "dataFile": "math/9/algebra/progressii.json",
+      "counts": {
+        "topics": 6,
+        "topicsCore": 5,
+        "topicsOptional": 1,
+        "subtopics": 17,
+        "total": 111,
+        "fixed": 63,
+        "generators": 48,
+        "difficulty": {
+          "basic": 58,
+          "intermediate": 36,
+          "advanced": 17
+        },
+        "mvp": 76,
+        "next": 35,
+        "types": {
+          "short_answer": 71,
+          "single_choice": 10,
+          "multi_select": 7,
+          "matching": 5,
+          "ordering": 2,
+          "open_answer": 16
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-progressii-t01",
+          "title": "Последовательности",
+          "paragraphs": "§9, п. 24",
+          "bookPages": "138–140",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            14
+          ],
+          "referenceId": "ref-math-9-progressii-t01",
+          "counts": {
+            "total": 16,
+            "fixed": 9,
+            "generators": 7,
+            "difficulty": {
+              "basic": 9,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 1
+            },
+            "mvp": 12,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-9-progressii-t01-s01",
+              "title": "Понятие последовательности. Способы задания",
+              "paragraphRef": "п. 24",
+              "skill": "задавать последовательность формулой и рекуррентно",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-progressii-t01-s02",
+              "title": "Формула n-го члена и рекуррентная формула",
+              "paragraphRef": "п. 24",
+              "skill": "вычислять члены последовательности по формуле",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-progressii-t01-s03",
+              "title": "Изображение членов последовательности точками",
+              "paragraphRef": "п. 24",
+              "skill": "изображать члены последовательности на координатной плоскости",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-progressii-t02",
+          "title": "Арифметическая прогрессия. Формула n-го члена",
+          "paragraphs": "§9, п. 25",
+          "bookPages": "141–146",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            14
+          ],
+          "referenceId": "ref-math-9-progressii-t02",
+          "counts": {
+            "total": 22,
+            "fixed": 12,
+            "generators": 10,
+            "difficulty": {
+              "basic": 13,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 14,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 2
+            },
+            "mvp": 16,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-progressii-t02-s01",
+              "title": "Определение арифметической прогрессии",
+              "paragraphRef": "п. 25",
+              "skill": "распознавать арифметическую прогрессию, находить разность",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-progressii-t02-s02",
+              "title": "Формула n-го члена арифметической прогрессии",
+              "paragraphRef": "п. 25",
+              "skill": "применять формулу n-го члена",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-progressii-t02-s03",
+              "title": "Свойство членов арифметической прогрессии",
+              "paragraphRef": "п. 25",
+              "skill": "использовать характеристическое свойство",
+              "plannedCount": 7
+            }
+          ]
+        },
+        {
+          "id": "math-9-progressii-t03",
+          "title": "Формула суммы первых n членов арифметической прогрессии",
+          "paragraphs": "§9, п. 26",
+          "bookPages": "147–152",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            14
+          ],
+          "referenceId": "ref-math-9-progressii-t03",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 7,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 14,
+              "single_choice": 1,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-progressii-t03-s01",
+              "title": "Формула суммы первых n членов",
+              "paragraphRef": "п. 26",
+              "skill": "применять формулу суммы арифметической прогрессии",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-progressii-t03-s02",
+              "title": "Вычисление сумм и нахождение элементов",
+              "paragraphRef": "п. 26",
+              "skill": "находить неизвестные элементы через формулу суммы",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-progressii-t03-s03",
+              "title": "Применение к задачам",
+              "paragraphRef": "п. 26",
+              "skill": "решать текстовые задачи на арифметическую прогрессию",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-9-progressii-t04",
+          "title": "Геометрическая прогрессия. Формула n-го члена",
+          "paragraphs": "§10, п. 27",
+          "bookPages": "153–158",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            14
+          ],
+          "referenceId": "ref-math-9-progressii-t04",
+          "counts": {
+            "total": 22,
+            "fixed": 12,
+            "generators": 10,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 14,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 16,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-progressii-t04-s01",
+              "title": "Определение геометрической прогрессии",
+              "paragraphRef": "п. 27",
+              "skill": "распознавать геометрическую прогрессию, находить знаменатель",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-progressii-t04-s02",
+              "title": "Формула n-го члена геометрической прогрессии",
+              "paragraphRef": "п. 27",
+              "skill": "применять формулу n-го члена",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-progressii-t04-s03",
+              "title": "Свойство членов геометрической прогрессии",
+              "paragraphRef": "п. 27",
+              "skill": "использовать характеристическое свойство",
+              "plannedCount": 7
+            }
+          ]
+        },
+        {
+          "id": "math-9-progressii-t05",
+          "title": "Сумма первых n членов геометрической прогрессии. Сложные проценты",
+          "paragraphs": "§10, п. 28; сложные проценты — ФРП 9",
+          "bookPages": "159–162",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            14
+          ],
+          "referenceId": "ref-math-9-progressii-t05",
+          "counts": {
+            "total": 23,
+            "fixed": 13,
+            "generators": 10,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 8,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 16,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 17,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-progressii-t05-s01",
+              "title": "Формула суммы первых n членов геометрической прогрессии",
+              "paragraphRef": "п. 28",
+              "skill": "применять формулу суммы геометрической прогрессии",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-progressii-t05-s02",
+              "title": "Сложные проценты и экспоненциальный рост",
+              "paragraphRef": "п. 28; ФРП 9",
+              "skill": "различать линейный и экспоненциальный рост; решать задачи на сложные проценты",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-progressii-t05-s03",
+              "title": "Задачи на геометрическую прогрессию",
+              "paragraphRef": "п. 28",
+              "skill": "решать текстовые задачи на геометрическую прогрессию",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-progressii-t06",
+          "title": "Метод математической индукции",
+          "paragraphs": "§10, п. 29 (доп.)",
+          "bookPages": "163–165",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-progressii-t06",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 1,
+              "intermediate": 3,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 3,
+              "single_choice": 1,
+              "open_answer": 4
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-9-progressii-t06-s01",
+              "title": "Принцип математической индукции",
+              "paragraphRef": "п. 29",
+              "skill": "формулировать принцип математической индукции (ознакомительно)",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-progressii-t06-s02",
+              "title": "Примеры доказательств",
+              "paragraphRef": "п. 29",
+              "skill": "применять метод математической индукции в простейших случаях",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-kombinatorika-i-veroyatnost",
+      "slug": "kombinatorika-i-veroyatnost",
+      "title": "Элементы комбинаторики и теории вероятностей",
+      "chapterRef": "Глава V",
+      "paragraphs": "§11–12, п. 30–36",
+      "bookPages": "171–208",
+      "priority": "MVP",
+      "ogeLines": [
+        10
+      ],
+      "idPatterns": {
+        "topic": "math-9-kombinatorika-i-veroyatnost-tNN",
+        "subtopic": "math-9-kombinatorika-i-veroyatnost-tNN-sNN",
+        "task": "math-9-kombinatorika-i-veroyatnost-NNN",
+        "generator": "gen-math-9-kombinatorika-i-veroyatnost-<gen-slug>"
+      },
+      "dataFile": "math/9/algebra/kombinatorika-i-veroyatnost.json",
+      "counts": {
+        "topics": 4,
+        "topicsCore": 3,
+        "topicsOptional": 1,
+        "subtopics": 11,
+        "total": 72,
+        "fixed": 41,
+        "generators": 31,
+        "difficulty": {
+          "basic": 36,
+          "intermediate": 24,
+          "advanced": 12
+        },
+        "mvp": 47,
+        "next": 25,
+        "types": {
+          "short_answer": 44,
+          "single_choice": 8,
+          "multi_select": 5,
+          "matching": 4,
+          "ordering": 3,
+          "open_answer": 8
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-kombinatorika-i-veroyatnost-t01",
+          "title": "Примеры комбинаторных задач",
+          "paragraphs": "§11, п. 30",
+          "bookPages": "171–175",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            10
+          ],
+          "referenceId": "ref-math-9-kombinatorika-i-veroyatnost-t01",
+          "counts": {
+            "total": 16,
+            "fixed": 9,
+            "generators": 7,
+            "difficulty": {
+              "basic": 9,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 1
+            },
+            "mvp": 12,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t01-s01",
+              "title": "Комбинаторные задачи. Правило умножения",
+              "paragraphRef": "п. 30",
+              "skill": "решать комбинаторные задачи правилом умножения",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t01-s02",
+              "title": "Перебор вариантов и дерево возможностей",
+              "paragraphRef": "п. 30",
+              "skill": "использовать перебор и дерево вариантов",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t01-s03",
+              "title": "Решение комбинаторных задач",
+              "paragraphRef": "п. 30",
+              "skill": "применять комбинаторные приёмы к задачам",
+              "plannedCount": 3
+            }
+          ]
+        },
+        {
+          "id": "math-9-kombinatorika-i-veroyatnost-t02",
+          "title": "Перестановки. Размещения. Сочетания",
+          "paragraphs": "§11, п. 31–33",
+          "bookPages": "176–186",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            10
+          ],
+          "referenceId": "ref-math-9-kombinatorika-i-veroyatnost-t02",
+          "counts": {
+            "total": 26,
+            "fixed": 14,
+            "generators": 12,
+            "difficulty": {
+              "basic": 13,
+              "intermediate": 9,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 16,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "ordering": 1,
+              "open_answer": 2
+            },
+            "mvp": 19,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t02-s01",
+              "title": "Перестановки. Факториал",
+              "paragraphRef": "п. 31",
+              "skill": "вычислять число перестановок, применять факториал",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t02-s02",
+              "title": "Размещения",
+              "paragraphRef": "п. 32",
+              "skill": "вычислять число размещений",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t02-s03",
+              "title": "Сочетания",
+              "paragraphRef": "п. 33",
+              "skill": "вычислять число сочетаний и применять их",
+              "plannedCount": 10
+            }
+          ]
+        },
+        {
+          "id": "math-9-kombinatorika-i-veroyatnost-t03",
+          "title": "Относительная частота и вероятность равновозможных событий",
+          "paragraphs": "§12, п. 34–35",
+          "bookPages": "187–198",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            10
+          ],
+          "referenceId": "ref-math-9-kombinatorika-i-veroyatnost-t03",
+          "counts": {
+            "total": 22,
+            "fixed": 12,
+            "generators": 10,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 14,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 2
+            },
+            "mvp": 16,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t03-s01",
+              "title": "Относительная частота случайного события",
+              "paragraphRef": "п. 34",
+              "skill": "вычислять относительную частоту",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t03-s02",
+              "title": "Вероятность равновозможных событий",
+              "paragraphRef": "п. 35",
+              "skill": "вычислять вероятность по классической формуле",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t03-s03",
+              "title": "Решение вероятностных задач",
+              "paragraphRef": "п. 35",
+              "skill": "применять вероятность к задачам с равновозможными исходами",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-kombinatorika-i-veroyatnost-t04",
+          "title": "Сложение и умножение вероятностей",
+          "paragraphs": "§12, п. 36 (доп.)",
+          "bookPages": "199–204",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-kombinatorika-i-veroyatnost-t04",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 2,
+              "intermediate": 3,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 4,
+              "single_choice": 1,
+              "open_answer": 3
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t04-s01",
+              "title": "Сложение вероятностей несовместных событий",
+              "paragraphRef": "п. 36",
+              "skill": "применять правило сложения вероятностей (ознакомительно)",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-kombinatorika-i-veroyatnost-t04-s02",
+              "title": "Умножение вероятностей независимых событий",
+              "paragraphRef": "п. 36",
+              "skill": "применять правило умножения вероятностей",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-itogovoe-povtorenie",
+      "slug": "itogovoe-povtorenie",
+      "title": "Итоговое повторение и подготовка к ОГЭ",
+      "chapterRef": "Повторение курса 7–9 классов",
+      "paragraphs": "упражнения для повторения курса 7–9 классов, задачи повышенной трудности",
+      "bookPages": "209–233",
+      "priority": "MVP",
+      "ogeLines": [
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        20,
+        21,
+        22
+      ],
+      "idPatterns": {
+        "topic": "math-9-itogovoe-povtorenie-tNN",
+        "subtopic": "math-9-itogovoe-povtorenie-tNN-sNN",
+        "task": "math-9-itogovoe-povtorenie-NNN",
+        "generator": "gen-math-9-itogovoe-povtorenie-<gen-slug>"
+      },
+      "dataFile": "math/9/algebra/itogovoe-povtorenie.json",
+      "counts": {
+        "topics": 4,
+        "topicsCore": 4,
+        "topicsOptional": 0,
+        "subtopics": 14,
+        "total": 75,
+        "fixed": 36,
+        "generators": 39,
+        "difficulty": {
+          "basic": 40,
+          "intermediate": 25,
+          "advanced": 10
+        },
+        "mvp": 55,
+        "next": 20,
+        "types": {
+          "short_answer": 45,
+          "single_choice": 8,
+          "multi_select": 4,
+          "matching": 5,
+          "ordering": 3,
+          "open_answer": 10
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-itogovoe-povtorenie-t01",
+          "title": "Повторение: числа и вычисления",
+          "paragraphs": "упражнения для повторения курса 7–9 классов",
+          "bookPages": "209–233",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            6,
+            7,
+            8,
+            12
+          ],
+          "referenceId": "ref-math-9-itogovoe-povtorenie-t01",
+          "counts": {
+            "total": 18,
+            "fixed": 8,
+            "generators": 10,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 12,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 1
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-itogovoe-povtorenie-t01-s01",
+              "title": "Действия с дробями, степенями и корнями",
+              "paragraphRef": "линии 6, 8",
+              "skill": "выполнять вычисления и преобразования",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t01-s02",
+              "title": "Координатная прямая и сравнение чисел",
+              "paragraphRef": "линия 7",
+              "skill": "сравнивать числа и отмечать их на координатной прямой",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t01-s03",
+              "title": "Расчёты по формулам. Стандартный вид числа",
+              "paragraphRef": "линия 12",
+              "skill": "выполнять расчёты по формулам",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t01-s04",
+              "title": "Преобразования алгебраических выражений",
+              "paragraphRef": "линия 8",
+              "skill": "упрощать выражения",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-itogovoe-povtorenie-t02",
+          "title": "Повторение: уравнения и неравенства",
+          "paragraphs": "упражнения для повторения курса 7–9 классов",
+          "bookPages": "209–233",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            13,
+            20
+          ],
+          "referenceId": "ref-math-9-itogovoe-povtorenie-t02",
+          "counts": {
+            "total": 20,
+            "fixed": 10,
+            "generators": 10,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 12,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 3
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-itogovoe-povtorenie-t02-s01",
+              "title": "Уравнения: линейные, квадратные, дробно-рациональные",
+              "paragraphRef": "линии 9, 20",
+              "skill": "решать уравнения разных видов",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t02-s02",
+              "title": "Системы уравнений",
+              "paragraphRef": "линия 20",
+              "skill": "решать системы уравнений",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t02-s03",
+              "title": "Неравенства и системы неравенств",
+              "paragraphRef": "линия 13",
+              "skill": "решать неравенства и их системы",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t02-s04",
+              "title": "Комбинированные задания ОГЭ",
+              "paragraphRef": "линии 9, 13, 20",
+              "skill": "применять знания в комплексных заданиях",
+              "plannedCount": 3
+            }
+          ]
+        },
+        {
+          "id": "math-9-itogovoe-povtorenie-t03",
+          "title": "Повторение: функции и графики",
+          "paragraphs": "упражнения для повторения курса 7–9 классов",
+          "bookPages": "209–233",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            11,
+            22
+          ],
+          "referenceId": "ref-math-9-itogovoe-povtorenie-t03",
+          "counts": {
+            "total": 19,
+            "fixed": 8,
+            "generators": 11,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 6,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 2,
+              "ordering": 1,
+              "open_answer": 2
+            },
+            "mvp": 14,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-itogovoe-povtorenie-t03-s01",
+              "title": "Графики функций и формулы",
+              "paragraphRef": "линия 11",
+              "skill": "соотносить графики и формулы функций y = kx, y = kx + b, y = k/x, y = x³, y = √x, y = |x| (повторение 7–8 классов) и квадратичной функции (линия 11)",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t03-s02",
+              "title": "Квадратичная функция: исследование и построение",
+              "paragraphRef": "линия 22",
+              "skill": "исследовать и строить график квадратичной функции",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t03-s03",
+              "title": "Чтение свойств по графику",
+              "paragraphRef": "линия 11",
+              "skill": "описывать свойства функции по графику",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-9-itogovoe-povtorenie-t04",
+          "title": "Повторение: текстовые задачи и прогрессии",
+          "paragraphs": "упражнения для повторения курса 7–9 классов",
+          "bookPages": "209–233",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            14,
+            21
+          ],
+          "referenceId": "ref-math-9-itogovoe-povtorenie-t04",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 8,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 4
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-itogovoe-povtorenie-t04-s01",
+              "title": "Задачи на прогрессии",
+              "paragraphRef": "линия 14",
+              "skill": "применять формулы прогрессий к задачам",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t04-s02",
+              "title": "Текстовые задачи на движение, работу, проценты",
+              "paragraphRef": "линия 21",
+              "skill": "составлять уравнения и системы по условию задачи",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-t04-s03",
+              "title": "Комбинированные задачи",
+              "paragraphRef": "линии 14, 21",
+              "skill": "применять знания в комплексных задачах",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "referencePlan": [
+    {
+      "id": "ref-math-9-kvadratichnaya-funkciya-t01",
+      "topicId": "math-9-kvadratichnaya-funkciya-t01",
+      "title": "Функции и их свойства",
+      "contents": [
+        "понятие функции",
+        "область определения и множество значений функции",
+        "способы задания функции",
+        "нули функции и промежутки знакопостоянства",
+        "возрастание и убывание функции",
+        "наибольшее и наименьшее значения функции"
+      ]
+    },
+    {
+      "id": "ref-math-9-kvadratichnaya-funkciya-t02",
+      "topicId": "math-9-kvadratichnaya-funkciya-t02",
+      "title": "Квадратный трёхчлен",
+      "contents": [
+        "определение квадратного трёхчлена и его корней",
+        "формула разложения a(x − x₁)(x − x₂)",
+        "алгоритм разложения",
+        "применение к сокращению дробей и решению уравнений",
+        "роль квадратного трёхчлена в исследовании квадратичной функции и решении неравенств 9 класса (не дублировать задания 8 класса)"
+      ]
+    },
+    {
+      "id": "ref-math-9-kvadratichnaya-funkciya-t03",
+      "topicId": "math-9-kvadratichnaya-funkciya-t03",
+      "title": "Квадратичная функция и её график",
+      "contents": [
+        "функция y = ax², её график и свойства",
+        "преобразования графика: сдвиги и растяжение",
+        "парабола, вершина, ось симметрии",
+        "алгоритм построения графика квадратичной функции",
+        "чтение свойств по графику"
+      ]
+    },
+    {
+      "id": "ref-math-9-kvadratichnaya-funkciya-t04",
+      "topicId": "math-9-kvadratichnaya-funkciya-t04",
+      "title": "Степенная функция. Корень n-й степени",
+      "contents": [
+        "функция y = xⁿ, свойства и графики",
+        "корень n-й степени",
+        "свойства корней n-й степени",
+        "вычисление и преобразование выражений с корнями",
+        "ограничение ОГЭ-тегов: только квадратные корни/степени в рамках кодификатора; корни n ≥ 3 и графики y = xⁿ — без тегов ОГЭ"
+      ]
+    },
+    {
+      "id": "ref-math-9-kvadratichnaya-funkciya-t05",
+      "topicId": "math-9-kvadratichnaya-funkciya-t05",
+      "title": "Дробно-линейная функция и её график (дополнительно)",
+      "contents": [
+        "понятие дробно-линейной функции",
+        "график и его свойства",
+        "преобразования графика (ознакомительно)"
+      ]
+    },
+    {
+      "id": "ref-math-9-kvadratichnaya-funkciya-t06",
+      "topicId": "math-9-kvadratichnaya-funkciya-t06",
+      "title": "Степень с рациональным показателем (дополнительно)",
+      "contents": [
+        "понятие степени с рациональным показателем",
+        "свойства степени с рациональным показателем",
+        "простейшие преобразования выражений"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t01",
+      "topicId": "math-9-uravneniya-neravenstva-odna-peremennaya-t01",
+      "title": "Целые уравнения",
+      "contents": [
+        "целое уравнение и его корни",
+        "степень уравнения",
+        "биквадратные уравнения",
+        "замена переменной",
+        "разложение на множители"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t02",
+      "topicId": "math-9-uravneniya-neravenstva-odna-peremennaya-t02",
+      "title": "Дробные рациональные уравнения",
+      "contents": [
+        "определение дробного рационального уравнения",
+        "область допустимых значений",
+        "алгоритм решения умножением на общий знаменатель",
+        "проверка посторонних корней",
+        "схема решения текстовых задач",
+        "отличие от 8 класса: сложные уравнения и ОДЗ; простейшие дробно-рациональные уравнения не дублируются"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t03",
+      "topicId": "math-9-uravneniya-neravenstva-odna-peremennaya-t03",
+      "title": "Неравенства второй степени с одной переменной",
+      "contents": [
+        "квадратное неравенство",
+        "графический способ решения",
+        "алгоритм решения по корням и знаку коэффициента",
+        "системы неравенств с квадратным неравенством",
+        "запись ответа промежутками"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t04",
+      "topicId": "math-9-uravneniya-neravenstva-odna-peremennaya-t04",
+      "title": "Метод интервалов",
+      "contents": [
+        "суть метода интервалов",
+        "алгоритм расстановки знаков",
+        "учёт кратности корней",
+        "дробно-рациональные неравенства"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-odna-peremennaya-t05",
+      "topicId": "math-9-uravneniya-neravenstva-odna-peremennaya-t05",
+      "title": "Некоторые приёмы решения целых уравнений (дополнительно)",
+      "contents": [
+        "приёмы решения целых уравнений",
+        "нестандартные замены",
+        "разложение на множители"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t01",
+      "topicId": "math-9-uravneniya-neravenstva-dve-peremennye-t01",
+      "title": "Уравнение с двумя переменными и его график",
+      "contents": [
+        "уравнение с двумя переменными",
+        "график уравнения",
+        "уравнение окружности x² + y² = r²",
+        "чтение и построение графиков"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t02",
+      "topicId": "math-9-uravneniya-neravenstva-dve-peremennye-t02",
+      "title": "Графический способ решения систем уравнений",
+      "contents": [
+        "графический способ решения систем",
+        "число решений системы",
+        "взаимное расположение графиков",
+        "точки пересечения окружности и прямой"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t03",
+      "topicId": "math-9-uravneniya-neravenstva-dve-peremennye-t03",
+      "title": "Решение систем уравнений второй степени",
+      "contents": [
+        "система двух уравнений с двумя переменными",
+        "подстановка",
+        "системы двух уравнений второй степени",
+        "графическая интерпретация",
+        "специальные приёмы"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t04",
+      "topicId": "math-9-uravneniya-neravenstva-dve-peremennye-t04",
+      "title": "Решение задач с помощью систем уравнений второй степени",
+      "contents": [
+        "схема решения задачи составлением системы уравнений",
+        "задачи на движение и работу",
+        "задачи на числа и геометрию",
+        "задачи на смеси и проценты"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t05",
+      "topicId": "math-9-uravneniya-neravenstva-dve-peremennye-t05",
+      "title": "Неравенства с двумя переменными",
+      "contents": [
+        "неравенство с двумя переменными",
+        "решение неравенства на координатной плоскости",
+        "графическая интерпретация",
+        "полуплоскость"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t06",
+      "topicId": "math-9-uravneniya-neravenstva-dve-peremennye-t06",
+      "title": "Системы неравенств с двумя переменными",
+      "contents": [
+        "система неравенств с двумя переменными",
+        "пересечение решений",
+        "графическая иллюстрация"
+      ]
+    },
+    {
+      "id": "ref-math-9-uravneniya-neravenstva-dve-peremennye-t07",
+      "topicId": "math-9-uravneniya-neravenstva-dve-peremennye-t07",
+      "title": "Некоторые приёмы решения систем уравнений второй степени (дополнительно)",
+      "contents": [
+        "приёмы решения систем второй степени",
+        "специальные замены",
+        "симметричные системы"
+      ]
+    },
+    {
+      "id": "ref-math-9-progressii-t01",
+      "topicId": "math-9-progressii-t01",
+      "title": "Последовательности",
+      "contents": [
+        "понятие числовой последовательности",
+        "способы задания последовательности",
+        "формула n-го члена",
+        "рекуррентная формула",
+        "изображение членов точками"
+      ]
+    },
+    {
+      "id": "ref-math-9-progressii-t02",
+      "topicId": "math-9-progressii-t02",
+      "title": "Арифметическая прогрессия",
+      "contents": [
+        "определение арифметической прогрессии",
+        "разность прогрессии",
+        "формула n-го члена",
+        "характеристическое свойство",
+        "изображение членов точками"
+      ]
+    },
+    {
+      "id": "ref-math-9-progressii-t03",
+      "topicId": "math-9-progressii-t03",
+      "title": "Сумма первых n членов арифметической прогрессии",
+      "contents": [
+        "формула суммы первых n членов",
+        "две формы формулы суммы",
+        "нахождение элементов прогрессии",
+        "текстовые задачи"
+      ]
+    },
+    {
+      "id": "ref-math-9-progressii-t04",
+      "topicId": "math-9-progressii-t04",
+      "title": "Геометрическая прогрессия",
+      "contents": [
+        "определение геометрической прогрессии",
+        "знаменатель прогрессии",
+        "формула n-го члена",
+        "характеристическое свойство"
+      ]
+    },
+    {
+      "id": "ref-math-9-progressii-t05",
+      "topicId": "math-9-progressii-t05",
+      "title": "Сумма первых n членов геометрической прогрессии. Сложные проценты",
+      "contents": [
+        "формула суммы первых n членов геометрической прогрессии",
+        "бесконечно убывающая прогрессия (ознакомительно, только справочник, без обязательных заданий)",
+        "сложные проценты",
+        "линейный и экспоненциальный рост",
+        "текстовые задачи"
+      ]
+    },
+    {
+      "id": "ref-math-9-progressii-t06",
+      "topicId": "math-9-progressii-t06",
+      "title": "Метод математической индукции (дополнительно)",
+      "contents": [
+        "принцип математической индукции",
+        "база и шаг индукции",
+        "примеры доказательств"
+      ]
+    },
+    {
+      "id": "ref-math-9-kombinatorika-i-veroyatnost-t01",
+      "topicId": "math-9-kombinatorika-i-veroyatnost-t01",
+      "title": "Примеры комбинаторных задач",
+      "contents": [
+        "комбинаторные задачи",
+        "правило умножения",
+        "перебор вариантов",
+        "дерево возможностей"
+      ]
+    },
+    {
+      "id": "ref-math-9-kombinatorika-i-veroyatnost-t02",
+      "topicId": "math-9-kombinatorika-i-veroyatnost-t02",
+      "title": "Перестановки. Размещения. Сочетания",
+      "contents": [
+        "перестановки",
+        "факториал",
+        "размещения",
+        "сочетания",
+        "применение к задачам"
+      ]
+    },
+    {
+      "id": "ref-math-9-kombinatorika-i-veroyatnost-t03",
+      "topicId": "math-9-kombinatorika-i-veroyatnost-t03",
+      "title": "Относительная частота и вероятность равновозможных событий",
+      "contents": [
+        "относительная частота случайного события",
+        "вероятность равновозможных событий",
+        "классическая формула вероятности",
+        "решение вероятностных задач"
+      ]
+    },
+    {
+      "id": "ref-math-9-kombinatorika-i-veroyatnost-t04",
+      "topicId": "math-9-kombinatorika-i-veroyatnost-t04",
+      "title": "Сложение и умножение вероятностей (дополнительно)",
+      "contents": [
+        "несовместные события",
+        "сложение вероятностей",
+        "независимые события",
+        "умножение вероятностей"
+      ]
+    },
+    {
+      "id": "ref-math-9-itogovoe-povtorenie-t01",
+      "topicId": "math-9-itogovoe-povtorenie-t01",
+      "title": "Повторение: числа и вычисления",
+      "contents": [
+        "действия с дробями, степенями и корнями",
+        "координатная прямая",
+        "сравнение чисел",
+        "расчёты по формулам",
+        "стандартный вид числа",
+        "преобразования выражений"
+      ]
+    },
+    {
+      "id": "ref-math-9-itogovoe-povtorenie-t02",
+      "topicId": "math-9-itogovoe-povtorenie-t02",
+      "title": "Повторение: уравнения и неравенства",
+      "contents": [
+        "линейные, квадратные и дробно-рациональные уравнения",
+        "системы уравнений",
+        "неравенства и системы неравенств",
+        "комбинированные задания ОГЭ"
+      ]
+    },
+    {
+      "id": "ref-math-9-itogovoe-povtorenie-t03",
+      "topicId": "math-9-itogovoe-povtorenie-t03",
+      "title": "Повторение: функции и графики",
+      "contents": [
+        "графики функций и формулы",
+        "квадратичная функция",
+        "построение графика",
+        "чтение свойств по графику"
+      ]
+    },
+    {
+      "id": "ref-math-9-itogovoe-povtorenie-t04",
+      "topicId": "math-9-itogovoe-povtorenie-t04",
+      "title": "Повторение: текстовые задачи и прогрессии",
+      "contents": [
+        "задачи на прогрессии",
+        "текстовые задачи на движение, работу, проценты",
+        "комбинированные задачи"
+      ]
+    }
+  ],
+  "notes": [
+    "Числа в counts — плановые (сколько нужно создать), реальных заданий в скелете нет.",
+    "Пункты «Для тех, кто хочет знать больше» (п. 10, 11, 16, 23, 29, 36) помечены optional=true, mvp=0, ogeLines=[] и отнесены к этапу next.",
+    "ogeLines темы — рекомендация для подбора заданий; теги конкретного задания (tags/ogeLines) проставляются отдельно. Теги 1–5 на темы не ставятся (отдельный банк ОГЭ).",
+    "Привязка к линиям ОГЭ — по спецификации ФИПИ ОГЭ-2027 (изменений по сравнению с 2026 нет); линия 10 (вероятность) обеспечена главой V учебника (в ФРП 9 класса по алгебре эта тема относится к курсу «Вероятность и статистика»); линии 6–9, 11–13, 20–22 — алгебра; 14 — последовательности; 21 — текстовые задачи.",
+    "T1.4: теги ОГЭ-6/8 ставятся только заданиям на квадратные корни/степени в рамках кодификатора ОГЭ; задания на корни n-й степени (n ≥ 3) и графики y = xⁿ — без ОГЭ-тегов.",
+    "T3.5–T3.6 (неравенства с двумя переменными и их системы) — ogeLines: [] (в ОГЭ не проверяются; в ФРП 9 входят по коду 146.5.4.2).",
+    "T4.5: бесконечно убывающая прогрессия — только в справочнике (ознакомительно), без обязательных заданий; подтема s02 включает линейный и экспоненциальный рост.",
+    "Разграничение с 8 классом: T1.2 (15 позиций) — применение квадратного трёхчлена в связке с квадратичной функцией/неравенствами, не повторение 8 T3.2; T2.1/T2.2 — углубление (биквадратные, 3–4 степени, сложные дробно-рациональные уравнения с ОДЗ), простейшие уравнения 8 класса не дублируются.",
+    "Раздел 6 «Итоговое повторение» — повторительный банк 9 класса с тегами линий ОГЭ; не дублирует темы 1–5 и отдельный банк ОГЭ site/data/oge/math/ (варианты и аналоги линий); формулировки должны быть оригинальными и комбинированными.",
+    "Соответствие ФРП (2025, базовый уровень) и расхождения с учебником 2014 г. — см. docs/curriculum/sources.md, раздел 5."
+  ]
+}

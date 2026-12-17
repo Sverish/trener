@@ -1,0 +1,1409 @@
+{
+  "schemaVersion": "0.1.0-skeleton",
+  "status": "skeleton-no-tasks",
+  "schemaVersionNote": "Пока заданий нет, schemaVersion = 0.1.0-skeleton, status = skeleton-no-tasks. При появлении первых заданий файлы разделов и каталог получают schemaVersion = 1.0; статус задания — draft/review/published/reserve.",
+  "createdAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "subject": "math",
+  "course": "geometry",
+  "courseTitle": "Геометрия",
+  "grade": 8,
+  "catalogPath": "math/8/geometry",
+  "textbook": {
+    "authors": "Атанасян Л. С., Бутузов В. Ф., Кадомцев С. Б., Позняк Э. Г., Юдина И. И.",
+    "title": "Геометрия. 7–9 классы: учебник для общеобразовательных организаций (издание в pdf-формате); для 8 класса — главы V–VIII",
+    "edition": "13-е изд., стер. (издание 2022 г.; в План_сайта указано 15-е изд., 2024 — требует сверки до массового наполнения)",
+    "publisher": "Просвещение",
+    "year": 2022,
+    "isbn": "978-5-09-101271-2 (электрон. изд.); 978-5-09-087597-4 (печ. изд.)",
+    "pages": "383 с.",
+    "file": "materials/Учебники/Геометрия/7-8 класс/atanasian_l__geometria_7-9_klassy_13.pdf",
+    "sourceNote": "Текстовый слой есть. Оглавление — с. 375–383 книги (PDF-страницы 376–384). Для 8 класса взяты главы V–VIII (с. 97–188, п. 40–78)."
+  },
+  "idPatterns": {
+    "section": "math-8-<section-slug>",
+    "topic": "math-8-<section-slug>-tNN",
+    "subtopic": "math-8-<section-slug>-tNN-sNN",
+    "fixedTask": "math-8-<section-slug>-NNN",
+    "generator": "gen-math-8-<section-slug>-<gen-slug>",
+    "reference": "ref-math-8-<section-slug>-tNN",
+    "ogeTask": "oge-math-<year>-lNN-NNN",
+    "ogeBlock": "oge-math-<year>-block-NN",
+    "ogeVariant": "oge-math-<year>-vNN",
+    "set": "set-math-8-<course>-<slug>"
+  },
+  "difficultyScale": {
+    "basic": "базовый: прямое применение правила/формулы, 1–2 шага",
+    "intermediate": "повышенный: 2–4 шага, комбинирование нескольких правил, текстовая задача",
+    "advanced": "высокий: многошаговое решение, исследование, доказательство, параметр"
+  },
+  "reservePolicy": "Плановые counts — минимальный целевой объём после ревью; авторы готовят на 10–15 % больше черновиков, запас в counts не входит.",
+  "priorityPolicy": {
+    "MVP": "обязательное ядро первого релиза (все основные темы, не менее 12 MVP-позиций на тему)",
+    "next": "следующий этап: оставшиеся повышенные/высокие задания и дополнительные пункты учебника"
+  },
+  "taskTypes": [
+    "short_answer",
+    "single_choice",
+    "multi_select",
+    "matching",
+    "open_answer"
+  ],
+  "stats": {
+    "sections": 4,
+    "topics": 16,
+    "topicsCore": 16,
+    "topicsOptional": 0,
+    "subtopics": 48,
+    "total": 366,
+    "fixed": 204,
+    "generators": 162,
+    "difficulty": {
+      "basic": 201,
+      "intermediate": 119,
+      "advanced": 46
+    },
+    "mvp": 276,
+    "next": 90,
+    "types": {
+      "short_answer": 235,
+      "single_choice": 39,
+      "multi_select": 27,
+      "open_answer": 52,
+      "matching": 13
+    }
+  },
+  "sections": [
+    {
+      "id": "math-8-chetyrehugolniki",
+      "slug": "chetyrehugolniki",
+      "title": "Четырёхугольники",
+      "chapterRef": "Глава V",
+      "paragraphs": "§1–3, п. 40–48",
+      "bookPages": "97–115",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        24,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-8-chetyrehugolniki-tNN",
+        "subtopic": "math-8-chetyrehugolniki-tNN-sNN",
+        "task": "math-8-chetyrehugolniki-NNN",
+        "generator": "gen-math-8-chetyrehugolniki-<gen-slug>"
+      },
+      "dataFile": "math/8/geometry/chetyrehugolniki.json",
+      "counts": {
+        "topics": 4,
+        "topicsCore": 4,
+        "topicsOptional": 0,
+        "subtopics": 13,
+        "total": 87,
+        "fixed": 51,
+        "generators": 36,
+        "difficulty": {
+          "basic": 53,
+          "intermediate": 27,
+          "advanced": 7
+        },
+        "mvp": 67,
+        "next": 20,
+        "types": {
+          "short_answer": 51,
+          "single_choice": 13,
+          "multi_select": 8,
+          "open_answer": 12,
+          "matching": 3
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-chetyrehugolniki-t01",
+          "title": "Многоугольники",
+          "paragraphs": "§1, п. 40–42",
+          "bookPages": "97–100",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            19
+          ],
+          "referenceId": "ref-math-8-chetyrehugolniki-t01",
+          "counts": {
+            "total": 16,
+            "fixed": 8,
+            "generators": 8,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 4,
+              "advanced": 0
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 3,
+              "multi_select": 2,
+              "open_answer": 1
+            },
+            "mvp": 13,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-8-chetyrehugolniki-t01-s01",
+              "title": "Многоугольник, его элементы",
+              "paragraphRef": "п. 40",
+              "skill": "распознавать элементы многоугольника, считать диагонали",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t01-s02",
+              "title": "Выпуклый многоугольник. Сумма углов",
+              "paragraphRef": "п. 41",
+              "skill": "применять формулу суммы углов выпуклого n-угольника",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t01-s03",
+              "title": "Четырёхугольник, сумма углов",
+              "paragraphRef": "п. 42",
+              "skill": "находить углы четырёхугольника",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-8-chetyrehugolniki-t02",
+          "title": "Параллелограмм и трапеция",
+          "paragraphs": "§2, п. 43–45",
+          "bookPages": "100–107",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-chetyrehugolniki-t02",
+          "counts": {
+            "total": 28,
+            "fixed": 16,
+            "generators": 12,
+            "difficulty": {
+              "basic": 16,
+              "intermediate": 9,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 4
+            },
+            "mvp": 21,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-8-chetyrehugolniki-t02-s01",
+              "title": "Параллелограмм: свойства",
+              "paragraphRef": "п. 43",
+              "skill": "применять свойства сторон, углов и диагоналей параллелограмма",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t02-s02",
+              "title": "Признаки параллелограмма",
+              "paragraphRef": "п. 44",
+              "skill": "доказывать, что четырёхугольник — параллелограмм",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t02-s03",
+              "title": "Трапеция: виды и свойства",
+              "paragraphRef": "п. 45",
+              "skill": "решать задачи на равнобедренную и прямоугольную трапецию",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t02-s04",
+              "title": "Теорема Фалеса",
+              "paragraphRef": "п. 45",
+              "skill": "делить отрезок на равные части, применять теорему Фалеса",
+              "plannedCount": 3
+            }
+          ]
+        },
+        {
+          "id": "math-8-chetyrehugolniki-t03",
+          "title": "Прямоугольник, ромб, квадрат",
+          "paragraphs": "§3, п. 46–47",
+          "bookPages": "108–110",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-chetyrehugolniki-t03",
+          "counts": {
+            "total": 28,
+            "fixed": 16,
+            "generators": 12,
+            "difficulty": {
+              "basic": 16,
+              "intermediate": 9,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 4
+            },
+            "mvp": 21,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-8-chetyrehugolniki-t03-s01",
+              "title": "Прямоугольник: свойства и признак",
+              "paragraphRef": "п. 46",
+              "skill": "применять свойства прямоугольника и его диагоналей",
+              "plannedCount": 11
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t03-s02",
+              "title": "Ромб: свойства и признак",
+              "paragraphRef": "п. 47",
+              "skill": "применять свойства ромба и его диагоналей",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t03-s03",
+              "title": "Квадрат",
+              "paragraphRef": "п. 47",
+              "skill": "применять свойства квадрата в задачах",
+              "plannedCount": 7
+            }
+          ]
+        },
+        {
+          "id": "math-8-chetyrehugolniki-t04",
+          "title": "Осевая и центральная симметрии",
+          "paragraphs": "§3, п. 48",
+          "bookPages": "110–112",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            19
+          ],
+          "referenceId": "ref-math-8-chetyrehugolniki-t04",
+          "counts": {
+            "total": 15,
+            "fixed": 11,
+            "generators": 4,
+            "difficulty": {
+              "basic": 9,
+              "intermediate": 5,
+              "advanced": 1
+            },
+            "types": {
+              "short_answer": 5,
+              "single_choice": 4,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 12,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-8-chetyrehugolniki-t04-s01",
+              "title": "Осевая симметрия",
+              "paragraphRef": "п. 48",
+              "skill": "строить точку, симметричную данной относительно прямой",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t04-s02",
+              "title": "Центральная симметрия",
+              "paragraphRef": "п. 48",
+              "skill": "строить точку, симметричную данной относительно точки",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-8-chetyrehugolniki-t04-s03",
+              "title": "Оси и центр симметрии изученных фигур",
+              "paragraphRef": "п. 48",
+              "skill": "распознавать оси и центр симметрии фигур; строить симметричные точки на клетчатой бумаге",
+              "plannedCount": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-ploshchad",
+      "slug": "ploshchad",
+      "title": "Площадь",
+      "chapterRef": "Глава VI",
+      "paragraphs": "§1–3, п. 49–57",
+      "bookPages": "116–136",
+      "priority": "MVP",
+      "ogeLines": [
+        16,
+        17,
+        18,
+        19,
+        23,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-8-ploshchad-tNN",
+        "subtopic": "math-8-ploshchad-tNN-sNN",
+        "task": "math-8-ploshchad-NNN",
+        "generator": "gen-math-8-ploshchad-<gen-slug>"
+      },
+      "dataFile": "math/8/geometry/ploshchad.json",
+      "counts": {
+        "topics": 3,
+        "topicsCore": 3,
+        "topicsOptional": 0,
+        "subtopics": 10,
+        "total": 76,
+        "fixed": 38,
+        "generators": 38,
+        "difficulty": {
+          "basic": 43,
+          "intermediate": 23,
+          "advanced": 10
+        },
+        "mvp": 58,
+        "next": 18,
+        "types": {
+          "short_answer": 51,
+          "single_choice": 7,
+          "multi_select": 7,
+          "open_answer": 9,
+          "matching": 2
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-ploshchad-t01",
+          "title": "Площадь многоугольника. Площадь прямоугольника",
+          "paragraphs": "§1, п. 49–51",
+          "bookPages": "116–121",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            17,
+            18,
+            19
+          ],
+          "referenceId": "ref-math-8-ploshchad-t01",
+          "counts": {
+            "total": 16,
+            "fixed": 8,
+            "generators": 8,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 3,
+              "advanced": 1
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 2,
+              "open_answer": 2
+            },
+            "mvp": 13,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-8-ploshchad-t01-s01",
+              "title": "Понятие площади. Свойства площадей",
+              "paragraphRef": "п. 49",
+              "skill": "применять свойства площадей и равновеликость фигур",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-ploshchad-t01-s02",
+              "title": "Площадь квадрата",
+              "paragraphRef": "п. 50",
+              "skill": "вычислять площадь квадрата",
+              "plannedCount": 3
+            },
+            {
+              "id": "math-8-ploshchad-t01-s03",
+              "title": "Площадь прямоугольника",
+              "paragraphRef": "п. 51",
+              "skill": "вычислять площадь прямоугольника и находить его стороны",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-8-ploshchad-t02",
+          "title": "Площади параллелограмма, треугольника и трапеции",
+          "paragraphs": "§2, п. 52–54",
+          "bookPages": "122–127",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            17,
+            18,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-8-ploshchad-t02",
+          "counts": {
+            "total": 30,
+            "fixed": 14,
+            "generators": 16,
+            "difficulty": {
+              "basic": 16,
+              "intermediate": 10,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 21,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 4
+            },
+            "mvp": 23,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-8-ploshchad-t02-s01",
+              "title": "Площадь параллелограмма",
+              "paragraphRef": "п. 52",
+              "skill": "вычислять площадь параллелограмма и его высоты",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-ploshchad-t02-s02",
+              "title": "Площадь треугольника",
+              "paragraphRef": "п. 53",
+              "skill": "вычислять площадь треугольника по стороне и высоте",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-ploshchad-t02-s03",
+              "title": "Площадь трапеции",
+              "paragraphRef": "п. 54",
+              "skill": "вычислять площадь трапеции и её элементы",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-ploshchad-t02-s04",
+              "title": "Нахождение элементов фигуры через площадь. Площадь ромба",
+              "paragraphRef": "п. 52–54",
+              "skill": "находить высоты и стороны по известной площади; вычислять площадь ромба через диагонали",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-8-ploshchad-t03",
+          "title": "Теорема Пифагора",
+          "paragraphs": "§3, п. 55–57",
+          "bookPages": "128–132",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            16,
+            17,
+            18,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-8-ploshchad-t03",
+          "counts": {
+            "total": 30,
+            "fixed": 16,
+            "generators": 14,
+            "difficulty": {
+              "basic": 15,
+              "intermediate": 10,
+              "advanced": 5
+            },
+            "types": {
+              "short_answer": 20,
+              "single_choice": 3,
+              "multi_select": 3,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 22,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-8-ploshchad-t03-s01",
+              "title": "Теорема Пифагора",
+              "paragraphRef": "п. 55",
+              "skill": "применять теорему Пифагора для нахождения сторон",
+              "plannedCount": 17
+            },
+            {
+              "id": "math-8-ploshchad-t03-s02",
+              "title": "Теорема, обратная теореме Пифагора",
+              "paragraphRef": "п. 56",
+              "skill": "распознавать прямоугольный треугольник по сторонам",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-8-ploshchad-t03-s03",
+              "title": "Формула Герона",
+              "paragraphRef": "п. 57",
+              "skill": "вычислять площадь треугольника по трём сторонам",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-podobnye-treugolniki",
+      "slug": "podobnye-treugolniki",
+      "title": "Подобные треугольники",
+      "chapterRef": "Глава VII",
+      "paragraphs": "§1–4, п. 58–69",
+      "bookPages": "137–161",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        18,
+        19,
+        23,
+        24,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-8-podobnye-treugolniki-tNN",
+        "subtopic": "math-8-podobnye-treugolniki-tNN-sNN",
+        "task": "math-8-podobnye-treugolniki-NNN",
+        "generator": "gen-math-8-podobnye-treugolniki-<gen-slug>"
+      },
+      "dataFile": "math/8/geometry/podobnye-treugolniki.json",
+      "counts": {
+        "topics": 5,
+        "topicsCore": 5,
+        "topicsOptional": 0,
+        "subtopics": 13,
+        "total": 109,
+        "fixed": 61,
+        "generators": 48,
+        "difficulty": {
+          "basic": 56,
+          "intermediate": 37,
+          "advanced": 16
+        },
+        "mvp": 82,
+        "next": 27,
+        "types": {
+          "short_answer": 70,
+          "single_choice": 10,
+          "multi_select": 7,
+          "matching": 4,
+          "open_answer": 18
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-podobnye-treugolniki-t01",
+          "title": "Определение подобных треугольников. Отношение площадей",
+          "paragraphs": "§1, п. 58–60",
+          "bookPages": "137–140",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-podobnye-treugolniki-t01",
+          "counts": {
+            "total": 20,
+            "fixed": 10,
+            "generators": 10,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 6,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-podobnye-treugolniki-t01-s01",
+              "title": "Пропорциональные отрезки",
+              "paragraphRef": "п. 58",
+              "skill": "применять понятие пропорциональных отрезков",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t01-s02",
+              "title": "Подобные треугольники. Коэффициент подобия",
+              "paragraphRef": "п. 59",
+              "skill": "находить сходственные стороны и коэффициент подобия",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t01-s03",
+              "title": "Отношение площадей подобных треугольников",
+              "paragraphRef": "п. 60",
+              "skill": "применять теорему об отношении площадей",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-8-podobnye-treugolniki-t02",
+          "title": "Признаки подобия треугольников",
+          "paragraphs": "§2, п. 61–63",
+          "bookPages": "141–144",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-podobnye-treugolniki-t02",
+          "counts": {
+            "total": 24,
+            "fixed": 14,
+            "generators": 10,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 8,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 18,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-8-podobnye-treugolniki-t02-s01",
+              "title": "Первый признак подобия",
+              "paragraphRef": "п. 61",
+              "skill": "доказывать подобие по двум углам",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t02-s02",
+              "title": "Второй признак подобия",
+              "paragraphRef": "п. 62",
+              "skill": "доказывать подобие по двум сторонам и углу",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t02-s03",
+              "title": "Третий признак подобия",
+              "paragraphRef": "п. 63",
+              "skill": "доказывать подобие по трём сторонам",
+              "plannedCount": 8
+            }
+          ]
+        },
+        {
+          "id": "math-8-podobnye-treugolniki-t03",
+          "title": "Средняя линия треугольника. Пропорциональные отрезки в прямоугольном треугольнике",
+          "paragraphs": "§3, п. 64–65",
+          "bookPages": "145–147",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            18,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-podobnye-treugolniki-t03",
+          "counts": {
+            "total": 26,
+            "fixed": 14,
+            "generators": 12,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 10,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 1,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 5
+            },
+            "mvp": 19,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-8-podobnye-treugolniki-t03-s01",
+              "title": "Средняя линия треугольника. Медианы и точка их пересечения (2:1)",
+              "paragraphRef": "п. 64",
+              "skill": "применять свойства средней линии и точки пересечения медиан (центр масс)",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t03-s02",
+              "title": "Пропорциональные отрезки в прямоугольном треугольнике",
+              "paragraphRef": "п. 65",
+              "skill": "применять соотношения высоты и проекций катетов",
+              "plannedCount": 16
+            }
+          ]
+        },
+        {
+          "id": "math-8-podobnye-treugolniki-t04",
+          "title": "Практические приложения подобия. Подобие произвольных фигур",
+          "paragraphs": "§3, п. 66–67",
+          "bookPages": "148–153",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-podobnye-treugolniki-t04",
+          "counts": {
+            "total": 15,
+            "fixed": 11,
+            "generators": 4,
+            "difficulty": {
+              "basic": 8,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 7,
+              "single_choice": 2,
+              "multi_select": 1,
+              "open_answer": 5
+            },
+            "mvp": 12,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-8-podobnye-treugolniki-t04-s01",
+              "title": "Практические приложения подобия. Измерительные работы",
+              "paragraphRef": "п. 66",
+              "skill": "находить расстояния и высоты с помощью подобия",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t04-s02",
+              "title": "Подобие произвольных фигур",
+              "paragraphRef": "п. 67",
+              "skill": "применять свойства подобных фигур",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-8-podobnye-treugolniki-t05",
+          "title": "Синус, косинус и тангенс острого угла прямоугольного треугольника",
+          "paragraphs": "§4, п. 68–69",
+          "bookPages": "154–158",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            18,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-8-podobnye-treugolniki-t05",
+          "counts": {
+            "total": 24,
+            "fixed": 12,
+            "generators": 12,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 8,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 17,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 18,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-8-podobnye-treugolniki-t05-s01",
+              "title": "Определения синуса, косинуса, тангенса",
+              "paragraphRef": "п. 68",
+              "skill": "находить sin, cos, tg острого угла",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t05-s02",
+              "title": "Значения для углов 30°, 45°, 60°",
+              "paragraphRef": "п. 69",
+              "skill": "применять табличные значения",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-podobnye-treugolniki-t05-s03",
+              "title": "Решение прямоугольных треугольников. Основное тригонометрическое тождество",
+              "paragraphRef": "п. 68–69",
+              "skill": "находить стороны и углы прямоугольного треугольника; применять основное тригонометрическое тождество",
+              "plannedCount": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-okruzhnost",
+      "slug": "okruzhnost",
+      "title": "Окружность",
+      "chapterRef": "Глава VIII",
+      "paragraphs": "§1–4, п. 70–78",
+      "bookPages": "162–188",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        17,
+        19,
+        23,
+        24,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-8-okruzhnost-tNN",
+        "subtopic": "math-8-okruzhnost-tNN-sNN",
+        "task": "math-8-okruzhnost-NNN",
+        "generator": "gen-math-8-okruzhnost-<gen-slug>"
+      },
+      "dataFile": "math/8/geometry/okruzhnost.json",
+      "counts": {
+        "topics": 4,
+        "topicsCore": 4,
+        "topicsOptional": 0,
+        "subtopics": 12,
+        "total": 94,
+        "fixed": 54,
+        "generators": 40,
+        "difficulty": {
+          "basic": 49,
+          "intermediate": 32,
+          "advanced": 13
+        },
+        "mvp": 69,
+        "next": 25,
+        "types": {
+          "short_answer": 63,
+          "single_choice": 9,
+          "multi_select": 5,
+          "matching": 4,
+          "open_answer": 13
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-okruzhnost-t01",
+          "title": "Касательная к окружности",
+          "paragraphs": "§1, п. 70–71",
+          "bookPages": "162–166",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-8-okruzhnost-t01",
+          "counts": {
+            "total": 22,
+            "fixed": 12,
+            "generators": 10,
+            "difficulty": {
+              "basic": 13,
+              "intermediate": 7,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 17,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-okruzhnost-t01-s01",
+              "title": "Взаимное расположение прямой и окружности",
+              "paragraphRef": "п. 70",
+              "skill": "определять взаимное расположение по d и r",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-okruzhnost-t01-s02",
+              "title": "Касательная: свойство и признак",
+              "paragraphRef": "п. 71",
+              "skill": "применять свойство касательной",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-okruzhnost-t01-s03",
+              "title": "Отрезки касательных из одной точки",
+              "paragraphRef": "п. 71",
+              "skill": "применять равенство отрезков касательных",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-8-okruzhnost-t02",
+          "title": "Центральные и вписанные углы",
+          "paragraphs": "§2, п. 72–73",
+          "bookPages": "167–172",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-okruzhnost-t02",
+          "counts": {
+            "total": 28,
+            "fixed": 16,
+            "generators": 12,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 9,
+              "advanced": 5
+            },
+            "types": {
+              "short_answer": 20,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 20,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-8-okruzhnost-t02-s01",
+              "title": "Центральные углы и дуги",
+              "paragraphRef": "п. 72",
+              "skill": "применять градусную меру дуги и центрального угла",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-okruzhnost-t02-s02",
+              "title": "Вписанные углы и их свойства",
+              "paragraphRef": "п. 73",
+              "skill": "применять теорему о вписанном угле и следствия",
+              "plannedCount": 13
+            },
+            {
+              "id": "math-8-okruzhnost-t02-s03",
+              "title": "Решение задач на углы и дуги (включая хорды и касательную)",
+              "paragraphRef": "п. 72–73",
+              "skill": "решать комбинированные задачи на углы в окружности; 2 задания advanced/next — пересекающиеся хорды и квадрат касательной через подобие",
+              "plannedCount": 9
+            }
+          ]
+        },
+        {
+          "id": "math-8-okruzhnost-t03",
+          "title": "Четыре замечательные точки треугольника",
+          "paragraphs": "§3, п. 74–76",
+          "bookPages": "173–177",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            16,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-okruzhnost-t03",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 6,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-okruzhnost-t03-s01",
+              "title": "Свойство биссектрисы угла",
+              "paragraphRef": "п. 74",
+              "skill": "применять свойство точек биссектрисы",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-okruzhnost-t03-s02",
+              "title": "Серединный перпендикуляр",
+              "paragraphRef": "п. 75",
+              "skill": "применять свойство серединного перпендикуляра",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-okruzhnost-t03-s03",
+              "title": "Точка пересечения высот",
+              "paragraphRef": "п. 76",
+              "skill": "применять теорему о пересечении высот",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-8-okruzhnost-t04",
+          "title": "Вписанная и описанная окружности",
+          "paragraphs": "§4, п. 77–78",
+          "bookPages": "178–184",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-8-okruzhnost-t04",
+          "counts": {
+            "total": 26,
+            "fixed": 16,
+            "generators": 10,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 10,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 17,
+              "single_choice": 3,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 4
+            },
+            "mvp": 19,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-8-okruzhnost-t04-s01",
+              "title": "Вписанная окружность. Формула S = pr",
+              "paragraphRef": "п. 77",
+              "skill": "применять свойства вписанной окружности; формулу S = pr (2–3 задания intermediate/advanced)",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-okruzhnost-t04-s02",
+              "title": "Описанная окружность",
+              "paragraphRef": "п. 78",
+              "skill": "применять свойства описанной окружности и вписанного четырёхугольника",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-okruzhnost-t04-s03",
+              "title": "Вписанные и описанные четырёхугольники",
+              "paragraphRef": "п. 77–78",
+              "skill": "применять свойства сумм противоположных сторон и углов",
+              "plannedCount": 6
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "referencePlan": [
+    {
+      "id": "ref-math-8-chetyrehugolniki-t01",
+      "topicId": "math-8-chetyrehugolniki-t01",
+      "title": "Многоугольники",
+      "contents": [
+        "определение многоугольника и его элементов",
+        "выпуклый многоугольник",
+        "формула суммы углов выпуклого n-угольника",
+        "сумма углов четырёхугольника"
+      ]
+    },
+    {
+      "id": "ref-math-8-chetyrehugolniki-t02",
+      "topicId": "math-8-chetyrehugolniki-t02",
+      "title": "Параллелограмм и трапеция",
+      "contents": [
+        "определение и свойства параллелограмма",
+        "признаки параллелограмма",
+        "определение трапеции, виды трапеций",
+        "свойства равнобедренной трапеции",
+        "теорема Фалеса"
+      ]
+    },
+    {
+      "id": "ref-math-8-chetyrehugolniki-t03",
+      "topicId": "math-8-chetyrehugolniki-t03",
+      "title": "Прямоугольник, ромб, квадрат",
+      "contents": [
+        "свойства и признак прямоугольника",
+        "свойства и признак ромба",
+        "свойства квадрата",
+        "свойства диагоналей изученных четырёхугольников (сводная таблица)"
+      ]
+    },
+    {
+      "id": "ref-math-8-chetyrehugolniki-t04",
+      "topicId": "math-8-chetyrehugolniki-t04",
+      "title": "Осевая и центральная симметрии",
+      "contents": [
+        "определение осевой симметрии",
+        "определение центральной симметрии",
+        "свойства симметрии",
+        "оси и центр симметрии изученных фигур",
+        "построение симметричных точек и фигур на клетчатой бумаге"
+      ]
+    },
+    {
+      "id": "ref-math-8-ploshchad-t01",
+      "topicId": "math-8-ploshchad-t01",
+      "title": "Понятие площади. Площадь квадрата и прямоугольника",
+      "contents": [
+        "понятие площади и её свойства",
+        "формула площади квадрата",
+        "формула площади прямоугольника",
+        "равносоставленные и равновеликие фигуры"
+      ]
+    },
+    {
+      "id": "ref-math-8-ploshchad-t02",
+      "topicId": "math-8-ploshchad-t02",
+      "title": "Площади параллелограмма, треугольника и трапеции",
+      "contents": [
+        "формула площади параллелограмма",
+        "формула площади треугольника",
+        "формула площади трапеции",
+        "площадь ромба через диагонали",
+        "нахождение высоты и стороны через площадь",
+        "сравнение площадей фигур с общей высотой"
+      ]
+    },
+    {
+      "id": "ref-math-8-ploshchad-t03",
+      "topicId": "math-8-ploshchad-t03",
+      "title": "Теорема Пифагора и формула Герона",
+      "contents": [
+        "формула теоремы Пифагора",
+        "идея доказательства",
+        "обратная теорема Пифагора",
+        "пифагоровы тройки",
+        "формула Герона"
+      ]
+    },
+    {
+      "id": "ref-math-8-podobnye-treugolniki-t01",
+      "topicId": "math-8-podobnye-treugolniki-t01",
+      "title": "Подобные треугольники",
+      "contents": [
+        "определение пропорциональных отрезков",
+        "определение подобных треугольников",
+        "коэффициент подобия",
+        "отношение периметров",
+        "отношение площадей подобных треугольников"
+      ]
+    },
+    {
+      "id": "ref-math-8-podobnye-treugolniki-t02",
+      "topicId": "math-8-podobnye-treugolniki-t02",
+      "title": "Признаки подобия треугольников",
+      "contents": [
+        "первый признак подобия",
+        "второй признак подобия",
+        "третий признак подобия",
+        "алгоритм выбора признака для доказательства"
+      ]
+    },
+    {
+      "id": "ref-math-8-podobnye-treugolniki-t03",
+      "topicId": "math-8-podobnye-treugolniki-t03",
+      "title": "Средняя линия и пропорциональные отрезки в прямоугольном треугольнике",
+      "contents": [
+        "определение и свойства средней линии треугольника",
+        "свойство медиан треугольника: медианы пересекаются в одной точке и делятся в отношении 2:1 (центр масс)",
+        "соотношения в прямоугольном треугольнике (высота к гипотенузе, проекции катетов)",
+        "схема выбора соотношения"
+      ]
+    },
+    {
+      "id": "ref-math-8-podobnye-treugolniki-t04",
+      "topicId": "math-8-podobnye-treugolniki-t04",
+      "title": "Практические приложения подобия",
+      "contents": [
+        "измерение высоты предмета по тени",
+        "измерение расстояния с помощью подобия",
+        "подобие произвольных фигур и коэффициент подобия"
+      ]
+    },
+    {
+      "id": "ref-math-8-podobnye-treugolniki-t05",
+      "topicId": "math-8-podobnye-treugolniki-t05",
+      "title": "Синус, косинус и тангенс острого угла",
+      "contents": [
+        "определения синуса, косинуса, тангенса",
+        "таблица значений для 30°, 45°, 60°",
+        "основное тригонометрическое тождество sin²α + cos²α = 1",
+        "соотношения между сторонами и углами прямоугольного треугольника",
+        "схема решения прямоугольного треугольника"
+      ]
+    },
+    {
+      "id": "ref-math-8-okruzhnost-t01",
+      "topicId": "math-8-okruzhnost-t01",
+      "title": "Касательная к окружности",
+      "contents": [
+        "взаимное расположение прямой и окружности (d и r)",
+        "определение касательной",
+        "свойство и признак касательной",
+        "свойство отрезков касательных из одной точки"
+      ]
+    },
+    {
+      "id": "ref-math-8-okruzhnost-t02",
+      "topicId": "math-8-okruzhnost-t02",
+      "title": "Центральные и вписанные углы",
+      "contents": [
+        "градусная мера дуги",
+        "центральный угол",
+        "вписанный угол и теорема о вписанном угле",
+        "следствия: угол, опирающийся на диаметр; равные углы, опирающиеся на одну дугу",
+        "угол между касательной и хордой; углы между хордами и секущими (ознакомительно)",
+        "теорема о произведении отрезков пересекающихся хорд и квадрате касательной (2 задания advanced/next, через подобие)"
+      ]
+    },
+    {
+      "id": "ref-math-8-okruzhnost-t03",
+      "topicId": "math-8-okruzhnost-t03",
+      "title": "Четыре замечательные точки треугольника",
+      "contents": [
+        "свойство биссектрисы угла и точка пересечения биссектрис",
+        "серединный перпендикуляр и точка пересечения серединных перпендикуляров",
+        "точка пересечения высот",
+        "точка пересечения медиан (центроид) — сводка",
+        "четыре замечательные точки (сводка)"
+      ]
+    },
+    {
+      "id": "ref-math-8-okruzhnost-t04",
+      "topicId": "math-8-okruzhnost-t04",
+      "title": "Вписанная и описанная окружности",
+      "contents": [
+        "определение вписанной окружности",
+        "свойство описанного четырёхугольника (суммы противоположных сторон)",
+        "формула площади треугольника через радиус вписанной окружности S = pr (вывод через сумму площадей)",
+        "определение описанной окружности",
+        "свойство вписанного четырёхугольника (сумма противоположных углов)",
+        "окружность, вписанная в треугольник; окружность, описанная около треугольника"
+      ]
+    }
+  ],
+  "notes": [
+    "Числа в counts — плановые (сколько нужно создать), реальных заданий в скелете нет.",
+    "Взяты главы V–VIII учебника Атанасяна и др. (8 класс): четырёхугольники, площадь, подобные треугольники, окружность.",
+    "Глава IX «Векторы» и последующие относятся к 9 классу и в план 8 класса не включены.",
+    "Для задач с чертежом в схеме задания предусмотрено поле svg; в скелете сами чертежи не хранятся.",
+    "ogeLines темы — рекомендация; теги задания проставляются отдельно. T1.4 «Симметрии» не входит в линию 24.",
+    "Соответствие ФРП (2025, базовый уровень) и статус тем (формула Герона, симметрии, медианы, S = pr, хорды/касательная) — см. docs/curriculum/sources.md, раздел 4.",
+    "Издание 2022 г. (13-е изд., стер.) используется как ориентир; сверка с изданием 2024 г. (15-е изд.) и действующим ФПУ — до массового наполнения."
+  ]
+}

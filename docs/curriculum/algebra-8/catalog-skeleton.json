@@ -1,0 +1,1890 @@
+{
+  "schemaVersion": "0.1.0-skeleton",
+  "status": "skeleton-no-tasks",
+  "schemaVersionNote": "Пока заданий нет, schemaVersion = 0.1.0-skeleton, status = skeleton-no-tasks. При появлении первых заданий файлы разделов и каталог получают schemaVersion = 1.0; статус задания — draft/review/published/reserve.",
+  "createdAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "subject": "math",
+  "course": "algebra",
+  "courseTitle": "Алгебра",
+  "grade": 8,
+  "catalogPath": "math/8/algebra",
+  "textbook": {
+    "authors": "Макарычев Ю. Н., Миндюк Н. Г., Нешков К. И., Суворова С. Б.",
+    "editor": "под ред. С. А. Теляковского",
+    "title": "Математика. Алгебра. 8 класс. Базовый уровень",
+    "edition": "16-е изд., перераб.",
+    "publisher": "Просвещение",
+    "year": 2023,
+    "isbn": "978-5-09-102536-1",
+    "pages": "319, [1] с.",
+    "file": "materials/Учебники/Алгебра/8 класс/Algebra_8_klass.pdf",
+    "sourceNote": "PDF — скан без текстового слоя (321 страница). Оглавление прочитано по изображениям страниц PDF 318–320 (с. 317–319 книги)."
+  },
+  "idPatterns": {
+    "section": "math-8-<section-slug>",
+    "topic": "math-8-<section-slug>-tNN",
+    "subtopic": "math-8-<section-slug>-tNN-sNN",
+    "fixedTask": "math-8-<section-slug>-NNN",
+    "generator": "gen-math-8-<section-slug>-<gen-slug>",
+    "reference": "ref-math-8-<section-slug>-tNN",
+    "ogeTask": "oge-math-<year>-lNN-NNN",
+    "ogeBlock": "oge-math-<year>-block-NN",
+    "ogeVariant": "oge-math-<year>-vNN",
+    "set": "set-math-8-<course>-<slug>"
+  },
+  "difficultyScale": {
+    "basic": "базовый: прямое применение правила/формулы, 1–2 шага",
+    "intermediate": "повышенный: 2–4 шага, комбинирование нескольких правил, текстовая задача",
+    "advanced": "высокий: многошаговое решение, исследование, доказательство, параметр"
+  },
+  "reservePolicy": "Плановые counts — минимальный целевой объём после ревью; авторы готовят на 10–15 % больше черновиков, запас в counts не входит.",
+  "priorityPolicy": {
+    "MVP": "обязательное ядро первого релиза (все основные темы, не менее 12 MVP-позиций на тему)",
+    "next": "следующий этап: оставшиеся повышенные/высокие задания и дополнительные пункты учебника"
+  },
+  "taskTypes": [
+    "short_answer",
+    "single_choice",
+    "multi_select",
+    "matching",
+    "ordering",
+    "open_answer"
+  ],
+  "stats": {
+    "sections": 6,
+    "topics": 24,
+    "topicsCore": 18,
+    "topicsOptional": 6,
+    "subtopics": 64,
+    "total": 502,
+    "fixed": 275,
+    "generators": 227,
+    "difficulty": {
+      "basic": 260,
+      "intermediate": 167,
+      "advanced": 75
+    },
+    "mvp": 352,
+    "next": 150,
+    "types": {
+      "short_answer": 328,
+      "single_choice": 50,
+      "multi_select": 22,
+      "matching": 25,
+      "open_answer": 72,
+      "ordering": 5
+    }
+  },
+  "sections": [
+    {
+      "id": "math-8-racionalnye-drobi",
+      "slug": "racionalnye-drobi",
+      "title": "Рациональные дроби",
+      "chapterRef": "Глава I",
+      "paragraphs": "§1–3, п. 1–9",
+      "bookPages": "5–63",
+      "priority": "MVP",
+      "ogeLines": [
+        8,
+        11,
+        20,
+        22
+      ],
+      "idPatterns": {
+        "topic": "math-8-racionalnye-drobi-tNN",
+        "subtopic": "math-8-racionalnye-drobi-tNN-sNN",
+        "task": "math-8-racionalnye-drobi-NNN",
+        "generator": "gen-math-8-racionalnye-drobi-<gen-slug>"
+      },
+      "dataFile": "math/8/algebra/racionalnye-drobi.json",
+      "counts": {
+        "topics": 5,
+        "topicsCore": 4,
+        "topicsOptional": 1,
+        "subtopics": 14,
+        "total": 98,
+        "fixed": 53,
+        "generators": 45,
+        "difficulty": {
+          "basic": 55,
+          "intermediate": 31,
+          "advanced": 12
+        },
+        "mvp": 71,
+        "next": 27,
+        "types": {
+          "short_answer": 63,
+          "single_choice": 11,
+          "multi_select": 4,
+          "matching": 6,
+          "open_answer": 13,
+          "ordering": 1
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-racionalnye-drobi-t01",
+          "title": "Рациональные дроби и их свойства",
+          "paragraphs": "§1, п. 1–2",
+          "bookPages": "5–18",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            8,
+            20
+          ],
+          "referenceId": "ref-math-8-racionalnye-drobi-t01",
+          "counts": {
+            "total": 22,
+            "fixed": 11,
+            "generators": 11,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 6,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 1
+            },
+            "mvp": 18,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-8-racionalnye-drobi-t01-s01",
+              "title": "Целые, дробные и рациональные выражения",
+              "paragraphRef": "п. 1",
+              "skill": "различать виды выражений; составлять дробные выражения по условию",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t01-s02",
+              "title": "Допустимые значения переменных. Дробь равна нулю",
+              "paragraphRef": "п. 1",
+              "skill": "находить допустимые значения; выяснять, при каких значениях дробь равна нулю",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t01-s03",
+              "title": "Основное свойство дроби. Сокращение дробей",
+              "paragraphRef": "п. 2",
+              "skill": "применять основное свойство; сокращать дроби со сменой знака",
+              "plannedCount": 10
+            }
+          ]
+        },
+        {
+          "id": "math-8-racionalnye-drobi-t02",
+          "title": "Сумма и разность дробей",
+          "paragraphs": "§2, п. 3–4",
+          "bookPages": "19–29",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            8,
+            20
+          ],
+          "referenceId": "ref-math-8-racionalnye-drobi-t02",
+          "counts": {
+            "total": 24,
+            "fixed": 12,
+            "generators": 12,
+            "difficulty": {
+              "basic": 15,
+              "intermediate": 7,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 19,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-racionalnye-drobi-t02-s01",
+              "title": "Сложение и вычитание дробей с одинаковыми знаменателями",
+              "paragraphRef": "п. 3",
+              "skill": "складывать и вычитать дроби с одинаковыми и противоположными знаменателями",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t02-s02",
+              "title": "Приведение дробей к общему знаменателю",
+              "paragraphRef": "п. 4",
+              "skill": "находить общий знаменатель разложением знаменателей на множители",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t02-s03",
+              "title": "Сложение и вычитание дробей с разными знаменателями",
+              "paragraphRef": "п. 4",
+              "skill": "выполнять действия с разными знаменателями и упрощать результат",
+              "plannedCount": 11
+            }
+          ]
+        },
+        {
+          "id": "math-8-racionalnye-drobi-t03",
+          "title": "Произведение и частное дробей. Преобразование выражений",
+          "paragraphs": "§3, п. 5–7",
+          "bookPages": "30–44",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            8,
+            20
+          ],
+          "referenceId": "ref-math-8-racionalnye-drobi-t03",
+          "counts": {
+            "total": 28,
+            "fixed": 14,
+            "generators": 14,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 10,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 2,
+              "ordering": 1,
+              "open_answer": 4
+            },
+            "mvp": 21,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-8-racionalnye-drobi-t03-s01",
+              "title": "Умножение дробей. Возведение дроби в степень",
+              "paragraphRef": "п. 5",
+              "skill": "умножать дроби и возводить дробь в степень",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t03-s02",
+              "title": "Деление дробей",
+              "paragraphRef": "п. 6",
+              "skill": "делить дроби и выполнять совместные действия",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t03-s03",
+              "title": "Преобразование рациональных выражений",
+              "paragraphRef": "п. 7",
+              "skill": "упрощать многоэтажные дроби и доказывать тождества",
+              "plannedCount": 14
+            }
+          ]
+        },
+        {
+          "id": "math-8-racionalnye-drobi-t04",
+          "title": "Функция y = k/x и её график",
+          "paragraphs": "§3, п. 8",
+          "bookPages": "45–51",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            11,
+            22
+          ],
+          "referenceId": "ref-math-8-racionalnye-drobi-t04",
+          "counts": {
+            "total": 16,
+            "fixed": 10,
+            "generators": 6,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 4,
+              "advanced": 1
+            },
+            "types": {
+              "short_answer": 8,
+              "single_choice": 4,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 13,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-8-racionalnye-drobi-t04-s01",
+              "title": "Функция y = k/x, гипербола, расположение ветвей",
+              "paragraphRef": "п. 8",
+              "skill": "строить гиперболу и определять расположение ветвей по знаку k",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t04-s02",
+              "title": "Принадлежность точки графику. Нахождение k",
+              "paragraphRef": "п. 8",
+              "skill": "проверять принадлежность точки и находить коэффициент k",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t04-s03",
+              "title": "Чтение графика и таблица значений",
+              "paragraphRef": "п. 8",
+              "skill": "читать свойства функции по графику, заполнять таблицу значений",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-8-racionalnye-drobi-t05",
+          "title": "Представление дроби в виде суммы дробей",
+          "paragraphs": "§3, п. 9 (доп.)",
+          "bookPages": "52–55",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-8-racionalnye-drobi-t05",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 1,
+              "intermediate": 4,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 4,
+              "open_answer": 4
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-8-racionalnye-drobi-t05-s01",
+              "title": "Разложение дроби в сумму простейших",
+              "paragraphRef": "п. 9",
+              "skill": "раскладывать дробь в сумму дробей с заданными знаменателями",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-8-racionalnye-drobi-t05-s02",
+              "title": "Нестандартные преобразования и проверка",
+              "paragraphRef": "п. 9",
+              "skill": "проверять разложение обратным сложением",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-kvadratnye-korni",
+      "slug": "kvadratnye-korni",
+      "title": "Квадратные корни",
+      "chapterRef": "Глава II",
+      "paragraphs": "§4–6, п. 10–19",
+      "bookPages": "64–114",
+      "priority": "MVP",
+      "ogeLines": [
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        22
+      ],
+      "idPatterns": {
+        "topic": "math-8-kvadratnye-korni-tNN",
+        "subtopic": "math-8-kvadratnye-korni-tNN-sNN",
+        "task": "math-8-kvadratnye-korni-NNN",
+        "generator": "gen-math-8-kvadratnye-korni-<gen-slug>"
+      },
+      "dataFile": "math/8/algebra/kvadratnye-korni.json",
+      "counts": {
+        "topics": 5,
+        "topicsCore": 4,
+        "topicsOptional": 1,
+        "subtopics": 12,
+        "total": 102,
+        "fixed": 52,
+        "generators": 50,
+        "difficulty": {
+          "basic": 56,
+          "intermediate": 33,
+          "advanced": 13
+        },
+        "mvp": 73,
+        "next": 29,
+        "types": {
+          "short_answer": 71,
+          "single_choice": 10,
+          "multi_select": 6,
+          "open_answer": 10,
+          "matching": 4,
+          "ordering": 1
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-kvadratnye-korni-t01",
+          "title": "Арифметический квадратный корень",
+          "paragraphs": "§4, п. 10–12",
+          "bookPages": "64–77",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "referenceId": "ref-math-8-kvadratnye-korni-t01",
+          "counts": {
+            "total": 24,
+            "fixed": 12,
+            "generators": 12,
+            "difficulty": {
+              "basic": 15,
+              "intermediate": 7,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 3,
+              "multi_select": 1,
+              "open_answer": 2
+            },
+            "mvp": 19,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-kvadratnye-korni-t01-s01",
+              "title": "Действительные и иррациональные числа",
+              "paragraphRef": "п. 10",
+              "skill": "различать рациональные и иррациональные числа; сравнивать действительные числа",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-kvadratnye-korni-t01-s02",
+              "title": "Арифметический квадратный корень",
+              "paragraphRef": "п. 11",
+              "skill": "извлекать арифметический корень; применять (√a)² = a",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-8-kvadratnye-korni-t01-s03",
+              "title": "Уравнение x² = a",
+              "paragraphRef": "п. 12",
+              "skill": "определять число корней уравнения x² = a и решать его",
+              "plannedCount": 9
+            }
+          ]
+        },
+        {
+          "id": "math-8-kvadratnye-korni-t02",
+          "title": "Приближённые значения корней. Функция y = √x",
+          "paragraphs": "§4, п. 13–14",
+          "bookPages": "78–85",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            7,
+            11,
+            22
+          ],
+          "referenceId": "ref-math-8-kvadratnye-korni-t02",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 5,
+              "advanced": 1
+            },
+            "types": {
+              "short_answer": 12,
+              "single_choice": 3,
+              "matching": 2,
+              "open_answer": 1
+            },
+            "mvp": 14,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-8-kvadratnye-korni-t02-s01",
+              "title": "Приближённые значения квадратного корня",
+              "paragraphRef": "п. 13",
+              "skill": "оценивать корень по таблице квадратов и приближённо вычислять",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-kvadratnye-korni-t02-s02",
+              "title": "Функция y = √x и её график",
+              "paragraphRef": "п. 14",
+              "skill": "строить и читать график y = √x; находить область определения",
+              "plannedCount": 11
+            }
+          ]
+        },
+        {
+          "id": "math-8-kvadratnye-korni-t03",
+          "title": "Свойства арифметического квадратного корня",
+          "paragraphs": "§5, п. 15–16",
+          "bookPages": "86–93",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            6,
+            8,
+            12
+          ],
+          "referenceId": "ref-math-8-kvadratnye-korni-t03",
+          "counts": {
+            "total": 24,
+            "fixed": 10,
+            "generators": 14,
+            "difficulty": {
+              "basic": 15,
+              "intermediate": 7,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 2,
+              "multi_select": 3,
+              "matching": 1
+            },
+            "mvp": 19,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-kvadratnye-korni-t03-s01",
+              "title": "Корень из произведения и дроби",
+              "paragraphRef": "п. 15",
+              "skill": "применять √(ab)=√a·√b и √(a/b)=√a/√b",
+              "plannedCount": 12
+            },
+            {
+              "id": "math-8-kvadratnye-korni-t03-s02",
+              "title": "Корень из степени. Тождество √(a²) = |a|",
+              "paragraphRef": "п. 16",
+              "skill": "применять √(a²)=|a| и находить корень из степени",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-8-kvadratnye-korni-t04",
+          "title": "Применение свойств арифметического квадратного корня",
+          "paragraphs": "§6, п. 17–18",
+          "bookPages": "94–102",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            6,
+            8,
+            12
+          ],
+          "referenceId": "ref-math-8-kvadratnye-korni-t04",
+          "counts": {
+            "total": 28,
+            "fixed": 14,
+            "generators": 14,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 10,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 19,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 3
+            },
+            "mvp": 21,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-8-kvadratnye-korni-t04-s01",
+              "title": "Вынесение множителя из-под знака корня",
+              "paragraphRef": "п. 17",
+              "skill": "выносить множитель из-под знака корня",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-8-kvadratnye-korni-t04-s02",
+              "title": "Внесение множителя под знак корня. Сравнение чисел",
+              "paragraphRef": "п. 17",
+              "skill": "вносить множитель под корень и сравнивать выражения с корнями",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-kvadratnye-korni-t04-s03",
+              "title": "Преобразование выражений с квадратными корнями",
+              "paragraphRef": "п. 18",
+              "skill": "складывать подобные, умножать, упрощать выражения с корнями",
+              "plannedCount": 13
+            }
+          ]
+        },
+        {
+          "id": "math-8-kvadratnye-korni-t05",
+          "title": "Преобразование двойных радикалов",
+          "paragraphs": "§6, п. 19 (доп.)",
+          "bookPages": "103–106",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-8-kvadratnye-korni-t05",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 0,
+              "intermediate": 4,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 4,
+              "open_answer": 4
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-8-kvadratnye-korni-t05-s01",
+              "title": "Двойные радикалы",
+              "paragraphRef": "п. 19",
+              "skill": "применять формулу двойного радикала",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-8-kvadratnye-korni-t05-s02",
+              "title": "Упрощение выражений с двойными радикалами",
+              "paragraphRef": "п. 19",
+              "skill": "упрощать выражения и проверять результат",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-uravneniya-i-sistemy",
+      "slug": "uravneniya-i-sistemy",
+      "title": "Уравнения и системы уравнений",
+      "chapterRef": "Глава III",
+      "paragraphs": "§7–10, п. 20–33",
+      "bookPages": "115–184",
+      "priority": "MVP",
+      "ogeLines": [
+        8,
+        9,
+        20,
+        21
+      ],
+      "idPatterns": {
+        "topic": "math-8-uravneniya-i-sistemy-tNN",
+        "subtopic": "math-8-uravneniya-i-sistemy-tNN-sNN",
+        "task": "math-8-uravneniya-i-sistemy-NNN",
+        "generator": "gen-math-8-uravneniya-i-sistemy-<gen-slug>"
+      },
+      "dataFile": "math/8/algebra/uravneniya-i-sistemy.json",
+      "counts": {
+        "topics": 5,
+        "topicsCore": 4,
+        "topicsOptional": 1,
+        "subtopics": 16,
+        "total": 128,
+        "fixed": 76,
+        "generators": 52,
+        "difficulty": {
+          "basic": 58,
+          "intermediate": 47,
+          "advanced": 23
+        },
+        "mvp": 90,
+        "next": 38,
+        "types": {
+          "short_answer": 85,
+          "single_choice": 8,
+          "multi_select": 3,
+          "matching": 5,
+          "open_answer": 27
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-uravneniya-i-sistemy-t01",
+          "title": "Квадратное уравнение и его корни",
+          "paragraphs": "§7, п. 20–23",
+          "bookPages": "115–136",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            20,
+            21
+          ],
+          "referenceId": "ref-math-8-uravneniya-i-sistemy-t01",
+          "counts": {
+            "total": 34,
+            "fixed": 18,
+            "generators": 16,
+            "difficulty": {
+              "basic": 18,
+              "intermediate": 12,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 24,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 5
+            },
+            "mvp": 26,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-8-uravneniya-i-sistemy-t01-s01",
+              "title": "Неполные квадратные уравнения",
+              "paragraphRef": "п. 20",
+              "skill": "решать неполные квадратные уравнения и определять число корней",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t01-s02",
+              "title": "Дискриминант и формула корней",
+              "paragraphRef": "п. 21",
+              "skill": "решать квадратные уравнения по формуле корней",
+              "plannedCount": 11
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t01-s03",
+              "title": "Решение задач с помощью квадратных уравнений",
+              "paragraphRef": "п. 22",
+              "skill": "составлять уравнение по условию текстовой задачи",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t01-s04",
+              "title": "Теорема Виета",
+              "paragraphRef": "п. 23",
+              "skill": "применять теорему Виета и обратную теорему",
+              "plannedCount": 8
+            }
+          ]
+        },
+        {
+          "id": "math-8-uravneniya-i-sistemy-t02",
+          "title": "Квадратный трёхчлен",
+          "paragraphs": "§8, п. 24–25",
+          "bookPages": "137–144",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            8,
+            9,
+            20
+          ],
+          "referenceId": "ref-math-8-uravneniya-i-sistemy-t02",
+          "counts": {
+            "total": 22,
+            "fixed": 10,
+            "generators": 12,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 17,
+              "single_choice": 1,
+              "multi_select": 1,
+              "open_answer": 3
+            },
+            "mvp": 17,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-uravneniya-i-sistemy-t02-s01",
+              "title": "Квадратный трёхчлен и его корни",
+              "paragraphRef": "п. 24",
+              "skill": "находить корни квадратного трёхчлена",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t02-s02",
+              "title": "Разложение квадратного трёхчлена на множители",
+              "paragraphRef": "п. 25",
+              "skill": "раскладывать трёхчлен на линейные множители",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t02-s03",
+              "title": "Сокращение дробей с помощью разложения",
+              "paragraphRef": "п. 25",
+              "skill": "сокращать рациональные дроби после разложения",
+              "plannedCount": 9
+            }
+          ]
+        },
+        {
+          "id": "math-8-uravneniya-i-sistemy-t03",
+          "title": "Дробные рациональные уравнения",
+          "paragraphs": "§9, п. 26–27",
+          "bookPages": "145–154",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            20,
+            21
+          ],
+          "referenceId": "ref-math-8-uravneniya-i-sistemy-t03",
+          "counts": {
+            "total": 26,
+            "fixed": 18,
+            "generators": 8,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 11,
+              "advanced": 5
+            },
+            "types": {
+              "short_answer": 16,
+              "single_choice": 2,
+              "matching": 1,
+              "open_answer": 7
+            },
+            "mvp": 20,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-8-uravneniya-i-sistemy-t03-s01",
+              "title": "Решение дробных рациональных уравнений",
+              "paragraphRef": "п. 26",
+              "skill": "решать уравнения с учётом ОДЗ и отбрасывать посторонние корни",
+              "plannedCount": 13
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t03-s02",
+              "title": "Решение задач с помощью дробных рациональных уравнений",
+              "paragraphRef": "п. 27",
+              "skill": "составлять дробное рациональное уравнение по условию задачи",
+              "plannedCount": 13
+            }
+          ]
+        },
+        {
+          "id": "math-8-uravneniya-i-sistemy-t04",
+          "title": "Уравнения с двумя переменными и их системы",
+          "paragraphs": "§10, п. 28–32",
+          "bookPages": "155–171",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            9,
+            20,
+            21
+          ],
+          "referenceId": "ref-math-8-uravneniya-i-sistemy-t04",
+          "counts": {
+            "total": 36,
+            "fixed": 22,
+            "generators": 14,
+            "difficulty": {
+              "basic": 18,
+              "intermediate": 13,
+              "advanced": 5
+            },
+            "types": {
+              "short_answer": 24,
+              "single_choice": 3,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 6
+            },
+            "mvp": 27,
+            "next": 9
+          },
+          "subtopics": [
+            {
+              "id": "math-8-uravneniya-i-sistemy-t04-s01",
+              "title": "Уравнение с двумя переменными и его график",
+              "paragraphRef": "п. 28",
+              "skill": "строить график линейного уравнения с двумя переменными",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t04-s02",
+              "title": "Исследование систем линейных уравнений",
+              "paragraphRef": "п. 29",
+              "skill": "определять число решений системы по коэффициентам",
+              "plannedCount": 3
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t04-s03",
+              "title": "Графический способ решения систем",
+              "paragraphRef": "п. 30",
+              "skill": "решать систему графически",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t04-s04",
+              "title": "Алгебраический способ решения систем",
+              "paragraphRef": "п. 31",
+              "skill": "решать системы подстановкой и сложением; простейшие системы с одним нелинейным уравнением (примеры)",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t04-s05",
+              "title": "Решение задач с помощью систем уравнений",
+              "paragraphRef": "п. 32",
+              "skill": "составлять систему уравнений по условию задачи",
+              "plannedCount": 10
+            }
+          ]
+        },
+        {
+          "id": "math-8-uravneniya-i-sistemy-t05",
+          "title": "Уравнения с параметром",
+          "paragraphs": "§10, п. 33 (доп.)",
+          "bookPages": "172–173",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-8-uravneniya-i-sistemy-t05",
+          "counts": {
+            "total": 10,
+            "fixed": 8,
+            "generators": 2,
+            "difficulty": {
+              "basic": 0,
+              "intermediate": 4,
+              "advanced": 6
+            },
+            "types": {
+              "short_answer": 4,
+              "open_answer": 6
+            },
+            "mvp": 0,
+            "next": 10
+          },
+          "subtopics": [
+            {
+              "id": "math-8-uravneniya-i-sistemy-t05-s01",
+              "title": "Уравнения с параметром",
+              "paragraphRef": "п. 33",
+              "skill": "решать линейные уравнения с параметром и исследовать решения",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-8-uravneniya-i-sistemy-t05-s02",
+              "title": "Исследование решений",
+              "paragraphRef": "п. 33",
+              "skill": "разбирать случаи в зависимости от параметра",
+              "plannedCount": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-neravenstva",
+      "slug": "neravenstva",
+      "title": "Неравенства",
+      "chapterRef": "Глава IV",
+      "paragraphs": "§11–12, п. 34–41",
+      "bookPages": "185–233",
+      "priority": "MVP",
+      "ogeLines": [
+        7,
+        13,
+        20
+      ],
+      "idPatterns": {
+        "topic": "math-8-neravenstva-tNN",
+        "subtopic": "math-8-neravenstva-tNN-sNN",
+        "task": "math-8-neravenstva-NNN",
+        "generator": "gen-math-8-neravenstva-<gen-slug>"
+      },
+      "dataFile": "math/8/algebra/neravenstva.json",
+      "counts": {
+        "topics": 3,
+        "topicsCore": 2,
+        "topicsOptional": 1,
+        "subtopics": 9,
+        "total": 70,
+        "fixed": 36,
+        "generators": 34,
+        "difficulty": {
+          "basic": 35,
+          "intermediate": 23,
+          "advanced": 12
+        },
+        "mvp": 47,
+        "next": 23,
+        "types": {
+          "short_answer": 41,
+          "single_choice": 7,
+          "multi_select": 5,
+          "matching": 3,
+          "ordering": 2,
+          "open_answer": 12
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-neravenstva-t01",
+          "title": "Числовые неравенства и их свойства",
+          "paragraphs": "§11, п. 34–36",
+          "bookPages": "185–199",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            7,
+            13
+          ],
+          "referenceId": "ref-math-8-neravenstva-t01",
+          "counts": {
+            "total": 26,
+            "fixed": 12,
+            "generators": 14,
+            "difficulty": {
+              "basic": 15,
+              "intermediate": 8,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 3,
+              "multi_select": 4,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 2
+            },
+            "mvp": 20,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-8-neravenstva-t01-s01",
+              "title": "Числовые неравенства. Сравнение чисел",
+              "paragraphRef": "п. 34",
+              "skill": "сравнивать числа и доказывать неравенства по определению",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-neravenstva-t01-s02",
+              "title": "Свойства числовых неравенств",
+              "paragraphRef": "п. 35",
+              "skill": "применять свойства неравенств при преобразованиях",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-neravenstva-t01-s03",
+              "title": "Сложение и умножение неравенств. Оценки",
+              "paragraphRef": "п. 36",
+              "skill": "почленно складывать и умножать неравенства, оценивать выражения",
+              "plannedCount": 10
+            }
+          ]
+        },
+        {
+          "id": "math-8-neravenstva-t02",
+          "title": "Неравенства с одной переменной и их системы",
+          "paragraphs": "§12, п. 37–40",
+          "bookPages": "200–222",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            7,
+            13,
+            20
+          ],
+          "referenceId": "ref-math-8-neravenstva-t02",
+          "counts": {
+            "total": 36,
+            "fixed": 18,
+            "generators": 18,
+            "difficulty": {
+              "basic": 20,
+              "intermediate": 12,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 24,
+              "single_choice": 4,
+              "multi_select": 1,
+              "matching": 2,
+              "ordering": 1,
+              "open_answer": 4
+            },
+            "mvp": 27,
+            "next": 9
+          },
+          "subtopics": [
+            {
+              "id": "math-8-neravenstva-t02-s01",
+              "title": "Пересечение и объединение множеств",
+              "paragraphRef": "п. 37",
+              "skill": "находить пересечение и объединение числовых множеств",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-8-neravenstva-t02-s02",
+              "title": "Числовые промежутки",
+              "paragraphRef": "п. 38",
+              "skill": "изображать промежутки и записывать их неравенствами",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-8-neravenstva-t02-s03",
+              "title": "Решение неравенств с одной переменной",
+              "paragraphRef": "п. 39",
+              "skill": "решать линейные неравенства с учётом знака коэффициента",
+              "plannedCount": 11
+            },
+            {
+              "id": "math-8-neravenstva-t02-s04",
+              "title": "Решение систем неравенств с одной переменной",
+              "paragraphRef": "п. 40",
+              "skill": "решать системы и двойные неравенства, находить целые решения",
+              "plannedCount": 14
+            }
+          ]
+        },
+        {
+          "id": "math-8-neravenstva-t03",
+          "title": "Доказательство неравенств",
+          "paragraphs": "§12, п. 41 (доп.)",
+          "bookPages": "223–226",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-8-neravenstva-t03",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 0,
+              "intermediate": 3,
+              "advanced": 5
+            },
+            "types": {
+              "short_answer": 2,
+              "open_answer": 6
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-8-neravenstva-t03-s01",
+              "title": "Доказательство неравенств",
+              "paragraphRef": "п. 41",
+              "skill": "доказывать неравенства методом разности и оценкой",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-8-neravenstva-t03-s02",
+              "title": "Оценка выражений",
+              "paragraphRef": "п. 41",
+              "skill": "оценивать значения выражений",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-funkcii",
+      "slug": "funkcii",
+      "title": "Функции",
+      "chapterRef": "Глава V",
+      "paragraphs": "§13–14, п. 42–46",
+      "bookPages": "234–260",
+      "priority": "MVP",
+      "ogeLines": [
+        11,
+        22
+      ],
+      "idPatterns": {
+        "topic": "math-8-funkcii-tNN",
+        "subtopic": "math-8-funkcii-tNN-sNN",
+        "task": "math-8-funkcii-NNN",
+        "generator": "gen-math-8-funkcii-<gen-slug>"
+      },
+      "dataFile": "math/8/algebra/funkcii.json",
+      "counts": {
+        "topics": 3,
+        "topicsCore": 2,
+        "topicsOptional": 1,
+        "subtopics": 6,
+        "total": 52,
+        "fixed": 32,
+        "generators": 20,
+        "difficulty": {
+          "basic": 27,
+          "intermediate": 17,
+          "advanced": 8
+        },
+        "mvp": 35,
+        "next": 17,
+        "types": {
+          "short_answer": 29,
+          "single_choice": 9,
+          "multi_select": 3,
+          "matching": 5,
+          "open_answer": 6
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-funkcii-t01",
+          "title": "Функция и её свойства",
+          "paragraphs": "§13, п. 42–43",
+          "bookPages": "234–248",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            11
+          ],
+          "referenceId": "ref-math-8-funkcii-t01",
+          "counts": {
+            "total": 20,
+            "fixed": 12,
+            "generators": 8,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 6,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 4,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 1
+            },
+            "mvp": 16,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-8-funkcii-t01-s01",
+              "title": "Функция. Область определения и множество значений",
+              "paragraphRef": "п. 42",
+              "skill": "находить область определения и множество значений функции",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-8-funkcii-t01-s02",
+              "title": "Свойства функции: нули, знакопостоянство, монотонность, наибольшее и наименьшее значения",
+              "paragraphRef": "п. 43",
+              "skill": "читать свойства функции по графику",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-8-funkcii-t02",
+          "title": "Свойства некоторых видов функций",
+          "paragraphs": "§14, п. 44–45",
+          "bookPages": "249–254",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            11,
+            22
+          ],
+          "referenceId": "ref-math-8-funkcii-t02",
+          "counts": {
+            "total": 24,
+            "fixed": 14,
+            "generators": 10,
+            "difficulty": {
+              "basic": 13,
+              "intermediate": 8,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 4,
+              "multi_select": 1,
+              "matching": 3,
+              "open_answer": 3
+            },
+            "mvp": 19,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-8-funkcii-t02-s01",
+              "title": "Свойства линейной функции",
+              "paragraphRef": "п. 44",
+              "skill": "исследовать линейную функцию по коэффициентам k и b",
+              "plannedCount": 12
+            },
+            {
+              "id": "math-8-funkcii-t02-s02",
+              "title": "Свойства функций y = k/x и y = √x",
+              "paragraphRef": "п. 45",
+              "skill": "сравнивать свойства изученных функций и читать их графики",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-8-funkcii-t03",
+          "title": "Целая и дробная части числа",
+          "paragraphs": "§14, п. 46 (доп.)",
+          "bookPages": "255–260",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-8-funkcii-t03",
+          "counts": {
+            "total": 8,
+            "fixed": 6,
+            "generators": 2,
+            "difficulty": {
+              "basic": 2,
+              "intermediate": 3,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 5,
+              "single_choice": 1,
+              "open_answer": 2
+            },
+            "mvp": 0,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-8-funkcii-t03-s01",
+              "title": "Целая и дробная части числа",
+              "paragraphRef": "п. 46",
+              "skill": "находить целую и дробную части числа",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-8-funkcii-t03-s02",
+              "title": "Применение к графикам и задачам",
+              "paragraphRef": "п. 46",
+              "skill": "строить графики функций с целой и дробной частью (ознакомительно)",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "math-8-stepen-s-celym-pokazatelem",
+      "slug": "stepen-s-celym-pokazatelem",
+      "title": "Степень с целым показателем",
+      "chapterRef": "Глава VI",
+      "paragraphs": "§15–16, п. 47–51",
+      "bookPages": "261–281",
+      "priority": "MVP",
+      "ogeLines": [
+        6,
+        8,
+        12
+      ],
+      "idPatterns": {
+        "topic": "math-8-stepen-s-celym-pokazatelem-tNN",
+        "subtopic": "math-8-stepen-s-celym-pokazatelem-tNN-sNN",
+        "task": "math-8-stepen-s-celym-pokazatelem-NNN",
+        "generator": "gen-math-8-stepen-s-celym-pokazatelem-<gen-slug>"
+      },
+      "dataFile": "math/8/algebra/stepen-s-celym-pokazatelem.json",
+      "counts": {
+        "topics": 3,
+        "topicsCore": 2,
+        "topicsOptional": 1,
+        "subtopics": 7,
+        "total": 52,
+        "fixed": 26,
+        "generators": 26,
+        "difficulty": {
+          "basic": 29,
+          "intermediate": 16,
+          "advanced": 7
+        },
+        "mvp": 36,
+        "next": 16,
+        "types": {
+          "short_answer": 39,
+          "single_choice": 5,
+          "multi_select": 1,
+          "matching": 2,
+          "ordering": 1,
+          "open_answer": 4
+        }
+      },
+      "topics": [
+        {
+          "id": "math-8-stepen-s-celym-pokazatelem-t01",
+          "title": "Степень с целым показателем и её свойства",
+          "paragraphs": "§15, п. 47–48",
+          "bookPages": "261–269",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            6,
+            8,
+            12
+          ],
+          "referenceId": "ref-math-8-stepen-s-celym-pokazatelem-t01",
+          "counts": {
+            "total": 26,
+            "fixed": 10,
+            "generators": 16,
+            "difficulty": {
+              "basic": 15,
+              "intermediate": 8,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 20,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "ordering": 1,
+              "open_answer": 1
+            },
+            "mvp": 20,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-8-stepen-s-celym-pokazatelem-t01-s01",
+              "title": "Степень с целым отрицательным показателем",
+              "paragraphRef": "п. 47",
+              "skill": "вычислять значения выражений с отрицательным показателем",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-8-stepen-s-celym-pokazatelem-t01-s02",
+              "title": "Свойства степени с целым показателем",
+              "paragraphRef": "п. 48",
+              "skill": "применять свойства степеней при умножении, делении, возведении в степень",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-8-stepen-s-celym-pokazatelem-t01-s03",
+              "title": "Преобразование выражений со степенями",
+              "paragraphRef": "п. 48",
+              "skill": "упрощать выражения и сокращать дроби со степенями",
+              "plannedCount": 10
+            }
+          ]
+        },
+        {
+          "id": "math-8-stepen-s-celym-pokazatelem-t02",
+          "title": "Стандартный вид числа",
+          "paragraphs": "§16, п. 49–50",
+          "bookPages": "270–274",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            6,
+            12
+          ],
+          "referenceId": "ref-math-8-stepen-s-celym-pokazatelem-t02",
+          "counts": {
+            "total": 20,
+            "fixed": 12,
+            "generators": 8,
+            "difficulty": {
+              "basic": 13,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 2,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 16,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-8-stepen-s-celym-pokazatelem-t02-s01",
+              "title": "Стандартный вид числа",
+              "paragraphRef": "п. 49",
+              "skill": "записывать число в стандартном виде и определять порядок",
+              "plannedCount": 12
+            },
+            {
+              "id": "math-8-stepen-s-celym-pokazatelem-t02-s02",
+              "title": "Задачи с большими и малыми числами",
+              "paragraphRef": "п. 50",
+              "skill": "выполнять вычисления со стандартным видом числа",
+              "plannedCount": 8
+            }
+          ]
+        },
+        {
+          "id": "math-8-stepen-s-celym-pokazatelem-t03",
+          "title": "Функции y = x⁻¹ и y = x⁻²",
+          "paragraphs": "§16, п. 51 (доп.)",
+          "bookPages": "275–278",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-8-stepen-s-celym-pokazatelem-t03",
+          "counts": {
+            "total": 6,
+            "fixed": 4,
+            "generators": 2,
+            "difficulty": {
+              "basic": 1,
+              "intermediate": 3,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 4,
+              "single_choice": 1,
+              "open_answer": 1
+            },
+            "mvp": 0,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-8-stepen-s-celym-pokazatelem-t03-s01",
+              "title": "Функции y = x⁻¹ и y = x⁻²",
+              "paragraphRef": "п. 51",
+              "skill": "строить графики и описывать свойства (ознакомительно)",
+              "plannedCount": 3
+            },
+            {
+              "id": "math-8-stepen-s-celym-pokazatelem-t03-s02",
+              "title": "Свойства и графики",
+              "paragraphRef": "п. 51",
+              "skill": "сравнивать свойства функций",
+              "plannedCount": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "referencePlan": [
+    {
+      "id": "ref-math-8-racionalnye-drobi-t01",
+      "topicId": "math-8-racionalnye-drobi-t01",
+      "title": "Рациональные дроби и их свойства",
+      "contents": [
+        "определения целого, дробного и рационального выражения",
+        "допустимые значения переменных",
+        "условие равенства дроби нулю",
+        "основное свойство дроби",
+        "правила сокращения дробей и смены знака"
+      ]
+    },
+    {
+      "id": "ref-math-8-racionalnye-drobi-t02",
+      "topicId": "math-8-racionalnye-drobi-t02",
+      "title": "Сумма и разность рациональных дробей",
+      "contents": [
+        "правило сложения и вычитания с одинаковыми знаменателями",
+        "понятие общего знаменателя",
+        "алгоритм приведения к общему знаменателю",
+        "порядок упрощения результата"
+      ]
+    },
+    {
+      "id": "ref-math-8-racionalnye-drobi-t03",
+      "topicId": "math-8-racionalnye-drobi-t03",
+      "title": "Умножение, деление и преобразование рациональных дробей",
+      "contents": [
+        "правило умножения дробей",
+        "правило возведения дроби в степень",
+        "правило деления дробей",
+        "алгоритм преобразования рационального выражения",
+        "порядок действий и многоэтажные дроби"
+      ]
+    },
+    {
+      "id": "ref-math-8-racionalnye-drobi-t04",
+      "topicId": "math-8-racionalnye-drobi-t04",
+      "title": "Обратная пропорциональность: функция y = k/x",
+      "contents": [
+        "определение обратной пропорциональности",
+        "свойства функции y = k/x",
+        "гипербола и расположение ветвей",
+        "таблица значений и чтение графика",
+        "алгоритм нахождения k по точке"
+      ]
+    },
+    {
+      "id": "ref-math-8-racionalnye-drobi-t05",
+      "topicId": "math-8-racionalnye-drobi-t05",
+      "title": "Представление дроби в виде суммы дробей (дополнительно)",
+      "contents": [
+        "идея разложения дроби в сумму",
+        "метод подбора числителей",
+        "метод неопределённых коэффициентов (ознакомительно)",
+        "проверка разложения"
+      ]
+    },
+    {
+      "id": "ref-math-8-kvadratnye-korni-t01",
+      "topicId": "math-8-kvadratnye-korni-t01",
+      "title": "Арифметический квадратный корень и уравнение x² = a",
+      "contents": [
+        "понятия действительного и иррационального числа",
+        "определение арифметического квадратного корня",
+        "свойство (√a)² = a и условие a ≥ 0",
+        "решение уравнения x² = a (три случая)"
+      ]
+    },
+    {
+      "id": "ref-math-8-kvadratnye-korni-t02",
+      "topicId": "math-8-kvadratnye-korni-t02",
+      "title": "Приближённые вычисления корней и функция y = √x",
+      "contents": [
+        "правила приближённого извлечения квадратного корня",
+        "оценка корня между соседними целыми",
+        "свойства функции y = √x",
+        "график y = √x"
+      ]
+    },
+    {
+      "id": "ref-math-8-kvadratnye-korni-t03",
+      "topicId": "math-8-kvadratnye-korni-t03",
+      "title": "Свойства арифметического квадратного корня",
+      "contents": [
+        "теорема о корне из произведения",
+        "теорема о корне из дроби",
+        "тождество √(a²) = |a|",
+        "корень из степени с чётным показателем"
+      ]
+    },
+    {
+      "id": "ref-math-8-kvadratnye-korni-t04",
+      "topicId": "math-8-kvadratnye-korni-t04",
+      "title": "Преобразование выражений, содержащих квадратные корни",
+      "contents": [
+        "алгоритм вынесения множителя из-под знака корня",
+        "алгоритм внесения множителя под знак корня",
+        "сравнение чисел с квадратными корнями",
+        "сложение подобных радикалов",
+        "умножение выражений с корнями и формулы сокращённого умножения",
+        "освобождение от иррациональности в знаменателе (базовые случаи)"
+      ]
+    },
+    {
+      "id": "ref-math-8-kvadratnye-korni-t05",
+      "topicId": "math-8-kvadratnye-korni-t05",
+      "title": "Двойные радикалы (дополнительно)",
+      "contents": [
+        "формула двойного радикала",
+        "условие существования",
+        "примеры применения (схема рассуждения)"
+      ]
+    },
+    {
+      "id": "ref-math-8-uravneniya-i-sistemy-t01",
+      "topicId": "math-8-uravneniya-i-sistemy-t01",
+      "title": "Квадратные уравнения",
+      "contents": [
+        "определение квадратного уравнения",
+        "неполные квадратные уравнения и их решение",
+        "дискриминант и формула корней",
+        "число корней квадратного уравнения",
+        "теорема Виета и обратная теорема",
+        "уравнения, сводящиеся к квадратным (замена переменной)",
+        "схема решения текстовой задачи квадратным уравнением"
+      ]
+    },
+    {
+      "id": "ref-math-8-uravneniya-i-sistemy-t02",
+      "topicId": "math-8-uravneniya-i-sistemy-t02",
+      "title": "Квадратный трёхчлен и его разложение на множители",
+      "contents": [
+        "определение квадратного трёхчлена и его корней",
+        "формула разложения a(x − x₁)(x − x₂)",
+        "алгоритм разложения",
+        "сокращение дробей с помощью разложения"
+      ]
+    },
+    {
+      "id": "ref-math-8-uravneniya-i-sistemy-t03",
+      "topicId": "math-8-uravneniya-i-sistemy-t03",
+      "title": "Дробные рациональные уравнения",
+      "contents": [
+        "определение дробного рационального уравнения",
+        "область допустимых значений",
+        "алгоритм решения умножением на общий знаменатель",
+        "проверка посторонних корней",
+        "схема решения текстовых задач на движение и работу"
+      ]
+    },
+    {
+      "id": "ref-math-8-uravneniya-i-sistemy-t04",
+      "topicId": "math-8-uravneniya-i-sistemy-t04",
+      "title": "Уравнения с двумя переменными и системы уравнений",
+      "contents": [
+        "уравнение с двумя переменными и его график",
+        "система линейных уравнений",
+        "число решений системы (пересекающиеся, параллельные, совпадающие прямые)",
+        "графический способ",
+        "способ подстановки",
+        "способ сложения",
+        "простейшие системы, в которых одно уравнение нелинейное (примеры)",
+        "схема решения задач с помощью систем"
+      ]
+    },
+    {
+      "id": "ref-math-8-uravneniya-i-sistemy-t05",
+      "topicId": "math-8-uravneniya-i-sistemy-t05",
+      "title": "Уравнения с параметром (дополнительно)",
+      "contents": [
+        "понятие параметра",
+        "алгоритм решения линейного уравнения с параметром",
+        "исследование случаев по параметру"
+      ]
+    },
+    {
+      "id": "ref-math-8-neravenstva-t01",
+      "topicId": "math-8-neravenstva-t01",
+      "title": "Числовые неравенства и их свойства",
+      "contents": [
+        "определение числового неравенства",
+        "свойства числовых неравенств",
+        "правило перехода к противоположным и обратным неравенствам",
+        "почленное сложение и умножение неравенств",
+        "оценка суммы, произведения, двойного числа"
+      ]
+    },
+    {
+      "id": "ref-math-8-neravenstva-t02",
+      "topicId": "math-8-neravenstva-t02",
+      "title": "Неравенства с одной переменной и их системы",
+      "contents": [
+        "пересечение и объединение множеств",
+        "виды числовых промежутков и их обозначения",
+        "равносильные преобразования неравенств",
+        "правило деления неравенства на отрицательное число",
+        "решение систем неравенств и двойных неравенств"
+      ]
+    },
+    {
+      "id": "ref-math-8-neravenstva-t03",
+      "topicId": "math-8-neravenstva-t03",
+      "title": "Доказательство неравенств (дополнительно)",
+      "contents": [
+        "метод разности",
+        "выделение полного квадрата",
+        "оценка выражений"
+      ]
+    },
+    {
+      "id": "ref-math-8-funkcii-t01",
+      "topicId": "math-8-funkcii-t01",
+      "title": "Понятие функции и её свойства",
+      "contents": [
+        "определение функции, независимая и зависимая переменные",
+        "область определения и множество значений",
+        "способы задания функции",
+        "нули функции и промежутки знакопостоянства",
+        "возрастание и убывание",
+        "наибольшее и наименьшее значения"
+      ]
+    },
+    {
+      "id": "ref-math-8-funkcii-t02",
+      "topicId": "math-8-funkcii-t02",
+      "title": "Свойства линейной функции, y = k/x и y = √x",
+      "contents": [
+        "линейная функция y = kx + b, угловой коэффициент",
+        "возрастание и убывание линейной функции",
+        "свойства y = k/x",
+        "свойства y = √x",
+        "сравнение графиков"
+      ]
+    },
+    {
+      "id": "ref-math-8-funkcii-t03",
+      "topicId": "math-8-funkcii-t03",
+      "title": "Целая и дробная части числа (дополнительно)",
+      "contents": [
+        "определение целой части [x] и дробной части {x}",
+        "свойства дробной части",
+        "график функции y = [x] (ознакомительно)"
+      ]
+    },
+    {
+      "id": "ref-math-8-stepen-s-celym-pokazatelem-t01",
+      "topicId": "math-8-stepen-s-celym-pokazatelem-t01",
+      "title": "Степень с целым показателем и её свойства",
+      "contents": [
+        "определение степени с целым отрицательным показателем",
+        "свойства степени с целым показателем",
+        "правила умножения, деления и возведения в степень",
+        "преобразование выражений и сокращение дробей"
+      ]
+    },
+    {
+      "id": "ref-math-8-stepen-s-celym-pokazatelem-t02",
+      "topicId": "math-8-stepen-s-celym-pokazatelem-t02",
+      "title": "Стандартный вид числа",
+      "contents": [
+        "запись числа в стандартном виде a · 10ⁿ",
+        "порядок числа",
+        "действия с числами в стандартном виде",
+        "округление и оценка результата"
+      ]
+    },
+    {
+      "id": "ref-math-8-stepen-s-celym-pokazatelem-t03",
+      "topicId": "math-8-stepen-s-celym-pokazatelem-t03",
+      "title": "Функции y = x⁻¹ и y = x⁻² (дополнительно)",
+      "contents": [
+        "свойства функции y = x⁻¹",
+        "свойства функции y = x⁻²",
+        "схема построения графиков"
+      ]
+    }
+  ],
+  "notes": [
+    "Числа в counts — плановые (сколько нужно создать), реальных заданий в скелете нет.",
+    "Пункты «для тех, кто хочет знать больше» (п. 9, 19, 33, 41, 46, 51) помечены optional=true, mvp=0, ogeLines=[] и отнесены к этапу next.",
+    "ogeLines темы — рекомендация для подбора заданий; теги конкретного задания (tags/ogeLines) проставляются отдельно. Теги 1–5 на темы не ставятся (отдельный банк ОГЭ).",
+    "Привязка к линиям ОГЭ — по спецификации ФИПИ ОГЭ-2027 (изменений по сравнению с 2026 нет); линия 22 для 8 класса ограничена y = k/x и y = √x; линии 10, 14 к алгебре 8 класса напрямую не относятся.",
+    "Соответствие ФРП (2025, базовый уровень) и статус тем сверх ФРП — см. docs/curriculum/sources.md, раздел 4; тема «Вероятность и статистика» ведётся отдельным курсом."
+  ]
+}

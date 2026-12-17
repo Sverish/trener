@@ -1,0 +1,2169 @@
+{
+  "schemaVersion": "0.1.0-skeleton",
+  "status": "skeleton-no-tasks",
+  "schemaVersionNote": "Пока заданий нет, schemaVersion = 0.1.0-skeleton, status = skeleton-no-tasks. При появлении первых заданий файлы разделов и каталог получают schemaVersion = 1.0; статус задания — draft/review/published/reserve.",
+  "createdAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "subject": "math",
+  "course": "geometry",
+  "courseTitle": "Геометрия",
+  "grade": 9,
+  "catalogPath": "math/9/geometry",
+  "textbook": {
+    "authors": "Атанасян Л. С., Бутузов В. Ф., Кадомцев С. Б., Позняк Э. Г., Юдина И. И.",
+    "title": "Геометрия. 7–9 классы: учебник для общеобразовательных организаций (издание в pdf-формате); для 9 класса — главы IX–XIV",
+    "edition": "13-е изд., стер.",
+    "publisher": "Просвещение",
+    "year": 2022,
+    "isbn": "978-5-09-101271-2 (электрон. изд.); 978-5-09-087597-4 (печ. изд.)",
+    "pages": "383 с.",
+    "file": "materials/Учебники/Геометрия/7-8 класс/atanasian_l__geometria_7-9_klassy_13.pdf",
+    "sourceNote": "Текстовый слой есть. Оглавление — с. 375–383 книги (PDF-страницы 376–384). Для 9 класса взяты главы IX–XIV (с. 189–329, п. 79–131). В docs/План_сайта.md указано 15-е изд., 2024; в materials/ — 13-е изд., стер., 2022; сверка издания 2024 г. обязательна до массового наполнения."
+  },
+  "idPatterns": {
+    "section": "math-9-<section-slug>",
+    "topic": "math-9-<section-slug>-tNN",
+    "subtopic": "math-9-<section-slug>-tNN-sNN",
+    "fixedTask": "math-9-<section-slug>-NNN",
+    "generator": "gen-math-9-<section-slug>-<gen-slug>",
+    "reference": "ref-math-9-<section-slug>-tNN",
+    "ogeTask": "oge-math-<year>-lNN-NNN",
+    "ogeBlock": "oge-math-<year>-block-NN",
+    "ogeVariant": "oge-math-<year>-vNN",
+    "set": "set-math-9-<course>-<slug>"
+  },
+  "difficultyScale": {
+    "basic": "базовый: прямое применение правила/формулы, 1–2 шага",
+    "intermediate": "повышенный: 2–4 шага, комбинирование нескольких правил, текстовая задача",
+    "advanced": "высокий: многошаговое решение, исследование, доказательство, параметр"
+  },
+  "reservePolicy": "Плановые counts — минимальный целевой объём после ревью; авторы готовят на 10–15 % больше черновиков, запас в counts не входит.",
+  "priorityPolicy": {
+    "MVP": "обязательное ядро первого релиза (все основные темы, не менее 12 MVP-позиций на тему)",
+    "next": "следующий этап: оставшиеся повышенные/высокие задания и дополнительные пункты учебника"
+  },
+  "taskTypes": [
+    "short_answer",
+    "single_choice",
+    "multi_select",
+    "matching",
+    "open_answer"
+  ],
+  "stats": {
+    "sections": 8,
+    "topics": 25,
+    "topicsCore": 22,
+    "topicsOptional": 3,
+    "subtopics": 68,
+    "total": 506,
+    "fixed": 282,
+    "generators": 224,
+    "difficulty": {
+      "basic": 262,
+      "intermediate": 166,
+      "advanced": 78
+    },
+    "mvp": 349,
+    "next": 157,
+    "types": {
+      "short_answer": 296,
+      "single_choice": 60,
+      "multi_select": 46,
+      "matching": 36,
+      "open_answer": 68
+    }
+  },
+  "sections": [
+    {
+      "id": "math-9-vektory",
+      "slug": "vektory",
+      "title": "Векторы",
+      "chapterRef": "Глава IX",
+      "paragraphs": "§1–3, п. 79–88",
+      "bookPages": "189–221",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        24,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-9-vektory-tNN",
+        "subtopic": "math-9-vektory-tNN-sNN",
+        "task": "math-9-vektory-NNN",
+        "generator": "gen-math-9-vektory-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/vektory.json",
+      "counts": {
+        "topics": 4,
+        "topicsCore": 4,
+        "topicsOptional": 0,
+        "subtopics": 11,
+        "total": 84,
+        "fixed": 47,
+        "generators": 37,
+        "difficulty": {
+          "basic": 51,
+          "intermediate": 22,
+          "advanced": 11
+        },
+        "mvp": 62,
+        "next": 22,
+        "types": {
+          "short_answer": 50,
+          "single_choice": 10,
+          "multi_select": 8,
+          "matching": 6,
+          "open_answer": 10
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-vektory-t01",
+          "title": "Понятие вектора",
+          "paragraphs": "§1, п. 79–81",
+          "bookPages": "189–194",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            19
+          ],
+          "referenceId": "ref-math-9-vektory-t01",
+          "counts": {
+            "total": 20,
+            "fixed": 12,
+            "generators": 8,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 4,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 12,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 1
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-vektory-t01-s01",
+              "title": "Понятие вектора. Длина и направление",
+              "paragraphRef": "п. 79",
+              "skill": "изображать вектор, находить его длину, различать направление",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-vektory-t01-s02",
+              "title": "Равенство векторов. Коллинеарные и сонаправленные векторы",
+              "paragraphRef": "п. 80",
+              "skill": "определять равные, коллинеарные, сонаправленные и противоположно направленные векторы",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-vektory-t01-s03",
+              "title": "Откладывание вектора от данной точки",
+              "paragraphRef": "п. 81",
+              "skill": "откладывать вектор, равный данному, от точки",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-vektory-t02",
+          "title": "Сложение и вычитание векторов",
+          "paragraphs": "§2, п. 82–85",
+          "bookPages": "195–201",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-vektory-t02",
+          "counts": {
+            "total": 26,
+            "fixed": 14,
+            "generators": 12,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 8,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 4
+            },
+            "mvp": 19,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-9-vektory-t02-s01",
+              "title": "Сумма двух векторов. Правило треугольника",
+              "paragraphRef": "п. 82",
+              "skill": "строить сумму векторов правилом треугольника",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-vektory-t02-s02",
+              "title": "Законы сложения. Правило параллелограмма",
+              "paragraphRef": "п. 83",
+              "skill": "применять законы сложения и правило параллелограмма",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-vektory-t02-s03",
+              "title": "Сумма нескольких векторов",
+              "paragraphRef": "п. 84",
+              "skill": "строить сумму нескольких векторов",
+              "plannedCount": 5
+            },
+            {
+              "id": "math-9-vektory-t02-s04",
+              "title": "Вычитание векторов",
+              "paragraphRef": "п. 85",
+              "skill": "строить разность векторов",
+              "plannedCount": 8
+            }
+          ]
+        },
+        {
+          "id": "math-9-vektory-t03",
+          "title": "Умножение вектора на число. Применение векторов к решению задач",
+          "paragraphs": "§3, п. 86–87",
+          "bookPages": "202–204",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-vektory-t03",
+          "counts": {
+            "total": 22,
+            "fixed": 12,
+            "generators": 10,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 4
+            },
+            "mvp": 16,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-vektory-t03-s01",
+              "title": "Произведение вектора на число",
+              "paragraphRef": "п. 86",
+              "skill": "умножать вектор на число, применять свойства",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-vektory-t03-s02",
+              "title": "Применение векторов к решению задач",
+              "paragraphRef": "п. 87",
+              "skill": "применять векторы к решению геометрических задач",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-9-vektory-t04",
+          "title": "Средняя линия трапеции",
+          "paragraphs": "§3, п. 88",
+          "bookPages": "205–207",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-9-vektory-t04",
+          "counts": {
+            "total": 16,
+            "fixed": 9,
+            "generators": 7,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 3,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 1
+            },
+            "mvp": 12,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-9-vektory-t04-s01",
+              "title": "Средняя линия трапеции. Теорема",
+              "paragraphRef": "п. 88",
+              "skill": "формулировать и применять теорему о средней линии трапеции",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-vektory-t04-s02",
+              "title": "Задачи на среднюю линию трапеции",
+              "paragraphRef": "п. 88",
+              "skill": "решать задачи с использованием средней линии трапеции",
+              "plannedCount": 7
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-metod-koordinat",
+      "slug": "metod-koordinat",
+      "title": "Метод координат",
+      "chapterRef": "Глава X",
+      "paragraphs": "§1–3, п. 89–96",
+      "bookPages": "222–247",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        18,
+        19,
+        23,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-9-metod-koordinat-tNN",
+        "subtopic": "math-9-metod-koordinat-tNN-sNN",
+        "task": "math-9-metod-koordinat-NNN",
+        "generator": "gen-math-9-metod-koordinat-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/metod-koordinat.json",
+      "counts": {
+        "topics": 4,
+        "topicsCore": 4,
+        "topicsOptional": 0,
+        "subtopics": 9,
+        "total": 85,
+        "fixed": 46,
+        "generators": 39,
+        "difficulty": {
+          "basic": 46,
+          "intermediate": 28,
+          "advanced": 11
+        },
+        "mvp": 63,
+        "next": 22,
+        "types": {
+          "short_answer": 52,
+          "single_choice": 10,
+          "multi_select": 8,
+          "matching": 6,
+          "open_answer": 9
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-metod-koordinat-t01",
+          "title": "Координаты вектора",
+          "paragraphs": "§1, п. 89–90",
+          "bookPages": "222–227",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19
+          ],
+          "referenceId": "ref-math-9-metod-koordinat-t01",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 12,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-metod-koordinat-t01-s01",
+              "title": "Разложение вектора по двум неколлинеарным векторам",
+              "paragraphRef": "п. 89",
+              "skill": "раскладывать вектор по двум неколлинеарным векторам",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-metod-koordinat-t01-s02",
+              "title": "Координаты вектора. Действия над векторами в координатах",
+              "paragraphRef": "п. 90",
+              "skill": "находить координаты вектора и выполнять действия над векторами",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-9-metod-koordinat-t02",
+          "title": "Простейшие задачи в координатах",
+          "paragraphs": "§2, п. 91–92",
+          "bookPages": "228–234",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            18,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-metod-koordinat-t02",
+          "counts": {
+            "total": 26,
+            "fixed": 14,
+            "generators": 12,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 9,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 16,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 3
+            },
+            "mvp": 19,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-9-metod-koordinat-t02-s01",
+              "title": "Связь координат вектора с координатами начала и конца",
+              "paragraphRef": "п. 91",
+              "skill": "находить координаты вектора по координатам его начала и конца",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-metod-koordinat-t02-s02",
+              "title": "Расстояние между точками. Середина отрезка",
+              "paragraphRef": "п. 92",
+              "skill": "применять формулы расстояния и координат середины отрезка",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-metod-koordinat-t02-s03",
+              "title": "Длина вектора. Применение координат",
+              "paragraphRef": "п. 92",
+              "skill": "находить длину вектора и применять метод координат к задачам",
+              "plannedCount": 8
+            }
+          ]
+        },
+        {
+          "id": "math-9-metod-koordinat-t03",
+          "title": "Уравнения окружности и прямой",
+          "paragraphs": "§3, п. 93–95",
+          "bookPages": "235–237",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-metod-koordinat-t03",
+          "counts": {
+            "total": 23,
+            "fixed": 12,
+            "generators": 11,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 8,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 14,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 17,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-metod-koordinat-t03-s01",
+              "title": "Уравнение линии на плоскости. Уравнение окружности. Пересечение окружности и прямой",
+              "paragraphRef": "п. 93–94",
+              "skill": "составлять уравнение окружности по центру и радиусу; находить точки пересечения окружности и прямой",
+              "plannedCount": 11
+            },
+            {
+              "id": "math-9-metod-koordinat-t03-s02",
+              "title": "Уравнение прямой",
+              "paragraphRef": "п. 95",
+              "skill": "составлять уравнение прямой и использовать угловой коэффициент",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-9-metod-koordinat-t04",
+          "title": "Взаимное расположение двух окружностей",
+          "paragraphs": "§3, п. 96",
+          "bookPages": "238–243",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            16,
+            19,
+            25
+          ],
+          "referenceId": "ref-math-9-metod-koordinat-t04",
+          "counts": {
+            "total": 16,
+            "fixed": 9,
+            "generators": 7,
+            "difficulty": {
+              "basic": 9,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 1
+            },
+            "mvp": 12,
+            "next": 4
+          },
+          "subtopics": [
+            {
+              "id": "math-9-metod-koordinat-t04-s01",
+              "title": "Взаимное расположение двух окружностей",
+              "paragraphRef": "п. 96",
+              "skill": "определять взаимное расположение двух окружностей по d и r",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-metod-koordinat-t04-s02",
+              "title": "Касание окружностей. Общие касательные. Пересечение окружностей и прямых",
+              "paragraphRef": "п. 96",
+              "skill": "применять условия касания и свойства общих касательных; находить точки пересечения окружностей и прямых с помощью координат",
+              "plannedCount": 8
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-sootnosheniya-v-treugolnike",
+      "slug": "sootnosheniya-v-treugolnike",
+      "title": "Соотношения между сторонами и углами треугольника. Скалярное произведение векторов",
+      "chapterRef": "Глава XI",
+      "paragraphs": "§1–3, п. 97–108",
+      "bookPages": "248–269",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        24,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-9-sootnosheniya-v-treugolnike-tNN",
+        "subtopic": "math-9-sootnosheniya-v-treugolnike-tNN-sNN",
+        "task": "math-9-sootnosheniya-v-treugolnike-NNN",
+        "generator": "gen-math-9-sootnosheniya-v-treugolnike-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/sootnosheniya-v-treugolnike.json",
+      "counts": {
+        "topics": 4,
+        "topicsCore": 4,
+        "topicsOptional": 0,
+        "subtopics": 12,
+        "total": 101,
+        "fixed": 54,
+        "generators": 47,
+        "difficulty": {
+          "basic": 50,
+          "intermediate": 35,
+          "advanced": 16
+        },
+        "mvp": 74,
+        "next": 27,
+        "types": {
+          "short_answer": 59,
+          "single_choice": 11,
+          "multi_select": 8,
+          "matching": 7,
+          "open_answer": 16
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-sootnosheniya-v-treugolnike-t01",
+          "title": "Синус, косинус, тангенс, котангенс угла",
+          "paragraphs": "§1, п. 97–99",
+          "bookPages": "248–251",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            18,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-sootnosheniya-v-treugolnike-t01",
+          "counts": {
+            "total": 22,
+            "fixed": 12,
+            "generators": 10,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 8,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 16,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t01-s01",
+              "title": "Синус, косинус, тангенс, котангенс углов от 0° до 180°",
+              "paragraphRef": "п. 97",
+              "skill": "определять тригонометрические функции углов от 0° до 180°, знаки по четвертям (табличные значения острых углов — повторение 8 класса)",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t01-s02",
+              "title": "Основное тригонометрическое тождество. Формулы приведения",
+              "paragraphRef": "п. 98",
+              "skill": "применять основное тригонометрическое тождество и формулы приведения",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t01-s03",
+              "title": "Формулы для вычисления координат точки",
+              "paragraphRef": "п. 99",
+              "skill": "находить координаты точки через тригонометрические функции",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-9-sootnosheniya-v-treugolnike-t02",
+          "title": "Теорема о площади треугольника. Теоремы синусов и косинусов",
+          "paragraphs": "§2, п. 100–102",
+          "bookPages": "252–253",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-9-sootnosheniya-v-treugolnike-t02",
+          "counts": {
+            "total": 29,
+            "fixed": 15,
+            "generators": 14,
+            "difficulty": {
+              "basic": 14,
+              "intermediate": 10,
+              "advanced": 5
+            },
+            "types": {
+              "short_answer": 17,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 5
+            },
+            "mvp": 21,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t02-s01",
+              "title": "Теорема о площади треугольника. Площадь четырёхугольника через диагонали и угол",
+              "paragraphRef": "п. 100",
+              "skill": "применять формулу площади треугольника через две стороны и угол; формулу площади четырёхугольника через диагонали и угол (ФРП 9)",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t02-s02",
+              "title": "Теорема синусов",
+              "paragraphRef": "п. 101",
+              "skill": "применять теорему синусов и следствия",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t02-s03",
+              "title": "Теорема косинусов",
+              "paragraphRef": "п. 102",
+              "skill": "применять теорему косинусов",
+              "plannedCount": 12
+            }
+          ]
+        },
+        {
+          "id": "math-9-sootnosheniya-v-treugolnike-t03",
+          "title": "Решение треугольников. Измерительные работы",
+          "paragraphs": "§2, п. 103–104",
+          "bookPages": "254–258",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-sootnosheniya-v-treugolnike-t03",
+          "counts": {
+            "total": 24,
+            "fixed": 13,
+            "generators": 11,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 8,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 14,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 4
+            },
+            "mvp": 18,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t03-s01",
+              "title": "Решение треугольников",
+              "paragraphRef": "п. 103",
+              "skill": "решать треугольники по различным наборам данных",
+              "plannedCount": 14
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t03-s02",
+              "title": "Измерительные работы",
+              "paragraphRef": "п. 104",
+              "skill": "решать практические задачи на измерение расстояний и высот",
+              "plannedCount": 10
+            }
+          ]
+        },
+        {
+          "id": "math-9-sootnosheniya-v-treugolnike-t04",
+          "title": "Скалярное произведение векторов",
+          "paragraphs": "§3, п. 105–108",
+          "bookPages": "259–265",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-sootnosheniya-v-treugolnike-t04",
+          "counts": {
+            "total": 26,
+            "fixed": 14,
+            "generators": 12,
+            "difficulty": {
+              "basic": 13,
+              "intermediate": 9,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 15,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 4
+            },
+            "mvp": 19,
+            "next": 7
+          },
+          "subtopics": [
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t04-s01",
+              "title": "Угол между векторами",
+              "paragraphRef": "п. 105",
+              "skill": "находить угол между векторами",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t04-s02",
+              "title": "Скалярное произведение векторов",
+              "paragraphRef": "п. 106",
+              "skill": "вычислять скалярное произведение по определению",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t04-s03",
+              "title": "Скалярное произведение в координатах",
+              "paragraphRef": "п. 107",
+              "skill": "вычислять скалярное произведение через координаты",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-sootnosheniya-v-treugolnike-t04-s04",
+              "title": "Свойства скалярного произведения векторов",
+              "paragraphRef": "п. 108",
+              "skill": "применять свойства скалярного произведения",
+              "plannedCount": 5
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga",
+      "slug": "dlina-okruzhnosti-i-ploshchad-kruga",
+      "title": "Длина окружности и площадь круга",
+      "chapterRef": "Глава XII",
+      "paragraphs": "§1–2, п. 109–116",
+      "bookPages": "270–286",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-tNN",
+        "subtopic": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-tNN-sNN",
+        "task": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-NNN",
+        "generator": "gen-math-9-dlina-okruzhnosti-i-ploshchad-kruga-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/dlina-okruzhnosti-i-ploshchad-kruga.json",
+      "counts": {
+        "topics": 3,
+        "topicsCore": 3,
+        "topicsOptional": 0,
+        "subtopics": 10,
+        "total": 70,
+        "fixed": 38,
+        "generators": 32,
+        "difficulty": {
+          "basic": 36,
+          "intermediate": 23,
+          "advanced": 11
+        },
+        "mvp": 52,
+        "next": 18,
+        "types": {
+          "short_answer": 44,
+          "single_choice": 7,
+          "multi_select": 6,
+          "matching": 5,
+          "open_answer": 8
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01",
+          "title": "Правильные многоугольники",
+          "paragraphs": "§1, п. 109–113",
+          "bookPages": "270–277",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            25
+          ],
+          "referenceId": "ref-math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01",
+          "counts": {
+            "total": 30,
+            "fixed": 16,
+            "generators": 14,
+            "difficulty": {
+              "basic": 15,
+              "intermediate": 10,
+              "advanced": 5
+            },
+            "types": {
+              "short_answer": 18,
+              "single_choice": 3,
+              "multi_select": 3,
+              "matching": 2,
+              "open_answer": 4
+            },
+            "mvp": 22,
+            "next": 8
+          },
+          "subtopics": [
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01-s01",
+              "title": "Правильный многоугольник. Углы правильного n-угольника",
+              "paragraphRef": "п. 109",
+              "skill": "определять правильный многоугольник, вычислять его углы",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01-s02",
+              "title": "Окружность, описанная около правильного многоугольника",
+              "paragraphRef": "п. 110",
+              "skill": "применять свойства описанной окружности",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01-s03",
+              "title": "Окружность, вписанная в правильный многоугольник",
+              "paragraphRef": "п. 111",
+              "skill": "применять свойства вписанной окружности",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01-s04",
+              "title": "Формулы стороны, площади и радиуса вписанной окружности",
+              "paragraphRef": "п. 112",
+              "skill": "применять формулы для правильного многоугольника",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01-s05",
+              "title": "Построение правильных многоугольников",
+              "paragraphRef": "п. 113",
+              "skill": "строить правильные многоугольники (ознакомительно)",
+              "plannedCount": 4
+            }
+          ]
+        },
+        {
+          "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t02",
+          "title": "Длина окружности и площадь круга",
+          "paragraphs": "§2, п. 114–115",
+          "bookPages": "278–280",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-dlina-okruzhnosti-i-ploshchad-kruga-t02",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t02-s01",
+              "title": "Длина окружности и длина дуги",
+              "paragraphRef": "п. 114",
+              "skill": "применять формулы длины окружности и дуги",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t02-s02",
+              "title": "Площадь круга",
+              "paragraphRef": "п. 115",
+              "skill": "применять формулу площади круга",
+              "plannedCount": 10
+            }
+          ]
+        },
+        {
+          "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t03",
+          "title": "Площадь кругового сектора и сегмента. Радианная мера угла",
+          "paragraphs": "§2, п. 116; радианная мера — ФРП 9",
+          "bookPages": "281–283",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            16,
+            17,
+            18,
+            19,
+            25
+          ],
+          "referenceId": "ref-math-9-dlina-okruzhnosti-i-ploshchad-kruga-t03",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 10,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 13,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t03-s01",
+              "title": "Круговой сектор и круговой сегмент",
+              "paragraphRef": "п. 116",
+              "skill": "вычислять площадь сектора и сегмента",
+              "plannedCount": 10
+            },
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t03-s02",
+              "title": "Радианная мера угла. Переход градусы ↔ радианы",
+              "paragraphRef": "п. 116; ФРП 9",
+              "skill": "переводить градусную меру в радианную и обратно (задания на радианную меру не тегируются линиями ОГЭ)",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t03-s03",
+              "title": "Площади фигур с элементами круга",
+              "paragraphRef": "п. 116",
+              "skill": "находить площади комбинированных фигур",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-dvizheniya",
+      "slug": "dvizheniya",
+      "title": "Движения",
+      "chapterRef": "Глава XIII",
+      "paragraphs": "§1–2, п. 117–121",
+      "bookPages": "287–299",
+      "priority": "MVP",
+      "ogeLines": [
+        18,
+        19
+      ],
+      "idPatterns": {
+        "topic": "math-9-dvizheniya-tNN",
+        "subtopic": "math-9-dvizheniya-tNN-sNN",
+        "task": "math-9-dvizheniya-NNN",
+        "generator": "gen-math-9-dvizheniya-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/dvizheniya.json",
+      "counts": {
+        "topics": 2,
+        "topicsCore": 2,
+        "topicsOptional": 0,
+        "subtopics": 5,
+        "total": 44,
+        "fixed": 24,
+        "generators": 20,
+        "difficulty": {
+          "basic": 23,
+          "intermediate": 14,
+          "advanced": 7
+        },
+        "mvp": 33,
+        "next": 11,
+        "types": {
+          "short_answer": 25,
+          "single_choice": 6,
+          "multi_select": 4,
+          "matching": 4,
+          "open_answer": 5
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-dvizheniya-t01",
+          "title": "Отображение плоскости на себя. Понятие движения",
+          "paragraphs": "§1, п. 117–119",
+          "bookPages": "287–293",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            19
+          ],
+          "referenceId": "ref-math-9-dvizheniya-t01",
+          "counts": {
+            "total": 20,
+            "fixed": 11,
+            "generators": 9,
+            "difficulty": {
+              "basic": 11,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 2
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-dvizheniya-t01-s01",
+              "title": "Отображение плоскости на себя",
+              "paragraphRef": "п. 117",
+              "skill": "различать виды отображений плоскости на себя",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-dvizheniya-t01-s02",
+              "title": "Понятие движения. Свойства движений",
+              "paragraphRef": "п. 118",
+              "skill": "формулировать свойства движений и применять их",
+              "plannedCount": 9
+            },
+            {
+              "id": "math-9-dvizheniya-t01-s03",
+              "title": "Наложения и движения",
+              "paragraphRef": "п. 119*",
+              "skill": "понимать связь наложений и движений (ознакомительно; позиции подтемы — только этап next)",
+              "plannedCount": 5
+            }
+          ]
+        },
+        {
+          "id": "math-9-dvizheniya-t02",
+          "title": "Параллельный перенос и поворот",
+          "paragraphs": "§2, п. 120–121",
+          "bookPages": "294–296",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            18,
+            19
+          ],
+          "referenceId": "ref-math-9-dvizheniya-t02",
+          "counts": {
+            "total": 24,
+            "fixed": 13,
+            "generators": 11,
+            "difficulty": {
+              "basic": 12,
+              "intermediate": 8,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 14,
+              "single_choice": 3,
+              "multi_select": 2,
+              "matching": 2,
+              "open_answer": 3
+            },
+            "mvp": 18,
+            "next": 6
+          },
+          "subtopics": [
+            {
+              "id": "math-9-dvizheniya-t02-s01",
+              "title": "Параллельный перенос",
+              "paragraphRef": "п. 120",
+              "skill": "строить образы фигур при параллельном переносе",
+              "plannedCount": 12
+            },
+            {
+              "id": "math-9-dvizheniya-t02-s02",
+              "title": "Поворот",
+              "paragraphRef": "п. 121",
+              "skill": "строить образы фигур при повороте",
+              "plannedCount": 12
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-stereometriya",
+      "slug": "stereometriya",
+      "title": "Начальные сведения из стереометрии",
+      "chapterRef": "Глава XIV",
+      "paragraphs": "§1–2, п. 122–131",
+      "bookPages": "300–329",
+      "priority": "next",
+      "ogeLines": [],
+      "idPatterns": {
+        "topic": "math-9-stereometriya-tNN",
+        "subtopic": "math-9-stereometriya-tNN-sNN",
+        "task": "math-9-stereometriya-NNN",
+        "generator": "gen-math-9-stereometriya-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/stereometriya.json",
+      "counts": {
+        "topics": 3,
+        "topicsCore": 0,
+        "topicsOptional": 3,
+        "subtopics": 7,
+        "total": 36,
+        "fixed": 24,
+        "generators": 12,
+        "difficulty": {
+          "basic": 17,
+          "intermediate": 13,
+          "advanced": 6
+        },
+        "mvp": 0,
+        "next": 36,
+        "types": {
+          "short_answer": 18,
+          "single_choice": 6,
+          "multi_select": 4,
+          "matching": 3,
+          "open_answer": 5
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-stereometriya-t01",
+          "title": "Предмет стереометрии. Многогранник. Призма. Параллелепипед",
+          "paragraphs": "§1, п. 122–125",
+          "bookPages": "300–307",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-stereometriya-t01",
+          "counts": {
+            "total": 12,
+            "fixed": 8,
+            "generators": 4,
+            "difficulty": {
+              "basic": 6,
+              "intermediate": 4,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 6,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 1
+            },
+            "mvp": 0,
+            "next": 12
+          },
+          "subtopics": [
+            {
+              "id": "math-9-stereometriya-t01-s01",
+              "title": "Предмет стереометрии. Многогранник",
+              "paragraphRef": "п. 122–123",
+              "skill": "различать пространственные фигуры, элементы многогранника",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-stereometriya-t01-s02",
+              "title": "Призма. Параллелепипед",
+              "paragraphRef": "п. 124–125",
+              "skill": "изображать призму и параллелепипед, находить элементы",
+              "plannedCount": 8
+            }
+          ]
+        },
+        {
+          "id": "math-9-stereometriya-t02",
+          "title": "Объём тела. Прямоугольный параллелепипед. Пирамида",
+          "paragraphs": "§1, п. 126–128",
+          "bookPages": "306–318",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-stereometriya-t02",
+          "counts": {
+            "total": 12,
+            "fixed": 8,
+            "generators": 4,
+            "difficulty": {
+              "basic": 5,
+              "intermediate": 5,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 6,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 0,
+            "next": 12
+          },
+          "subtopics": [
+            {
+              "id": "math-9-stereometriya-t02-s01",
+              "title": "Объём тела. Свойства прямоугольного параллелепипеда",
+              "paragraphRef": "п. 126–127",
+              "skill": "применять свойства прямоугольного параллелепипеда, вычислять объём",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-stereometriya-t02-s02",
+              "title": "Пирамида",
+              "paragraphRef": "п. 128",
+              "skill": "изображать пирамиду, находить её элементы",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-stereometriya-t03",
+          "title": "Тела и поверхности вращения",
+          "paragraphs": "§2, п. 129–131",
+          "bookPages": "319–329",
+          "optional": true,
+          "priority": "next",
+          "ogeLines": [],
+          "referenceId": "ref-math-9-stereometriya-t03",
+          "counts": {
+            "total": 12,
+            "fixed": 8,
+            "generators": 4,
+            "difficulty": {
+              "basic": 6,
+              "intermediate": 4,
+              "advanced": 2
+            },
+            "types": {
+              "short_answer": 6,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 0,
+            "next": 12
+          },
+          "subtopics": [
+            {
+              "id": "math-9-stereometriya-t03-s01",
+              "title": "Цилиндр",
+              "paragraphRef": "п. 129",
+              "skill": "изображать цилиндр, находить его элементы",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-stereometriya-t03-s02",
+              "title": "Конус",
+              "paragraphRef": "п. 130",
+              "skill": "изображать конус, находить его элементы",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-stereometriya-t03-s03",
+              "title": "Сфера и шар",
+              "paragraphRef": "п. 131",
+              "skill": "различать сферу и шар, находить их элементы",
+              "plannedCount": 4
+            }
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "math-9-preobrazovanie-podobiya",
+      "slug": "preobrazovanie-podobiya",
+      "title": "Преобразование подобия. Метрические соотношения в окружности",
+      "chapterRef": "ФРП 9 класса",
+      "paragraphs": "п. 67 (гл. VII), п. 73 (гл. VIII); ФРП 9 (10 ч)",
+      "bookPages": "150–152, 169–170 (опора)",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        19,
+        23,
+        24,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-9-preobrazovanie-podobiya-tNN",
+        "subtopic": "math-9-preobrazovanie-podobiya-tNN-sNN",
+        "task": "math-9-preobrazovanie-podobiya-NNN",
+        "generator": "gen-math-9-preobrazovanie-podobiya-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/preobrazovanie-podobiya.json",
+      "counts": {
+        "topics": 2,
+        "topicsCore": 2,
+        "topicsOptional": 0,
+        "subtopics": 6,
+        "total": 35,
+        "fixed": 21,
+        "generators": 14,
+        "difficulty": {
+          "basic": 15,
+          "intermediate": 13,
+          "advanced": 7
+        },
+        "mvp": 27,
+        "next": 8,
+        "types": {
+          "short_answer": 19,
+          "single_choice": 4,
+          "multi_select": 3,
+          "matching": 2,
+          "open_answer": 7
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-preobrazovanie-podobiya-t01",
+          "title": "Преобразование подобия. Подобие соответственных элементов",
+          "paragraphs": "п. 67 (гл. VII); ФРП 9",
+          "bookPages": "150–152; ФРП 9",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-9-preobrazovanie-podobiya-t01",
+          "counts": {
+            "total": 15,
+            "fixed": 9,
+            "generators": 6,
+            "difficulty": {
+              "basic": 6,
+              "intermediate": 6,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 8,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 12,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-9-preobrazovanie-podobiya-t01-s01",
+              "title": "Преобразование подобия. Гомотетия (ознакомительно)",
+              "paragraphRef": "п. 67; ФРП 9",
+              "skill": "применять преобразование подобия; гомотетия — ознакомительно/пропедевтика (в ФРП 9 термин не назван)",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-preobrazovanie-podobiya-t01-s02",
+              "title": "Подобие соответственных элементов. Отношение площадей",
+              "paragraphRef": "п. 67",
+              "skill": "находить соответственные элементы и отношение площадей (не дублировать признаки подобия и отношение площадей 8 класса)",
+              "plannedCount": 4
+            },
+            {
+              "id": "math-9-preobrazovanie-podobiya-t01-s03",
+              "title": "Применение подобия при решении задач",
+              "paragraphRef": "п. 67",
+              "skill": "применять преобразование подобия при решении задач (не дублировать практические приложения подобия 8 класса)",
+              "plannedCount": 3
+            }
+          ]
+        },
+        {
+          "id": "math-9-preobrazovanie-podobiya-t02",
+          "title": "Метрические соотношения в окружности",
+          "paragraphs": "п. 73 (гл. VIII); ФРП 9",
+          "bookPages": "169–170; ФРП 9",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            16,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-9-preobrazovanie-podobiya-t02",
+          "counts": {
+            "total": 20,
+            "fixed": 12,
+            "generators": 8,
+            "difficulty": {
+              "basic": 9,
+              "intermediate": 7,
+              "advanced": 4
+            },
+            "types": {
+              "short_answer": 11,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 4
+            },
+            "mvp": 15,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-preobrazovanie-podobiya-t02-s01",
+              "title": "Теорема о произведении отрезков пересекающихся хорд",
+              "paragraphRef": "п. 73",
+              "skill": "применять теорему о пересекающихся хордах",
+              "plannedCount": 7
+            },
+            {
+              "id": "math-9-preobrazovanie-podobiya-t02-s02",
+              "title": "Теорема о произведении отрезков секущих",
+              "paragraphRef": "ФРП 9 (в PDF 2022 отдельного пункта нет)",
+              "skill": "применять теорему о секущих",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-preobrazovanie-podobiya-t02-s03",
+              "title": "Теорема о квадрате касательной",
+              "paragraphRef": "ФРП 9 (в PDF 2022 отдельного пункта нет)",
+              "skill": "применять теорему о касательной и секущей",
+              "plannedCount": 7
+            }
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "math-9-itogovoe-povtorenie-geometriya",
+      "slug": "itogovoe-povtorenie-geometriya",
+      "title": "Итоговое повторение",
+      "chapterRef": "ФРП 9 класса",
+      "paragraphs": "повторение курса 7–9 классов (ФРП 9: 7 ч)",
+      "bookPages": "—",
+      "priority": "MVP",
+      "ogeLines": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        24,
+        25
+      ],
+      "idPatterns": {
+        "topic": "math-9-itogovoe-povtorenie-geometriya-tNN",
+        "subtopic": "math-9-itogovoe-povtorenie-geometriya-tNN-sNN",
+        "task": "math-9-itogovoe-povtorenie-geometriya-NNN",
+        "generator": "gen-math-9-itogovoe-povtorenie-geometriya-<gen-slug>"
+      },
+      "dataFile": "math/9/geometry/itogovoe-povtorenie-geometriya.json",
+      "counts": {
+        "topics": 3,
+        "topicsCore": 3,
+        "topicsOptional": 0,
+        "subtopics": 8,
+        "total": 51,
+        "fixed": 28,
+        "generators": 23,
+        "difficulty": {
+          "basic": 24,
+          "intermediate": 18,
+          "advanced": 9
+        },
+        "mvp": 38,
+        "next": 13,
+        "types": {
+          "short_answer": 29,
+          "single_choice": 6,
+          "multi_select": 5,
+          "matching": 3,
+          "open_answer": 8
+        }
+      },
+      "topics": [
+        {
+          "id": "math-9-itogovoe-povtorenie-geometriya-t01",
+          "title": "Повторение: треугольники, четырёхугольники, окружность",
+          "paragraphs": "повторение курса 7–9 классов",
+          "bookPages": "—",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-9-itogovoe-povtorenie-geometriya-t01",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 8,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t01-s01",
+              "title": "Треугольники и четырёхугольники",
+              "paragraphRef": "повторение 7–8 классов",
+              "skill": "применять свойства треугольников и четырёхугольников",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t01-s02",
+              "title": "Окружность и углы",
+              "paragraphRef": "повторение 8 класса",
+              "skill": "применять свойства окружности и углов",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t01-s03",
+              "title": "Комбинированные задачи ОГЭ",
+              "paragraphRef": "линии 15–19, 23–25",
+              "skill": "решать комбинированные геометрические задачи",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-itogovoe-povtorenie-geometriya-t02",
+          "title": "Повторение: площади, подобие, тригонометрия",
+          "paragraphs": "повторение курса 7–9 классов",
+          "bookPages": "—",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            23,
+            24,
+            25
+          ],
+          "referenceId": "ref-math-9-itogovoe-povtorenie-geometriya-t02",
+          "counts": {
+            "total": 18,
+            "fixed": 10,
+            "generators": 8,
+            "difficulty": {
+              "basic": 8,
+              "intermediate": 7,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 10,
+              "single_choice": 2,
+              "multi_select": 2,
+              "matching": 1,
+              "open_answer": 3
+            },
+            "mvp": 13,
+            "next": 5
+          },
+          "subtopics": [
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t02-s01",
+              "title": "Площади фигур",
+              "paragraphRef": "повторение 8 класса",
+              "skill": "вычислять площади фигур",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t02-s02",
+              "title": "Подобие и тригонометрия",
+              "paragraphRef": "повторение 8–9 классов",
+              "skill": "применять подобие и тригонометрические соотношения",
+              "plannedCount": 6
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t02-s03",
+              "title": "Комбинированные задачи",
+              "paragraphRef": "линии 15–19, 23–25",
+              "skill": "решать комбинированные задачи",
+              "plannedCount": 6
+            }
+          ]
+        },
+        {
+          "id": "math-9-itogovoe-povtorenie-geometriya-t03",
+          "title": "Повторение: координаты и векторы",
+          "paragraphs": "повторение курса 7–9 классов",
+          "bookPages": "—",
+          "optional": false,
+          "priority": "MVP",
+          "ogeLines": [
+            15,
+            16,
+            18,
+            19,
+            23,
+            25
+          ],
+          "referenceId": "ref-math-9-itogovoe-povtorenie-geometriya-t03",
+          "counts": {
+            "total": 15,
+            "fixed": 8,
+            "generators": 7,
+            "difficulty": {
+              "basic": 8,
+              "intermediate": 4,
+              "advanced": 3
+            },
+            "types": {
+              "short_answer": 9,
+              "single_choice": 2,
+              "multi_select": 1,
+              "matching": 1,
+              "open_answer": 2
+            },
+            "mvp": 12,
+            "next": 3
+          },
+          "subtopics": [
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t03-s01",
+              "title": "Координаты и векторы",
+              "paragraphRef": "повторение 9 класса",
+              "skill": "применять метод координат и векторы",
+              "plannedCount": 8
+            },
+            {
+              "id": "math-9-itogovoe-povtorenie-geometriya-t03-s02",
+              "title": "Комбинированные задачи",
+              "paragraphRef": "линии 15–19, 23–25",
+              "skill": "решать задачи координатно-векторным методом",
+              "plannedCount": 7
+            }
+          ]
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "referencePlan": [
+    {
+      "id": "ref-math-9-vektory-t01",
+      "topicId": "math-9-vektory-t01",
+      "title": "Понятие вектора",
+      "contents": [
+        "определение вектора",
+        "длина (модуль) вектора",
+        "коллинеарные, сонаправленные и противоположно направленные векторы",
+        "равенство векторов",
+        "откладывание вектора от точки"
+      ]
+    },
+    {
+      "id": "ref-math-9-vektory-t02",
+      "topicId": "math-9-vektory-t02",
+      "title": "Сложение и вычитание векторов",
+      "contents": [
+        "правило треугольника",
+        "правило параллелограмма",
+        "законы сложения",
+        "сумма нескольких векторов",
+        "вычитание векторов"
+      ]
+    },
+    {
+      "id": "ref-math-9-vektory-t03",
+      "topicId": "math-9-vektory-t03",
+      "title": "Умножение вектора на число. Применение векторов",
+      "contents": [
+        "произведение вектора на число",
+        "свойства умножения вектора на число",
+        "коллинеарность через координаты и коэффициенты",
+        "применение векторов к задачам"
+      ]
+    },
+    {
+      "id": "ref-math-9-vektory-t04",
+      "topicId": "math-9-vektory-t04",
+      "title": "Средняя линия трапеции",
+      "contents": [
+        "определение средней линии трапеции",
+        "теорема о средней линии трапеции",
+        "применение к задачам",
+        "связь со средней линией треугольника"
+      ]
+    },
+    {
+      "id": "ref-math-9-metod-koordinat-t01",
+      "topicId": "math-9-metod-koordinat-t01",
+      "title": "Координаты вектора",
+      "contents": [
+        "разложение вектора по двум неколлинеарным векторам",
+        "координаты вектора",
+        "действия над векторами в координатах"
+      ]
+    },
+    {
+      "id": "ref-math-9-metod-koordinat-t02",
+      "topicId": "math-9-metod-koordinat-t02",
+      "title": "Простейшие задачи в координатах",
+      "contents": [
+        "координаты вектора по началу и концу",
+        "расстояние между точками",
+        "координаты середины отрезка",
+        "длина вектора",
+        "метод координат в задачах"
+      ]
+    },
+    {
+      "id": "ref-math-9-metod-koordinat-t03",
+      "topicId": "math-9-metod-koordinat-t03",
+      "title": "Уравнения окружности и прямой",
+      "contents": [
+        "уравнение линии на плоскости",
+        "уравнение окружности",
+        "уравнение прямой",
+        "угловой коэффициент",
+        "взаимное расположение прямых"
+      ]
+    },
+    {
+      "id": "ref-math-9-metod-koordinat-t04",
+      "topicId": "math-9-metod-koordinat-t04",
+      "title": "Взаимное расположение двух окружностей",
+      "contents": [
+        "взаимное расположение двух окружностей",
+        "внешнее и внутреннее касание",
+        "общие касательные",
+        "решение задач по координатам"
+      ]
+    },
+    {
+      "id": "ref-math-9-sootnosheniya-v-treugolnike-t01",
+      "topicId": "math-9-sootnosheniya-v-treugolnike-t01",
+      "title": "Синус, косинус, тангенс, котангенс угла",
+      "contents": [
+        "определения тригонометрических функций углов от 0° до 180°",
+        "знаки функций по четвертям",
+        "основное тригонометрическое тождество",
+        "формулы приведения",
+        "координаты точки через синус и косинус"
+      ]
+    },
+    {
+      "id": "ref-math-9-sootnosheniya-v-treugolnike-t02",
+      "topicId": "math-9-sootnosheniya-v-treugolnike-t02",
+      "title": "Теорема о площади треугольника. Теоремы синусов и косинусов",
+      "contents": [
+        "формула площади треугольника через две стороны и угол",
+        "площадь четырёхугольника через диагонали и угол (ФРП 9)",
+        "теорема синусов",
+        "теорема косинусов",
+        "следствия и применение"
+      ]
+    },
+    {
+      "id": "ref-math-9-sootnosheniya-v-treugolnike-t03",
+      "topicId": "math-9-sootnosheniya-v-treugolnike-t03",
+      "title": "Решение треугольников. Измерительные работы",
+      "contents": [
+        "решение треугольников по сторонам и углам",
+        "практические задачи на измерение",
+        "применение теорем синусов и косинусов"
+      ]
+    },
+    {
+      "id": "ref-math-9-sootnosheniya-v-treugolnike-t04",
+      "topicId": "math-9-sootnosheniya-v-treugolnike-t04",
+      "title": "Скалярное произведение векторов",
+      "contents": [
+        "угол между векторами",
+        "определение скалярного произведения",
+        "скалярное произведение в координатах",
+        "свойства скалярного произведения",
+        "применение к нахождению длин и углов"
+      ]
+    },
+    {
+      "id": "ref-math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01",
+      "topicId": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t01",
+      "title": "Правильные многоугольники",
+      "contents": [
+        "правильный многоугольник",
+        "угол правильного n-угольника",
+        "описанная окружность",
+        "вписанная окружность",
+        "формулы стороны, площади и радиуса",
+        "построение правильных многоугольников"
+      ]
+    },
+    {
+      "id": "ref-math-9-dlina-okruzhnosti-i-ploshchad-kruga-t02",
+      "topicId": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t02",
+      "title": "Длина окружности и площадь круга",
+      "contents": [
+        "число π",
+        "формула длины окружности",
+        "длина дуги",
+        "формула площади круга",
+        "площадь фигур с элементами круга"
+      ]
+    },
+    {
+      "id": "ref-math-9-dlina-okruzhnosti-i-ploshchad-kruga-t03",
+      "topicId": "math-9-dlina-okruzhnosti-i-ploshchad-kruga-t03",
+      "title": "Площадь кругового сектора и сегмента. Радианная мера угла",
+      "contents": [
+        "круговой сектор",
+        "круговой сегмент",
+        "формула площади сектора",
+        "радианная мера угла",
+        "переход градусы ↔ радианы",
+        "площади комбинированных фигур"
+      ]
+    },
+    {
+      "id": "ref-math-9-dvizheniya-t01",
+      "topicId": "math-9-dvizheniya-t01",
+      "title": "Отображение плоскости на себя. Понятие движения",
+      "contents": [
+        "отображение плоскости на себя",
+        "понятие движения",
+        "свойства движений",
+        "наложения и движения",
+        "осевая и центральная симметрия как движения"
+      ]
+    },
+    {
+      "id": "ref-math-9-dvizheniya-t02",
+      "topicId": "math-9-dvizheniya-t02",
+      "title": "Параллельный перенос и поворот",
+      "contents": [
+        "параллельный перенос",
+        "свойства параллельного переноса",
+        "поворот",
+        "центр и угол поворота",
+        "построение образов фигур"
+      ]
+    },
+    {
+      "id": "ref-math-9-stereometriya-t01",
+      "topicId": "math-9-stereometriya-t01",
+      "title": "Предмет стереометрии. Многогранник. Призма. Параллелепипед (дополнительно)",
+      "contents": [
+        "предмет стереометрии",
+        "многогранник и его элементы",
+        "призма",
+        "параллелепипед",
+        "изображение пространственных фигур"
+      ]
+    },
+    {
+      "id": "ref-math-9-stereometriya-t02",
+      "topicId": "math-9-stereometriya-t02",
+      "title": "Объём тела. Прямоугольный параллелепипед. Пирамида (дополнительно)",
+      "contents": [
+        "понятие объёма тела",
+        "свойства объёма",
+        "прямоугольный параллелепипед",
+        "объём прямоугольного параллелепипеда",
+        "пирамида"
+      ]
+    },
+    {
+      "id": "ref-math-9-stereometriya-t03",
+      "topicId": "math-9-stereometriya-t03",
+      "title": "Тела и поверхности вращения (дополнительно)",
+      "contents": [
+        "цилиндр",
+        "конус",
+        "сфера и шар",
+        "изображение тел вращения",
+        "развёртки"
+      ]
+    },
+    {
+      "id": "ref-math-9-preobrazovanie-podobiya-t01",
+      "topicId": "math-9-preobrazovanie-podobiya-t01",
+      "title": "Преобразование подобия. Подобие соответственных элементов",
+      "contents": [
+        "преобразование подобия",
+        "гомотетия и её свойства (ознакомительно, пропедевтика)",
+        "соответственные элементы подобных фигур",
+        "отношение площадей (не дублировать 8 класс)",
+        "применение подобия (не дублировать практические приложения 8 класса)"
+      ]
+    },
+    {
+      "id": "ref-math-9-preobrazovanie-podobiya-t02",
+      "topicId": "math-9-preobrazovanie-podobiya-t02",
+      "title": "Метрические соотношения в окружности",
+      "contents": [
+        "произведение отрезков пересекающихся хорд",
+        "произведение отрезков секущих",
+        "квадрат касательной",
+        "применение метрических соотношений в задачах",
+        "не дублировать 2 advanced/next задания 8 класса T4.2 (теорема о произведении хорд через подобие)"
+      ]
+    },
+    {
+      "id": "ref-math-9-itogovoe-povtorenie-geometriya-t01",
+      "topicId": "math-9-itogovoe-povtorenie-geometriya-t01",
+      "title": "Повторение: треугольники, четырёхугольники, окружность",
+      "contents": [
+        "треугольники и их свойства",
+        "четырёхугольники",
+        "окружность, углы и касательные",
+        "комбинированные задачи ОГЭ"
+      ]
+    },
+    {
+      "id": "ref-math-9-itogovoe-povtorenie-geometriya-t02",
+      "topicId": "math-9-itogovoe-povtorenie-geometriya-t02",
+      "title": "Повторение: площади, подобие, тригонометрия",
+      "contents": [
+        "площади многоугольников и круга",
+        "подобие фигур",
+        "тригонометрические соотношения",
+        "комбинированные задачи"
+      ]
+    },
+    {
+      "id": "ref-math-9-itogovoe-povtorenie-geometriya-t03",
+      "topicId": "math-9-itogovoe-povtorenie-geometriya-t03",
+      "title": "Повторение: координаты и векторы",
+      "contents": [
+        "декартовы координаты",
+        "векторы и операции над ними",
+        "скалярное произведение",
+        "применение к задачам"
+      ]
+    }
+  ],
+  "notes": [
+    "Числа в counts — плановые (сколько нужно создать), реальных заданий и чертежей в скелете нет.",
+    "Разделы 1–5, 7, 8 — основные (optional=false, priority=MVP); раздел 6 «Начальные сведения из стереометрии» — optional=true, priority=next, mvp=0, ogeLines=[] (в ФРП 9 класса отсутствует).",
+    "Раздел 7 «Преобразование подобия. Метрические соотношения в окружности» — блок ФРП 9 класса (10 ч), в учебнике 2022 г. отдельной главой не выделен (опора: п. 67, п. 73; теоремы о секущих и квадрате касательной в PDF 2022 отдельными пунктами не оформлены). Гомотетия — ознакомительно (в ФРП 9 термин не назван).",
+    "Раздел 8 «Итоговое повторение» — повторительный банк 9 класса с тегами линий ОГЭ; не дублирует темы 1–7 и отдельный банк ОГЭ site/data/oge/math/ (варианты и аналоги линий); формулировки оригинальные и комбинированные.",
+    "Разграничение с 8 классом: T3.1 — углы 0–180°, знаки, формулы приведения, координаты точки (табличные значения острых углов — 8 класс); T7.1 — преобразование подобия/соответственные элементы, не признаки подобия 8 класса; T7.2 — полный банк метрических соотношений, не дублирует 2 задания 8 T4.2.",
+    "T4.3 s02 (радианная мера угла) — задания без ОГЭ-тегов (радианы в ОГЭ не проверяются).",
+    "T5.1 s03 «Наложения и движения» (п. 119*, 5 позиций) — только этап next; MVP темы (15 позиций) — это s01+s02.",
+    "T1.4 (средняя линия трапеции, п. 88) и T2.4 (взаимное расположение двух окружностей, п. 96) в ФРП отнесены к 8 классу, в учебнике 2022 г. — к 9; включены в план 9 класса, в плане 8 класса отсутствуют.",
+    "ogeLines темы — рекомендация; теги задания проставляются отдельно. Теги 1–5 на темы не ставятся (отдельный банк ОГЭ). Для задач с чертежом предусмотрено поле svg (в скелете чертежи не хранятся).",
+    "Соответствие ФРП (2025, базовый уровень) и расхождения с учебником — см. docs/curriculum/sources.md, раздел 5."
+  ]
+}
