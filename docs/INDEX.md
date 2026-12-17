@@ -15,6 +15,7 @@
 | [`decisions/`](decisions/) | Принятые архитектурные и организационные решения (ADR): ADR-0001, ADR-0002, ADR-0003 (ноутбук владельца как сервер, SQLite, Fastify) | всем |
 | [`frontend/README.md`](frontend/README.md) | Заметки по фронтенду: hash-роутер, каталог-аккордеон, навигатор заданий, итоговое окно | frontend |
 | [`qa/README.md`](qa/README.md) | Тесты и отчёты QA, порядок запуска | qa, backend, frontend |
+| [`security-audit.md`](security-audit.md) | Итоговый аудит безопасности (этап E): меры защиты, ревью, остаточные риски | всем |
 
 ## С чего начать агенту
 1. Прочитай `AGENTS.md` и `docs/ownership.md` — где твоя зона.

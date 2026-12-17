@@ -98,7 +98,7 @@
 | `hint` | string | да | Подсказка (не раскрывает ответ) |
 | `solution` | string | да | Пошаговое решение (хранится в API, в UI после ответа не показывается) |
 
-Необязательные поля на будущее (целевая схема `task-structure.md`): `tags`, `ogeLines`, `source`, `status`, `version`, `kind`, `svg`, `options`, `criteria`, `generators`. В v1.0 они не требуются; при добавлении не ломают существующие поля.
+Схема **v1.0 строгая**: `schemaVersion` должен быть `"1.0"`, `subject.id`/`course.id` — из перечня выше, неизвестные поля запрещены (`.strict()`) и валят загрузку контента. Зарезервированные поля целевой схемы `task-structure.md` (`tags`, `ogeLines`, `source`, `status`, `version`, `kind`, `svg`, `options`, `criteria`, `generators`) в v1.0 не допускаются: перед использованием их нужно сначала добавить в `server/content/schemas.js` (обратносовместимо) и обновить этот документ. `taskCount` в `catalog.json` не хранится — вычисляется сервером при отдаче API.
 
 Пример задания:
 

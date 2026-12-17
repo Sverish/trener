@@ -461,9 +461,7 @@ test('этап D: создание/список/имя/прогресс/блок
     assert.equal(app.repos.users.findById(studentId), null);
     assert.equal(app.db.prepare('SELECT COUNT(*) AS c FROM student_private WHERE student_id = ?').get(studentId).c, 0);
     assert.equal(app.db.prepare('SELECT COUNT(*) AS c FROM attempts WHERE user_id = ?').get(studentId).c, 0);
-    const cancelled = app.db.prepare('SELECT * FROM notifications').get();
-    assert.equal(cancelled.status, 'failed');
-    assert.equal(cancelled.last_error, 'student_deleted');
+    assert.equal(app.db.prepare('SELECT COUNT(*) AS c FROM notifications').get().c, 0);
     const listAfter = await app.inject({ method: 'GET', url: '/api/v1/admin/students', headers: { cookie: adminCookie } });
     assert.equal(listAfter.json().total, 0);
     const delAgain = await app.inject({

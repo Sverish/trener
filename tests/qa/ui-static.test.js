@@ -92,8 +92,13 @@ test('безопасная отрисовка: app.js не пишет данны
   assert.match(appJs, /els\.adminNewKey\.textContent\s*=/);
   assert.match(appJs, /els\.adminNewLogin\.textContent\s*=/);
   assert.match(appJs, /els\.adminError\.textContent\s*=/);
+  assert.match(appJs, /els\.deleteAccountError\.textContent\s*=/);
+  assert.match(appJs, /els\.deleteAccountHint\.textContent\s*=/);
   assert.match(appJs, /function resetAdminView\(\)/);
-  assert.match(appJs, /resetAdminView\(\);\s*\n\s*try \{\s*\n\s*await api\('\/api\/v1\/auth\/logout'/);
+  assert.match(
+    appJs,
+    /resetAdminView\(\);\s*\n\s*closeDeleteAccountModal\(\);\s*\n\s*try \{\s*\n\s*await api\('\/api\/v1\/auth\/logout'/
+  );
 });
 
 test('базовая доступность и семантика index.html', () => {
@@ -116,6 +121,7 @@ test('базовая доступность и семантика index.html', (
   assert.match(indexHtml, /<form id="keyLoginForm"[^>]*method="post"/);
   assert.match(indexHtml, /<form id="adminLoginForm"[^>]*method="post"[^>]*hidden/);
   assert.match(indexHtml, /<form id="adminCreateForm"[^>]*method="post"/);
+  assert.match(indexHtml, /<form id="deleteAccountForm"[^>]*method="post"/);
   assert.match(indexHtml, /id="ownerLoginToggleBtn"[^>]*type="button"/);
   assert.ok(!indexHtml.includes('Ученик входит по личному ключу'), 'подпись про вход ученика/владельца убрана');
 });
@@ -123,12 +129,15 @@ test('базовая доступность и семантика index.html', (
 test('в репозитории нет секретов и реальных данных; server/data исключён из git', () => {
   const gitignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
   assert.ok(gitignore.includes('server/data/'), '.gitignore содержит server/data/');
-  assert.ok(!fs.existsSync(path.join(ROOT, '.env')), 'нет файла .env');
+  assert.ok(/^\.env$/m.test(gitignore), '.gitignore игнорирует .env');
+  assert.ok(gitignore.includes('!.env.example'), '.env.example не игнорируется');
 
   // Поле ввода пароля/его id в форме входа — не секрет; ищем реальные секреты и их литералы.
   const secretRe = /(api[_-]?key|client[_-]?secret|(?:password|passwd)\s*[:=]\s*['"][^'"]{6,}['"]|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})/i;
   const files = [
     path.join(ROOT, 'site', 'index.html'),
+    path.join(ROOT, 'site', 'privacy.html'),
+    path.join(ROOT, 'site', 'consent.html'),
     path.join(ROOT, 'site', 'css', 'styles.css'),
     path.join(ROOT, 'site', 'js', 'app.js'),
     path.join(ROOT, 'server', 'server.js'),
@@ -136,6 +145,8 @@ test('в репозитории нет секретов и реальных да
     path.join(ROOT, 'server', 'routes', 'admin.js'),
     path.join(ROOT, 'server', 'notifications', 'telegram.js'),
     path.join(ROOT, 'server', 'security', 'private-data.js'),
+    path.join(ROOT, 'scripts', 'retention.js'),
+    path.join(ROOT, 'tests', 'qa', 'e2e-runner.js'),
     path.join(ROOT, 'package.json'),
     path.join(ROOT, 'README.md'),
   ];

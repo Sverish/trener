@@ -304,6 +304,73 @@ body {
   word-break: break-word;
 }
 
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn.danger:hover {
+  background: #921b12;
+  border-color: #921b12;
+}
+
+.footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-links a {
+  color: var(--primary-dark);
+}
+
+.policy-page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 26px 28px;
+  line-height: 1.65;
+}
+
+.policy-page h1 {
+  margin-top: 0;
+  font-size: 26px;
+}
+
+.policy-page h2 {
+  margin: 22px 0 8px;
+  font-size: 18px;
+}
+
+.policy-page ul {
+  padding-left: 22px;
+}
+
+.policy-note {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  color: #6b5309;
+  font-size: 14px;
+}
+
+.policy-back {
+  margin-top: 24px;
+}
+
+.crumbs a {
+  color: var(--primary-dark);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
 /* Сетка */
 .layout {
   width: 100%;

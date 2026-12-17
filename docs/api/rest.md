@@ -27,7 +27,7 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 - `GET /api/v1/me` — `{ id, login, displayName, role }` (без `realName`/хешей); требуется сессия.
 - `PATCH /api/v1/me` — `{ displayName }` (1–64 символа, без управляющих символов и `< >`) → профиль.
 - `POST /api/v1/auth/password` — `{ currentPassword, newPassword }` (только для парольных аккаунтов; ученику — `400 PASSWORD_NOT_SUPPORTED`); инвалидирует остальные сессии.
-- `DELETE /api/v1/me` — `{ password }` или `{ key }` (подтверждение по типу аккаунта); каскадно удаляет пользователя, сессии, попытки, приватные данные; `204`.
+- `DELETE /api/v1/me` — `{ password }` или `{ key }` (подтверждение по типу аккаунта); каскадно удаляет пользователя, сессии, попытки, приватные данные и **все его уведомления outbox (включая payload)**; `204`. Ошибки: `401 UNAUTHENTICATED`/`INVALID_CONFIRMATION`, `409 LAST_ADMIN` (нельзя удалить последнего активного администратора), `429 RATE_LIMITED`, `503 PASSWORD_BUSY` (перегрузка scrypt, `Retry-After`).
 - Ответы `/api/v1/auth/*` и `/api/v1/me*` отдаются с `Cache-Control: private, no-store` и `Vary: Cookie`.
 - `GET /api/v1/ready` проверяет БД (`SELECT 1`), при недоступности — `503 NOT_READY` без деталей.
 
@@ -53,7 +53,7 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 - `PATCH /api/v1/admin/students/:studentId` — `{ realName?, disabled? }` (хотя бы одно поле): переименование (шифруется заново) и/или блокировка; `disabled: true` проактивно удаляет все сессии ученика; `disabled: false` включает обратно.
 - `POST /api/v1/admin/students/:studentId/rotate-key` (тело `{}`) → `{ studentId, login, accessKey }`: новый ключ, старый ключ и все сессии ученика инвалидируются; ключ показывается один раз.
 - `GET /api/v1/admin/students/:studentId/progress?subtopicId=...` → `{ studentId, login, realName, stats, progress, lastAnswers }`; 404 для неизвестного ученика/темы.
-- `DELETE /api/v1/admin/students/:studentId` (тело `{}`) → `204`: отменяет `pending`-уведомления ученика (`status='failed', last_error='student_deleted'`), каскадно удаляет пользователя, сессии, попытки, `student_private`; выполняет `wal_checkpoint(TRUNCATE)`. Удалить админа/репетитора через этот маршрут нельзя (404).
+- `DELETE /api/v1/admin/students/:studentId` (тело `{}`) → `204`: удаляет все уведомления ученика (включая payload), каскадно удаляет пользователя, сессии, попытки, `student_private`; выполняет `wal_checkpoint(TRUNCATE)`. Удалить админа/репетитора через этот маршрут нельзя (404).
 - **Telegram-уведомления (outbox `notifications`):** при первом завершении темы учеником создаётся `topic_completed` с payload строго из allowlist-полей без имени; воркер (`server/notifications/telegram.js`) при `TELEGRAM_NOTIFICATIONS_ENABLED=1` + `TELEGRAM_BOT_TOKEN` + `TELEGRAM_ADMIN_CHAT_ID` раз в 30 секунд читает `pending`-события, расшифровывает имя по `student_id` (AAD) и отправляет `sendMessage` **только** в `TELEGRAM_ADMIN_CHAT_ID`. При ошибке — `attempts += 1`, `last_error` = `telegram_http_<code>`/`telegram_network_error` (без токена и имени), после 5 попыток статус `failed`; повторные попытки — на следующих тиках (30 с). Воркер не запускает параллельную отправку, `stop()`/`onClose` обрывает активный запрос и дожидается завершения; логи содержат только `event/notificationId/type/studentId/attempts/status/errorCode` (без имён, ключей и токена).
 
 ## Старый API (legacy, только явный `LEGACY_API=1` в dev/test на loopback; в production отключён)

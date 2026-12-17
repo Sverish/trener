@@ -27,6 +27,7 @@
         <span id="userBadge" class="user-badge" hidden></span>
         <button id="adminBtn" class="btn ghost btn-small" type="button" hidden>Ученики</button>
         <button id="loginBtn" class="btn ghost btn-small" type="button">Войти</button>
+        <button id="deleteAccountBtn" class="btn ghost btn-small" type="button" hidden>Удалить аккаунт</button>
         <button id="logoutBtn" class="btn ghost btn-small" type="button" hidden>Выйти</button>
       </div>
     </header>
@@ -191,6 +192,11 @@
         <button id="showResultBtn" class="btn ghost" type="button" hidden>Показать результат</button>
       </div>
       <span class="footer-note">Черновая версия · без ограничения по времени</span>
+      <span class="footer-links">
+        <a href="/privacy.html">Политика обработки данных</a>
+        <span class="sep">·</span>
+        <a href="/consent.html">Согласие для родителей</a>
+      </span>
     </footer>
   </div>
 
@@ -227,6 +233,21 @@
       <button id="ownerLoginToggleBtn" class="link-btn login-toggle" type="button" aria-controls="adminLoginForm" aria-expanded="false">
         Вход для владельца
       </button>
+    </div>
+  </div>
+
+  <!-- Окно удаления собственного аккаунта -->
+  <div id="deleteAccountModal" class="modal-overlay" hidden>
+    <div class="modal login-modal" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
+      <button id="deleteAccountClose" class="modal-close" type="button" aria-label="Закрыть окно удаления">×</button>
+      <h2 id="deleteAccountTitle" class="modal-title">Удалить аккаунт?</h2>
+      <p id="deleteAccountHint" class="modal-subtitle">Все данные будут удалены без возможности восстановления.</p>
+      <div id="deleteAccountError" class="form-error" role="alert" hidden></div>
+      <form id="deleteAccountForm" class="login-form" method="post" novalidate>
+        <label for="deleteAccountInput" class="label">Подтверждение</label>
+        <input id="deleteAccountInput" name="confirm" type="password" autocomplete="off" />
+        <button id="deleteAccountConfirmBtn" class="btn danger" type="submit">Удалить аккаунт навсегда</button>
+      </form>
     </div>
   </div>
 

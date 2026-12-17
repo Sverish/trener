@@ -309,7 +309,7 @@ async function adminRoutes(app) {
     async (request, reply) => {
       const student = findStudentOrThrow(app, request.params.studentId);
       withTransaction(app.db, () => {
-        app.repos.notifications.cancelPendingForStudent(student.id);
+        app.repos.notifications.deleteForStudent(student.id);
         app.repos.users.deleteById(student.id);
       });
       try {

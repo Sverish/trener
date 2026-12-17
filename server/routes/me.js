@@ -85,7 +85,7 @@ async function meRoutes(app) {
       }
 
       withTransaction(app.db, () => {
-        app.repos.notifications.cancelPendingForStudent(user.id);
+        app.repos.notifications.deleteForStudent(user.id);
         app.repos.users.deleteById(user.id);
       });
       // Затираем удалённые страницы в WAL, чтобы данные не оставались на диске.

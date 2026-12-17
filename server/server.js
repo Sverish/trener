@@ -9,7 +9,7 @@ const { buildApp } = require('./app');
 
 async function main() {
   const envFile = path.join(__dirname, '..', '.env');
-  if (fs.existsSync(envFile)) {
+  if (process.env.TRENER_SKIP_DOTENV !== '1' && fs.existsSync(envFile)) {
     if (typeof process.loadEnvFile !== 'function') {
       console.error('Не удалось загрузить .env: process.loadEnvFile недоступен (нужен Node.js 26.x)');
       process.exit(1);

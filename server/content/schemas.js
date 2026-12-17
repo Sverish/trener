@@ -11,7 +11,6 @@ const subtopicSchema = z.object({
   plannedCount: z.number().int().nonnegative().optional(),
   description: z.string().max(1000).optional(),
   dataFile: z.string().min(1).max(300).optional(),
-  taskCount: z.number().int().nonnegative().optional(),
 }).strict();
 
 const topicSchema = z.object({
@@ -35,19 +34,19 @@ const gradeSchema = z.object({
 }).strict();
 
 const courseSchema = z.object({
-  id: z.string().min(1).max(50),
+  id: z.enum(['matematika', 'algebra', 'geometry', 'probability', 'physics', 'informatics']),
   title: z.string().min(1).max(200),
   grades: z.array(gradeSchema),
 }).strict();
 
 const subjectSchema = z.object({
-  id: z.string().min(1).max(50),
+  id: z.enum(['math', 'physics', 'informatics']),
   title: z.string().min(1).max(200),
   courses: z.array(courseSchema),
 }).strict();
 
 const catalogSchema = z.object({
-  schemaVersion: z.string().min(1).max(20),
+  schemaVersion: z.literal('1.0'),
   subjects: z.array(subjectSchema),
 }).strict();
 
@@ -65,7 +64,7 @@ const taskSchema = z.object({
 }).strict();
 
 const bankSchema = z.object({
-  schemaVersion: z.string().min(1).max(20),
+  schemaVersion: z.literal('1.0'),
   sectionId: z.string().min(1).max(100),
   sectionTitle: z.string().min(1).max(300),
   topicId: z.string().min(1).max(100),

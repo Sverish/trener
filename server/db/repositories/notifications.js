@@ -56,9 +56,7 @@ function createNotificationsRepo(db) {
   const completedStmt = db.prepare(
     "SELECT payload_json FROM notifications WHERE type = 'topic_completed' AND student_id = ?"
   );
-  const cancelPendingStmt = db.prepare(
-    "UPDATE notifications SET status = 'failed', last_error = 'student_deleted' WHERE student_id = ? AND status = 'pending'"
-  );
+  const deleteForStudentStmt = db.prepare('DELETE FROM notifications WHERE student_id = ?');
 
   function mapRow(row) {
     if (!row) return null;
@@ -127,9 +125,10 @@ function createNotificationsRepo(db) {
     markAttemptFailed(id, attempts, lastError, status) {
       markRetryStmt.run(attempts, lastError, status, id);
     },
+    /** Удаляет все уведомления ученика (включая payload с логином/результатами) при удалении аккаунта. */
     /** @param {string} studentId */
-    cancelPendingForStudent(studentId) {
-      return cancelPendingStmt.run(studentId).changes;
+    deleteForStudent(studentId) {
+      return deleteForStudentStmt.run(studentId).changes;
     },
     /** @param {string} studentId @param {string} subtopicId */
     hasTopicCompleted(studentId, subtopicId) {

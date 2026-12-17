@@ -96,6 +96,8 @@ async function startServer(dataDirGiven) {
   process.env.PORT = String(port);
   process.env.HOST = '127.0.0.1';
   process.env.LEGACY_API = '1';
+  process.env.DATABASE_PATH = path.join(dataDir, 'trener.sqlite');
+  process.env.TRENER_SKIP_DOTENV = '1';
   delete process.env.COOKIE_SECURE;
 
   const { loadConfig } = require(path.join(ROOT, 'server', 'config.js'));
@@ -137,6 +139,8 @@ async function spawnServer({ dataDir, port }) {
       HOST: '127.0.0.1',
       PORT: String(port),
       DATA_DIR: dataDir,
+      DATABASE_PATH: path.join(dataDir, 'trener.sqlite'),
+      TRENER_SKIP_DOTENV: '1',
       PUBLIC_ORIGIN: `http://127.0.0.1:${port}`,
       COOKIE_SECURE: 'false',
       LEGACY_API: '1',
@@ -159,7 +163,7 @@ async function spawnServer({ dataDir, port }) {
       throw new Error(`Дочерний сервер завершился с кодом ${child.exitCode}: ${output}`);
     }
     try {
-      const res = await request(port, 'GET', '/api/health');
+      const res = await request(port, 'GET', '/api/v1/health');
       if (res.status === 200 && res.json && res.json.ok) {
         return {
           child,

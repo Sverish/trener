@@ -43,8 +43,13 @@ node server/server.js
 npm test
 npm run validate:content
 npm run typecheck
+npm run test:load     # нагрузочный smoke: 50 учеников × 15 заданий
+npm run test:e2e      # Playwright (нужен Chromium: npx playwright install chromium)
+npm run retention     # очистка по правилам хранения (лучше при остановленном сервере)
 node tests/qa/live-check.js
 ```
+
+Страницы политики обработки данных и согласия для родителей: `/privacy.html` и `/consent.html` (шаблоны — заполнить реквизиты владельца и проверить у юриста). Итоговый аудит безопасности — `docs/security-audit.md`.
 
 ## Задел на выкладывание в интернет
 

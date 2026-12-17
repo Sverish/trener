@@ -53,6 +53,8 @@ function loadContent(opts = {}) {
   const catalog = catalogParsed.data;
 
   const subtopics = new Map();
+  /** @type {Map<string, { sectionId: string, topicId: string }>} */
+  const subtopicParents = new Map();
   for (const subject of catalog.subjects) {
     for (const course of subject.courses) {
       for (const grade of course.grades) {
@@ -69,6 +71,7 @@ function loadContent(opts = {}) {
                 }
               }
               subtopics.set(subtopic.id, subtopic);
+              subtopicParents.set(subtopic.id, { sectionId: section.id, topicId: topic.id });
             }
           }
         }
@@ -81,7 +84,6 @@ function loadContent(opts = {}) {
   const errors = [];
 
   const files = listJsonFiles(dataDir).filter((f) => path.resolve(f) !== path.resolve(catalogFile));
-  const rawFilesUsed = new Set();
 
   for (const file of files) {
     let raw;
@@ -91,8 +93,14 @@ function loadContent(opts = {}) {
       errors.push(`${path.relative(dataDir, file)}: некорректный JSON (${err.message})`);
       continue;
     }
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
-    if (!('tasks' in raw) && !('subtopicId' in raw)) continue;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      errors.push(`${path.relative(dataDir, file)}: JSON-файл в site/data должен быть объектом банка заданий`);
+      continue;
+    }
+    if (!('tasks' in raw) && !('subtopicId' in raw)) {
+      errors.push(`${path.relative(dataDir, file)}: неизвестный JSON-файл в site/data (нет tasks/subtopicId)`);
+      continue;
+    }
 
     const parsed = bankSchema.safeParse(raw);
     if (!parsed.success) {
@@ -100,11 +108,17 @@ function loadContent(opts = {}) {
       continue;
     }
     const bank = parsed.data;
-    rawFilesUsed.add(path.resolve(file));
 
     const catalogSubtopic = subtopics.get(bank.subtopicId);
     if (!catalogSubtopic) {
       errors.push(`${path.relative(dataDir, file)}: subtopicId ${bank.subtopicId} отсутствует в каталоге`);
+      continue;
+    }
+    const parent = subtopicParents.get(bank.subtopicId);
+    if (parent && (parent.sectionId !== bank.sectionId || parent.topicId !== bank.topicId)) {
+      errors.push(
+        `${path.relative(dataDir, file)}: sectionId/topicId банка (${bank.sectionId}/${bank.topicId}) не совпадают с каталогом (${parent.sectionId}/${parent.topicId})`
+      );
       continue;
     }
     if (!catalogSubtopic.dataFile) {

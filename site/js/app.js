@@ -13,6 +13,7 @@ const els = {
   userBadge: document.getElementById('userBadge'),
   adminBtn: document.getElementById('adminBtn'),
   loginBtn: document.getElementById('loginBtn'),
+  deleteAccountBtn: document.getElementById('deleteAccountBtn'),
   logoutBtn: document.getElementById('logoutBtn'),
   guestNotice: document.getElementById('guestNotice'),
   guestLoginBtn: document.getElementById('guestLoginBtn'),
@@ -39,6 +40,14 @@ const els = {
   loginPassword: document.getElementById('loginPassword'),
   adminLoginBtn: document.getElementById('adminLoginBtn'),
   ownerLoginToggleBtn: document.getElementById('ownerLoginToggleBtn'),
+
+  deleteAccountModal: document.getElementById('deleteAccountModal'),
+  deleteAccountClose: document.getElementById('deleteAccountClose'),
+  deleteAccountHint: document.getElementById('deleteAccountHint'),
+  deleteAccountError: document.getElementById('deleteAccountError'),
+  deleteAccountForm: document.getElementById('deleteAccountForm'),
+  deleteAccountInput: document.getElementById('deleteAccountInput'),
+  deleteAccountConfirmBtn: document.getElementById('deleteAccountConfirmBtn'),
 
   catalogView: document.getElementById('catalogView'),
   catalogList: document.getElementById('catalogList'),
@@ -101,6 +110,7 @@ const state = {
   guestTopics: {},
   lastFocusLogin: null,
   lastFocusResult: null,
+  lastFocusDelete: null,
   pendingResultModal: false,
   topic: null,
   tasks: [],
@@ -153,6 +163,7 @@ function updateAuthUI() {
   const user = state.user;
   els.loginBtn.hidden = Boolean(user);
   els.logoutBtn.hidden = !user;
+  els.deleteAccountBtn.hidden = !user;
   els.userBadge.hidden = !user;
   els.adminBtn.hidden = !(user && user.role === 'admin');
   els.userBadge.textContent = user ? (user.role === 'admin' ? `${user.login} · владелец` : user.login) : '';
@@ -202,7 +213,7 @@ function openLoginModal() {
 function closeLoginModal() {
   if (els.loginModal.hidden) return;
   els.loginModal.hidden = true;
-  if (els.resultModal.hidden) document.body.classList.remove('modal-open');
+  if (els.resultModal.hidden && els.deleteAccountModal.hidden) document.body.classList.remove('modal-open');
   els.keyInput.value = '';
   els.loginInput.value = '';
   els.loginPassword.value = '';
@@ -259,6 +270,93 @@ async function submitKeyLogin(event) {
   }
 }
 
+function showDeleteAccountError(message) {
+  els.deleteAccountError.textContent = message || 'Не удалось удалить аккаунт';
+  els.deleteAccountError.hidden = false;
+}
+
+function openDeleteAccountModal() {
+  if (!state.user) return;
+  state.lastFocusDelete = document.activeElement;
+  els.deleteAccountError.hidden = true;
+  els.deleteAccountError.textContent = '';
+  els.deleteAccountInput.value = '';
+  els.deleteAccountHint.textContent =
+    state.user.role === 'student'
+      ? 'Все ваши попытки и данные будут удалены без возможности восстановления. Введите ключ доступа для подтверждения.'
+      : 'Все данные аккаунта будут удалены без возможности восстановления. Введите пароль для подтверждения.';
+  els.deleteAccountModal.hidden = false;
+  document.body.classList.add('modal-open');
+  els.deleteAccountInput.focus();
+}
+
+function closeDeleteAccountModal() {
+  if (els.deleteAccountModal.hidden) return;
+  els.deleteAccountModal.hidden = true;
+  els.deleteAccountError.hidden = true;
+  els.deleteAccountError.textContent = '';
+  els.deleteAccountInput.value = '';
+  if (els.resultModal.hidden && els.loginModal.hidden) document.body.classList.remove('modal-open');
+  if (
+    state.lastFocusDelete &&
+    typeof state.lastFocusDelete.focus === 'function' &&
+    document.contains(state.lastFocusDelete) &&
+    !state.lastFocusDelete.hidden
+  ) {
+    state.lastFocusDelete.focus();
+  }
+  state.lastFocusDelete = null;
+}
+
+async function submitDeleteAccount(event) {
+  event.preventDefault();
+  if (!state.user) return;
+  const secret = els.deleteAccountInput.value.trim();
+  if (!secret) {
+    showDeleteAccountError('Введите подтверждение');
+    els.deleteAccountInput.focus();
+    return;
+  }
+  els.deleteAccountConfirmBtn.disabled = true;
+  els.deleteAccountError.hidden = true;
+  try {
+    const payload = state.user.role === 'student' ? { key: secret } : { password: secret };
+    await api('/api/v1/me', {
+      method: 'DELETE',
+      body: JSON.stringify(payload),
+    });
+    resetAdminView();
+    state.user = null;
+    updateAuthUI();
+    closeDeleteAccountModal();
+    state.guestTopics = {};
+    state.topic = null;
+    state.tasks = [];
+    state.progress = {};
+    state.lastAnswers = {};
+    state.stats = null;
+    state.currentTaskId = null;
+    if (window.location.hash && window.location.hash !== '#/') {
+      window.location.hash = '#/';
+    } else {
+      await renderRoute();
+    }
+    if (!els.loginBtn.hidden) els.loginBtn.focus();
+  } catch (err) {
+    if (err.status === 401 && err.code === 'UNAUTHENTICATED') {
+      state.user = null;
+      updateAuthUI();
+      closeDeleteAccountModal();
+      window.location.hash = '#/';
+      return;
+    }
+    if (err.code === 'INVALID_CONFIRMATION') els.deleteAccountInput.value = '';
+    showDeleteAccountError(err.message);
+  } finally {
+    els.deleteAccountConfirmBtn.disabled = false;
+  }
+}
+
 async function submitAdminLogin(event) {
   event.preventDefault();
   const login = els.loginInput.value.trim();
@@ -284,6 +382,7 @@ async function submitAdminLogin(event) {
 
 async function logout() {
   resetAdminView();
+  closeDeleteAccountModal();
   try {
     await api('/api/v1/auth/logout', { method: 'POST', body: JSON.stringify({}) });
   } catch {
@@ -841,7 +940,7 @@ function selectTask(taskId) {
   }
   if (!els.resultModal.hidden) {
     els.resultModal.hidden = true;
-    if (els.loginModal.hidden) document.body.classList.remove('modal-open');
+    if (els.loginModal.hidden && els.deleteAccountModal.hidden) document.body.classList.remove('modal-open');
   }
   state.currentTaskId = taskId;
   renderTaskNav();
@@ -1014,7 +1113,7 @@ function closeResultModal() {
   }
   if (els.resultModal.hidden) return;
   els.resultModal.hidden = true;
-  if (els.loginModal.hidden) document.body.classList.remove('modal-open');
+  if (els.loginModal.hidden && els.deleteAccountModal.hidden) document.body.classList.remove('modal-open');
   if (state.lastFocusResult && typeof state.lastFocusResult.focus === 'function' && document.contains(state.lastFocusResult)) {
     state.lastFocusResult.focus();
   }
@@ -1466,9 +1565,11 @@ async function renderRoute() {
     clearTimeout(state.modalTimer);
     state.modalTimer = null;
   }
+  if (!els.deleteAccountModal.hidden) closeDeleteAccountModal();
+  if (!els.loginModal.hidden) closeLoginModal();
   if (!els.resultModal.hidden) {
     els.resultModal.hidden = true;
-    if (els.loginModal.hidden) document.body.classList.remove('modal-open');
+    if (els.loginModal.hidden && els.deleteAccountModal.hidden) document.body.classList.remove('modal-open');
   }
 
   state.route = parseHash();
@@ -1502,6 +1603,12 @@ els.retryBtn.addEventListener('click', renderRoute);
 els.loginBtn.addEventListener('click', openLoginModal);
 els.guestLoginBtn.addEventListener('click', openLoginModal);
 els.logoutBtn.addEventListener('click', logout);
+els.deleteAccountBtn.addEventListener('click', openDeleteAccountModal);
+els.deleteAccountClose.addEventListener('click', closeDeleteAccountModal);
+els.deleteAccountForm.addEventListener('submit', submitDeleteAccount);
+els.deleteAccountModal.addEventListener('click', (event) => {
+  if (event.target === els.deleteAccountModal) closeDeleteAccountModal();
+});
 els.adminBtn.addEventListener('click', () => {
   window.location.hash = '#/admin';
 });
@@ -1536,6 +1643,13 @@ els.answerInput.addEventListener('input', () => {
 });
 
 document.addEventListener('keydown', (event) => {
+  if (!els.deleteAccountModal.hidden) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeDeleteAccountModal();
+    }
+    return;
+  }
   if (!els.loginModal.hidden) {
     if (event.key === 'Escape') {
       event.preventDefault();
