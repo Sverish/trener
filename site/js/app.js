@@ -505,29 +505,10 @@ function sectionHasAvailable(section) {
   );
 }
 
-function applyDefaultExpansion() {
-  const subject = getSelectedSubject();
-  if (!subject) return;
-  const gradeNumber = Number(state.selectedGrade);
-  for (const course of subject.courses || []) {
-    const grade = (course.grades || []).find((g) => Number(g.grade) === gradeNumber);
-    if (!grade) continue;
-    for (const section of grade.sections || []) {
-      if (!sectionHasAvailable(section)) continue;
-      state.expandedSections.add(section.id);
-      for (const topic of sectionTopics(section)) {
-        if (topicSubtopics(topic).some((sub) => Number(sub.taskCount || 0) > 0)) {
-          state.expandedTopics.add(topic.id);
-        }
-      }
-    }
-  }
-}
-
 function resetExpansion() {
+  // Все разделы и темы по умолчанию свернуты — пользователь раскрывает нужные сам.
   state.expandedSections = new Set();
   state.expandedTopics = new Set();
-  applyDefaultExpansion();
 }
 
 function toggleSection(sectionId) {
