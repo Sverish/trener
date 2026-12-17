@@ -83,65 +83,61 @@
           </div>
         </div>
       </section>
-
-      <aside class="card stats-card" aria-label="Результат">
-        <div class="stats-head">
-          <h2>Ваш результат</h2>
-          <span class="stats-topic">по теме</span>
-        </div>
-
-        <div id="resultPending" class="result-pending">
-          <div class="pending-icon" aria-hidden="true">★</div>
-          <p class="pending-title">Баллы появятся после решения всех заданий</p>
-          <div
-            id="solvedProgressBar"
-            class="progress-track"
-            role="progressbar"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <div id="solvedProgressFill" class="progress-fill"></div>
-          </div>
-          <p class="pending-progress">
-            Пройдено заданий: <strong id="solvedCount">0</strong> из <strong id="solvedTotal">0</strong>
-          </p>
-        </div>
-
-        <div id="resultPanel" class="result-panel" hidden>
-          <div class="score-wrap">
-            <div id="scoreRing" class="score-ring" style="--score: 0">
-              <div class="score-inner">
-                <span id="scoreValue" class="score-value">0</span>
-                <span class="score-max">из 100</span>
-              </div>
-            </div>
-          </div>
-          <p class="score-caption">Баллы — доля верных ответов среди всех решённых заданий.</p>
-
-          <div class="stat-rows">
-            <div class="stat-row">
-              <span>Всего ответов</span>
-              <strong id="totalAttempts">0</strong>
-            </div>
-            <div class="stat-row">
-              <span>Верных ответов</span>
-              <strong id="correctAttempts">0</strong>
-            </div>
-            <div class="stat-row">
-              <span>Заданий решено верно</span>
-              <strong id="tasksCorrect">0 / 0</strong>
-            </div>
-          </div>
-        </div>
-
-        <button id="resetBtn" class="btn link-btn" type="button">Сбросить прогресс</button>
-      </aside>
     </main>
 
     <footer class="footer">
-      <span>Черновая версия · без ограничения по времени</span>
+      <div class="footer-actions">
+        <button id="showResultBtn" class="btn ghost" type="button" hidden>Показать результат</button>
+        <button id="resetBtn" class="btn link-btn" type="button">Сбросить прогресс</button>
+      </div>
+      <span class="footer-note">Черновая версия · без ограничения по времени</span>
     </footer>
+  </div>
+
+  <!-- Итоговое окно: появляется после решения всех заданий -->
+  <div id="resultModal" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-label="Результат">
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Закрыть окно результата">×</button>
+      <h2 id="modalTitle" class="modal-title">Все задания пройдены!</h2>
+      <p class="modal-subtitle">Ваш результат по теме «Неполные квадратные уравнения»</p>
+
+      <div class="modal-body">
+        <div class="modal-score">
+          <div id="modalScoreRing" class="score-ring" style="--score: 0">
+            <div class="score-inner">
+              <span id="modalScoreValue" class="score-value">0</span>
+              <span class="score-max">из 100</span>
+            </div>
+          </div>
+          <p id="modalScoreCaption" class="score-caption">Баллы — доля верных ответов среди всех решённых заданий.</p>
+          <div class="modal-stats">
+            <div class="stat-row">
+              <span>Верных ответов</span>
+              <strong id="modalCorrect">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Всего ответов</span>
+              <strong id="modalTotal">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-tasks">
+          <h3 class="modal-tasks-title">Задания</h3>
+          <p class="modal-tasks-hint">Номера заданий: зелёные — решены верно, красные — с ошибкой.</p>
+          <div id="modalTaskList" class="task-number-grid" aria-label="Список заданий"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot legend-dot-correct"></span>Верно</span>
+            <span class="legend-item"><span class="legend-dot legend-dot-incorrect"></span>Неверно</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modalErrorsBtn" class="btn ghost" type="button" hidden>Исправить ошибки</button>
+        <button id="modalCloseBtnBottom" class="btn primary" type="button">Закрыть</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/js/app.js"></script>

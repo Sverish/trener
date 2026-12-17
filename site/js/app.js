@@ -20,18 +20,17 @@ const els = {
   feedbackAnswer: document.getElementById('feedbackAnswer'),
   solutionBox: document.getElementById('solutionBox'),
   nextBtn: document.getElementById('nextBtn'),
-  resultPending: document.getElementById('resultPending'),
-  resultPanel: document.getElementById('resultPanel'),
-  solvedProgressBar: document.getElementById('solvedProgressBar'),
-  solvedProgressFill: document.getElementById('solvedProgressFill'),
-  solvedCount: document.getElementById('solvedCount'),
-  solvedTotal: document.getElementById('solvedTotal'),
-  scoreRing: document.getElementById('scoreRing'),
-  scoreValue: document.getElementById('scoreValue'),
-  totalAttempts: document.getElementById('totalAttempts'),
-  correctAttempts: document.getElementById('correctAttempts'),
-  tasksCorrect: document.getElementById('tasksCorrect'),
+  showResultBtn: document.getElementById('showResultBtn'),
   resetBtn: document.getElementById('resetBtn'),
+  resultModal: document.getElementById('resultModal'),
+  modalCloseBtn: document.getElementById('modalCloseBtn'),
+  modalCloseBtnBottom: document.getElementById('modalCloseBtnBottom'),
+  modalErrorsBtn: document.getElementById('modalErrorsBtn'),
+  modalScoreRing: document.getElementById('modalScoreRing'),
+  modalScoreValue: document.getElementById('modalScoreValue'),
+  modalCorrect: document.getElementById('modalCorrect'),
+  modalTotal: document.getElementById('modalTotal'),
+  modalTaskList: document.getElementById('modalTaskList'),
 };
 
 const DIFFICULTY_LABELS = {
@@ -49,6 +48,7 @@ const state = {
   answered: false,
   checking: false,
   lastAnsweredTaskId: null,
+  modalTimer: null,
 };
 
 async function api(path, options = {}) {
@@ -81,37 +81,20 @@ function showError(message) {
   els.errorText.textContent = message || 'Проверьте, что сервер запущен, и обновите страницу.';
 }
 
-function renderStats() {
-  const stats = state.stats || {
-    score: 0,
-    totalAttempts: 0,
-    correctAttempts: 0,
-    tasksInBank: state.tasks.length,
-    tasksSolved: 0,
-    tasksCorrect: 0,
-  };
+function totalTasks() {
+  const stats = state.stats || {};
+  return Number(stats.tasksInBank || state.tasks.length || 0);
+}
+
+function isAllSolved(stats = state.stats) {
+  if (!stats) return false;
   const total = Number(stats.tasksInBank || state.tasks.length || 0);
-  const solved = Math.min(total, Number(stats.tasksSolved || 0));
-  const allSolved = total > 0 && solved >= total;
+  const solved = Number(stats.tasksSolved || 0);
+  return total > 0 && solved >= total;
+}
 
-  // Баллы скрыты, пока ученик не прошёл все задания темы.
-  els.resultPending.hidden = allSolved;
-  els.resultPanel.hidden = !allSolved;
-
-  els.solvedCount.textContent = String(solved);
-  els.solvedTotal.textContent = String(total);
-  const percent = total ? Math.round((solved / total) * 100) : 0;
-  els.solvedProgressFill.style.width = `${percent}%`;
-  els.solvedProgressBar.setAttribute('aria-valuenow', String(percent));
-
-  if (!allSolved) return;
-
-  const score = Math.max(0, Math.min(100, Number(stats.score) || 0));
-  els.scoreValue.textContent = String(score);
-  els.scoreRing.style.setProperty('--score', String(score));
-  els.totalAttempts.textContent = String(stats.totalAttempts || 0);
-  els.correctAttempts.textContent = String(stats.correctAttempts || 0);
-  els.tasksCorrect.textContent = `${stats.tasksCorrect || 0} / ${total}`;
+function updateFooter() {
+  els.showResultBtn.hidden = !isAllSolved();
 }
 
 function getTaskById(taskId) {
@@ -159,6 +142,7 @@ function renderTask() {
   els.answerInput.value = '';
   els.answerInput.disabled = false;
   els.answerInput.setAttribute('aria-invalid', 'false');
+  els.answerInput.placeholder = 'Например: −3; 3 или нет корней';
   els.checkBtn.hidden = false;
   els.checkBtn.disabled = false;
   els.checkBtn.textContent = 'Проверить';
@@ -193,11 +177,13 @@ function showHint() {
 }
 
 function renderFeedback(result) {
+  const wasAllSolved = isAllSolved(state.stats);
+
   state.answered = true;
   state.lastAnsweredTaskId = result.taskId;
   state.stats = result.stats;
   state.progress = result.progress || state.progress;
-  renderStats();
+  updateFooter();
 
   els.feedback.hidden = false;
   els.feedback.className = `feedback ${result.correct ? 'correct' : 'incorrect'}`;
@@ -239,6 +225,92 @@ function renderFeedback(result) {
   els.checkBtn.hidden = true;
   els.nextBtn.hidden = false;
   els.nextBtn.focus();
+
+  // Итоговое окно показываем, когда ученик впервые ответил на все задания темы.
+  if (!wasAllSolved && isAllSolved(result.stats)) {
+    if (state.modalTimer) clearTimeout(state.modalTimer);
+    state.modalTimer = setTimeout(() => {
+      state.modalTimer = null;
+      openResultModal();
+    }, 450);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Итоговое окно
+// ---------------------------------------------------------------------------
+
+function buildTaskNumberList() {
+  els.modalTaskList.innerHTML = '';
+  state.tasks.forEach((task, index) => {
+    const p = state.progress[task.id] || { attempts: 0, correct: 0 };
+    const attempted = (p.attempts || 0) > 0;
+    const correct = (p.correct || 0) > 0;
+
+    const item = document.createElement('span');
+    item.className = 'task-chip';
+    if (!attempted) {
+      item.classList.add('unanswered');
+      item.textContent = String(index + 1);
+      item.setAttribute('aria-label', `Задание ${index + 1} — не решено`);
+    } else if (correct) {
+      item.classList.add('correct');
+      item.textContent = String(index + 1);
+      item.setAttribute('aria-label', `Задание ${index + 1} — решено верно`);
+    } else {
+      item.classList.add('incorrect');
+      item.textContent = String(index + 1);
+      item.setAttribute('aria-label', `Задание ${index + 1} — решено неверно`);
+    }
+    els.modalTaskList.append(item);
+  });
+}
+
+function openResultModal() {
+  const stats = state.stats || {};
+  const score = Math.max(0, Math.min(100, Number(stats.score) || 0));
+  els.modalScoreValue.textContent = String(score);
+  els.modalScoreRing.style.setProperty('--score', String(score));
+  els.modalCorrect.textContent = `${stats.correctAttempts || 0} из ${stats.totalAttempts || 0}`;
+  els.modalTotal.textContent = String(stats.totalAttempts || 0);
+
+  buildTaskNumberList();
+
+  const hasMistakes = state.tasks.some((task) => {
+    const p = state.progress[task.id] || { attempts: 0, correct: 0 };
+    return (p.attempts || 0) > 0 && (p.correct || 0) === 0;
+  });
+  els.modalErrorsBtn.hidden = !hasMistakes;
+
+  els.resultModal.hidden = false;
+  document.body.classList.add('modal-open');
+  els.modalCloseBtn.focus();
+}
+
+function closeResultModal() {
+  if (state.modalTimer) {
+    clearTimeout(state.modalTimer);
+    state.modalTimer = null;
+  }
+  els.resultModal.hidden = true;
+  document.body.classList.remove('modal-open');
+  if (state.answered) {
+    els.nextBtn.focus();
+  } else {
+    els.showResultBtn.focus();
+  }
+}
+
+function startCorrection() {
+  const firstMistake = state.tasks.find((task) => {
+    const p = state.progress[task.id] || { attempts: 0, correct: 0 };
+    return (p.attempts || 0) > 0 && (p.correct || 0) === 0;
+  });
+  closeResultModal();
+  if (firstMistake) {
+    state.currentTaskId = firstMistake.id;
+    renderTask();
+  }
 }
 
 async function submitAnswer(event) {
@@ -298,7 +370,8 @@ async function resetProgress() {
     state.stats = result.stats;
     state.progress = result.progress || {};
     state.currentTaskId = chooseNextTask()?.id || state.tasks[0]?.id || null;
-    renderStats();
+    closeResultModal();
+    updateFooter();
     renderTask();
   } catch (err) {
     window.alert(err.message || 'Не удалось сбросить прогресс');
@@ -315,7 +388,7 @@ async function loadTopic() {
     state.stats = data.stats;
     state.currentTaskId = chooseNextTask()?.id || null;
     if (!state.tasks.length) throw new Error('В банке пока нет заданий для этой темы.');
-    renderStats();
+    updateFooter();
     renderTask();
   } catch (err) {
     showError(err.message);
@@ -327,6 +400,13 @@ els.nextBtn.addEventListener('click', goNext);
 els.hintBtn.addEventListener('click', showHint);
 els.resetBtn.addEventListener('click', resetProgress);
 els.retryBtn.addEventListener('click', loadTopic);
+els.showResultBtn.addEventListener('click', openResultModal);
+els.modalCloseBtn.addEventListener('click', closeResultModal);
+els.modalCloseBtnBottom.addEventListener('click', closeResultModal);
+els.modalErrorsBtn.addEventListener('click', startCorrection);
+els.resultModal.addEventListener('click', (event) => {
+  if (event.target === els.resultModal) closeResultModal();
+});
 
 els.answerInput.addEventListener('input', () => {
   if (els.answerInput.getAttribute('aria-invalid') === 'true') {
@@ -336,7 +416,12 @@ els.answerInput.addEventListener('input', () => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && state.answered && !els.feedback.hidden) {
+  if (event.key === 'Escape' && !els.resultModal.hidden) {
+    event.preventDefault();
+    closeResultModal();
+    return;
+  }
+  if (event.key === 'Enter' && els.resultModal.hidden && state.answered && !els.feedback.hidden) {
     if (document.activeElement === els.nextBtn || document.activeElement === els.answerInput) return;
     event.preventDefault();
     goNext();
