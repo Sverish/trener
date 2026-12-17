@@ -547,6 +547,18 @@ test('этап C: rate limit ответов ученика и завершени
     });
     assert.equal(extra.statusCode, 200);
     assert.equal(app.db.prepare('SELECT COUNT(*) AS c FROM notifications').get().c, 1);
+
+    // Самоудаление ученика отменяет его pending-уведомления.
+    const delSelf = await app.inject({
+      method: 'DELETE',
+      url: '/api/v1/me',
+      payload: { key: KEY_A },
+      headers: headers(cookie),
+    });
+    assert.equal(delSelf.statusCode, 204);
+    const cancelled = app.db.prepare('SELECT status, last_error FROM notifications').get();
+    assert.equal(cancelled.status, 'failed');
+    assert.equal(cancelled.last_error, 'student_deleted');
   } finally {
     await cleanup();
   }

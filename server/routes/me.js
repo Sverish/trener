@@ -6,6 +6,7 @@ const { z } = require('zod');
 const { apiError } = require('../errors');
 const { publicUser } = require('../dto');
 const { normalizeDisplayName } = require('../auth/login');
+const { withTransaction } = require('../db/connection');
 const { normalizeAccessKey, hashAccessKey } = require('../security/keys');
 const { verifyPassword, verifyPasswordDummy } = require('../security/password');
 const { requireAuth } = require('../auth/guards');
@@ -83,7 +84,10 @@ async function meRoutes(app) {
         );
       }
 
-      app.repos.users.deleteById(user.id);
+      withTransaction(app.db, () => {
+        app.repos.notifications.cancelPendingForStudent(user.id);
+        app.repos.users.deleteById(user.id);
+      });
       // Затираем удалённые страницы в WAL, чтобы данные не оставались на диске.
       try {
         app.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');

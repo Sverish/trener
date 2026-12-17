@@ -35,7 +35,7 @@ node server/server.js
 - `HOST` — адрес прослушивания (по умолчанию `127.0.0.1`; наружу не публиковать — только reverse proxy/туннель с HTTPS и `NODE_ENV=production`);
 - `DATA_DIR` — папка для файла прогресса (по умолчанию `server/data/`, в Git не попадает).
 
-Для вошедших учеников прогресс хранится в SQLite (`server/data/trener.sqlite`), гости решают без сохранения на сервере. Legacy `progress.json` и `/api/reset` остались только для dev/test на loopback; в production старый API отключён.
+Для вошедших учеников прогресс хранится в SQLite (`server/data/trener.sqlite`), гости решают без сохранения на сервере. Legacy `progress.json` и `/api/reset` выключены по умолчанию и включаются только явным `LEGACY_API=1` в dev/test на loopback; в production старый API запрещён. При ошибке загрузки существующего `.env` сервер не стартует.
 
 ### Тесты
 

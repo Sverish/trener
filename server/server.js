@@ -9,11 +9,17 @@ const { buildApp } = require('./app');
 
 async function main() {
   const envFile = path.join(__dirname, '..', '.env');
-  if (fs.existsSync(envFile) && typeof process.loadEnvFile === 'function') {
+  if (fs.existsSync(envFile)) {
+    if (typeof process.loadEnvFile !== 'function') {
+      console.error('Не удалось загрузить .env: process.loadEnvFile недоступен (нужен Node.js 26.x)');
+      process.exit(1);
+    }
     try {
       process.loadEnvFile(envFile);
     } catch (err) {
+      // Fail-fast: при существующем .env ошибка загрузки не должна приводить к запуску с небезопасными дефолтами.
       console.error(`Не удалось загрузить .env: ${err.message}`);
+      process.exit(1);
     }
   }
 
@@ -21,6 +27,9 @@ async function main() {
   if (config.insecureLocalProd) {
     console.warn('ВНИМАНИЕ: ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST=1 — cookie без Secure/__Host-; только для локального теста на loopback!');
   }
+  console.log(
+    `Режим: NODE_ENV=${config.nodeEnv}, production=${config.isProduction}, legacyApi=${config.legacyApi}, telegram=${config.telegram.enabled}`
+  );
   const content = loadContent({ siteDir: config.siteDir });
   const app = await buildApp({ config, content });
 
@@ -33,11 +42,21 @@ async function main() {
     } catch {
       // ignore
     }
+    const forceTimer = setTimeout(() => {
+      console.error('Принудительное завершение: сервер не остановился за 10 секунд');
+      process.exit(1);
+    }, 10000);
+    if (typeof forceTimer.unref === 'function') forceTimer.unref();
+    let code = 0;
     try {
       await app.close();
+    } catch (err) {
+      console.error('Ошибка остановки сервера:', err.message);
+      code = 1;
     } finally {
-      process.exit(0);
+      clearTimeout(forceTimer);
     }
+    process.exit(code);
   }
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));

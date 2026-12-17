@@ -13,7 +13,7 @@
 - CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'` (в production добавляется `upgrade-insecure-requests`);
 - для не-GET запросов к `/api/*` обязательны `Content-Type: application/json` (иначе 415) и `Origin`/`Referer`, совпадающий с `PUBLIC_ORIGIN` (иначе 403);
 - `site/data/**` не раздаётся статикой; неизвестные `/api/v1/*` возвращают конверт `{ error: { code, message, details? }, requestId }`;
-- в production старые `/api/*` (включая `/api/reset`) и JSON-прогресс отключены (`legacyApi=false`); в dev/test legacy разрешён только на loopback с `http://localhost|127.0.0.1` (иначе конфиг падает fail-fast — для публичного запуска нужен `NODE_ENV=production`);
+- в production старые `/api/*` (включая `/api/reset`) и JSON-прогресс отключены (`legacyApi=false`); в dev/test legacy выключен по умолчанию и включается только явным `LEGACY_API=1` на loopback с `http://localhost|127.0.0.1` (в production `LEGACY_API=1` запрещён fail-fast; при ошибке загрузки существующего `.env` сервер не стартует);
 - `ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST=1` — только для локального production-теста на loopback; не отменяет обязательный `PRIVATE_DATA_KEY` и запрещён для не-loopback хостов/origin.
 
 ### Аккаунты и сессии (этап B)
@@ -21,7 +21,7 @@
 SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; пароли владельца/репетиторов — scrypt (N=131072, r=8, p=1, maxmem=256 МиБ), ученики входят по личному ключу (в БД — только SHA-256-хеш ключа), сессии — в таблице `sessions` (в БД только SHA-256-хеш токена, cookie `HttpOnly; SameSite=Lax; Path=/`, в production `Secure` и префикс `__Host-`).
 
 - `POST /api/v1/auth/key` — `{ key }` → `200 { user: { id, login, displayName, role } }` + сессионная cookie; неверный/отозванный/отключённый ключ → `401 INVALID_CREDENTIALS` (одинаковый ответ); rate limit по IP и IP+ключ (429 + `Retry-After`).
-- `POST /api/v1/auth/admin` — `{ login, password }` → `200 { user }` + cookie (только роль `admin`, scrypt); неверный логин/пароль/роль → одинаковый `401 INVALID_CREDENTIALS`; rate limit по IP и IP+логин; при устаревших параметрах scrypt хеш пересчитывается.
+- `POST /api/v1/auth/admin` — `{ login, password }` → `200 { user }` + cookie (роли `admin` или `tutor`, scrypt; доступ к `/api/v1/admin/*` по-прежнему только у `admin`); неверный логин/пароль/роль → одинаковый `401 INVALID_CREDENTIALS`; rate limit по IP и IP+логин; при устаревших параметрах scrypt хеш пересчитывается; параллельные scrypt-операции ограничены (при перегрузке `503 PASSWORD_BUSY` + `Retry-After`).
 - `GET /api/v1/auth/session` — публичная проверка текущей сессии без 401: `200 { user: null }` для гостя/невалидной/истёкшей/отключённой сессии (невалидная cookie очищается) или `200 { user: publicUser }` с продлением сессии; `Cache-Control: private, no-store`, `Vary: Cookie`; новую сессию не создаёт.
 - `POST /api/v1/auth/logout` — с `Content-Type: application/json`, `Origin` и телом `{}`; удаляет текущую сессию и очищает cookie → `204` (как и для всех не-GET `/api/*`, отсутствие Origin/JSON даёт 403/415).
 - `GET /api/v1/me` — `{ id, login, displayName, role }` (без `realName`/хешей); требуется сессия.
@@ -31,7 +31,7 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 - Ответы `/api/v1/auth/*` и `/api/v1/me*` отдаются с `Cache-Control: private, no-store` и `Vary: Cookie`.
 - `GET /api/v1/ready` проверяет БД (`SELECT 1`), при недоступности — `503 NOT_READY` без деталей.
 
-Скрипты: `node scripts/create-user.js --role admin|tutor --login <login> [--name <ник>] [--password <пароль>]` (пароль показывается один раз; без `--password` генерируется; можно задать `TRENER_USER_PASSWORD`, минимум 12 символов), `node scripts/reset-password.js <login>` (новый пароль, все сессии инвалидируются), `node scripts/backup-db.js [dest] [--force]` (консистентная копия SQLite + `PRAGMA integrity_check`, запрещена запись в `site/`).
+Скрипты: `node scripts/create-user.js --role admin|tutor --login <login> [--name <ник>] [--password <пароль>]` (сгенерированный пароль показывается один раз; без `--password` генерируется; можно задать `TRENER_USER_PASSWORD`, минимум 12 символов; явно заданный пароль не печатается), `node scripts/reset-password.js <login>` (новый пароль генерируется и показывается один раз, все сессии инвалидируются), `node scripts/backup-db.js [dest] [--force]` (консистентная копия SQLite + `PRAGMA integrity_check`, атомарная замена, запрещена запись в `site/` и совпадение с файлом БД).
 
 ### Персональный прогресс и гость (этап C)
 
@@ -56,7 +56,7 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 - `DELETE /api/v1/admin/students/:studentId` (тело `{}`) → `204`: отменяет `pending`-уведомления ученика (`status='failed', last_error='student_deleted'`), каскадно удаляет пользователя, сессии, попытки, `student_private`; выполняет `wal_checkpoint(TRUNCATE)`. Удалить админа/репетитора через этот маршрут нельзя (404).
 - **Telegram-уведомления (outbox `notifications`):** при первом завершении темы учеником создаётся `topic_completed` с payload строго из allowlist-полей без имени; воркер (`server/notifications/telegram.js`) при `TELEGRAM_NOTIFICATIONS_ENABLED=1` + `TELEGRAM_BOT_TOKEN` + `TELEGRAM_ADMIN_CHAT_ID` раз в 30 секунд читает `pending`-события, расшифровывает имя по `student_id` (AAD) и отправляет `sendMessage` **только** в `TELEGRAM_ADMIN_CHAT_ID`. При ошибке — `attempts += 1`, `last_error` = `telegram_http_<code>`/`telegram_network_error` (без токена и имени), после 5 попыток статус `failed`; повторные попытки — на следующих тиках (30 с). Воркер не запускает параллельную отправку, `stop()`/`onClose` обрывает активный запрос и дожидается завершения; логи содержат только `event/notificationId/type/studentId/attempts/status/errorCode` (без имён, ключей и токена).
 
-## Старый API (legacy, только dev/test на loopback; в production отключён)
+## Старый API (legacy, только явный `LEGACY_API=1` в dev/test на loopback; в production отключён)
 
 Сервер: `server/server.js`, запуск `node server/server.js`, по умолчанию `http://localhost:3000`.
 Формат обмена — JSON (`Content-Type: application/json; charset=utf-8`), если не указано иное.
@@ -122,7 +122,7 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 Ответ `200`: `{ ok: true, stats, progress }`. Служебный маршрут; перед публикацией в интернет должен быть закрыт или защищён авторизацией.
 
 ## Статика
-`site/` раздаётся с корня `/` (`/` → `site/index.html`). Каталог `site/data/**` статикой не отдаётся (только через API), чтобы ответы и решения нельзя было получить в обход проверки. Защита от path traversal; битый percent-encoding → `400`.
+`site/` раздаётся с корня `/` (`/` → `site/index.html`). Каталог `site/data/**` статикой не отдаётся (только через API), чтобы ответы и решения нельзя было получить в обход проверки. Защита от path traversal; недопустимые пути и битый percent-encoding отклоняются `@fastify/static` (как правило `404`).
 
 ## Планы развития
 Аутентификация и сессии, БД вместо `server/data/progress.json`, кабинет репетитора, ОГЭ-варианты, справочник, ограничение частоты запросов, HTTPS и заголовки безопасности — см. `docs/План_сайта.md` §7.2.

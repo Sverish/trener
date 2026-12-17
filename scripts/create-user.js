@@ -84,7 +84,11 @@ async function main() {
       createdAt: new Date().toISOString(),
     });
     console.log(`Создан пользователь: id=${user.id} login=${user.login} role=${user.role}`);
-    console.log(`Пароль (показывается один раз, сохраните его): ${password}`);
+    if (explicitPassword) {
+      console.log('Пароль задан пользователем/из окружения и не выводится.');
+    } else {
+      console.log(`Пароль (показывается один раз, сохраните его): ${password}`);
+    }
   } finally {
     db.close();
   }

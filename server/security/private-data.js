@@ -10,7 +10,9 @@ function parseKey(keyB64) {
     throw new Error('PRIVATE_DATA_KEY должен быть каноническим base64 (44 символа)');
   }
   const key = Buffer.from(trimmed, 'base64');
-  if (key.length !== 32) throw new Error('PRIVATE_DATA_KEY должен быть 32 байта в base64');
+  if (key.length !== 32 || key.toString('base64') !== trimmed) {
+    throw new Error('PRIVATE_DATA_KEY должен быть каноническим base64 (32 байта)');
+  }
   return key;
 }
 

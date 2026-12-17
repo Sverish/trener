@@ -16,7 +16,7 @@ const SITE_DIR = path.join(ROOT, 'site');
 const SUBTOPIC_ID = 'math-8-uravneniya-i-sistemy-t01-s01';
 
 function testEnv(extra = {}) {
-  return {
+  const env = {
     NODE_ENV: 'test',
     PORT: '3000',
     HOST: '127.0.0.1',
@@ -24,6 +24,9 @@ function testEnv(extra = {}) {
     DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'trener-stage-a-')),
     ...extra,
   };
+  // Legacy API теперь только явный opt-in в dev/test.
+  if (env.NODE_ENV !== 'production' && env.LEGACY_API === undefined) env.LEGACY_API = '1';
+  return env;
 }
 
 async function makeApp(env = testEnv(), content) {
@@ -172,6 +175,36 @@ test('production-режим: нет legacy API и /api/reset; строгий к�
         TRUST_PROXY: 'true',
       }),
     /TRUST_PROXY=true/
+  );
+  for (const broad of ['*', '0.0.0.0/0', '::/0', '10.0.0.0/8, 0.0.0.0/0', '0.0.0.0', '::']) {
+    assert.throws(() => loadConfig({ NODE_ENV: 'test', TRUST_PROXY: broad }), /TRUST_PROXY/, broad);
+  }
+  assert.equal(loadConfig({ NODE_ENV: 'test', TRUST_PROXY: 'false' }).trustProxy, false);
+  assert.equal(loadConfig({ NODE_ENV: 'test', TRUST_PROXY: 'off' }).trustProxy, false);
+  assert.equal(loadConfig({ NODE_ENV: 'test', TRUST_PROXY: '127.0.0.1,::1' }).trustProxy, '127.0.0.1,::1');
+
+  // Legacy API выключен по умолчанию и запрещён в production; включается только явно на loopback.
+  assert.equal(loadConfig({ NODE_ENV: 'development' }).legacyApi, false);
+  assert.equal(loadConfig({ NODE_ENV: 'test' }).legacyApi, false);
+  assert.equal(loadConfig({ NODE_ENV: 'test', LEGACY_API: '1' }).legacyApi, true);
+  assert.throws(
+    () => loadConfig({ NODE_ENV: 'development', LEGACY_API: '1', HOST: '0.0.0.0' }),
+    /legacy API/
+  );
+  assert.throws(
+    () => loadConfig({ NODE_ENV: 'development', LEGACY_API: '1', PUBLIC_ORIGIN: 'https://trener.example' }),
+    /legacy API/
+  );
+  assert.throws(
+    () =>
+      loadConfig({
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'true',
+        PRIVATE_DATA_KEY: key,
+        PUBLIC_ORIGIN: 'https://trener.example',
+        LEGACY_API: '1',
+      }),
+    /LEGACY_API запрещён/
   );
 
   const env = testEnv({

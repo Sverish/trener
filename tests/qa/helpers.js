@@ -95,6 +95,7 @@ async function startServer(dataDirGiven) {
   process.env.PUBLIC_ORIGIN = `http://127.0.0.1:${port}`;
   process.env.PORT = String(port);
   process.env.HOST = '127.0.0.1';
+  process.env.LEGACY_API = '1';
   delete process.env.COOKIE_SECURE;
 
   const { loadConfig } = require(path.join(ROOT, 'server', 'config.js'));
@@ -138,6 +139,7 @@ async function spawnServer({ dataDir, port }) {
       DATA_DIR: dataDir,
       PUBLIC_ORIGIN: `http://127.0.0.1:${port}`,
       COOKIE_SECURE: 'false',
+      LEGACY_API: '1',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,

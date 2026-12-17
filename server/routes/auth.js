@@ -106,9 +106,9 @@ async function authRoutes(app) {
       } else {
         ok = await verifyPassword(password, user.passwordHash);
       }
-      if (!user || !ok || user.role !== 'admin' || user.disabledAt) {
-        request.log.info({ event: 'login_fail', method: 'admin' }, 'Неудачный вход администратора');
-        // Одинаковый ответ для несуществующего пользователя, неверного пароля и не-админа.
+      if (!user || !ok || (user.role !== 'admin' && user.role !== 'tutor') || user.disabledAt) {
+        request.log.info({ event: 'login_fail', method: 'admin' }, 'Неудачный вход по паролю');
+        // Одинаковый ответ для несуществующего пользователя, неверного пароля и непревилегированной роли.
         throw apiError(401, 'INVALID_CREDENTIALS', 'Неверный логин или пароль');
       }
 
@@ -124,7 +124,7 @@ async function authRoutes(app) {
       const now = app.now();
       const session = createSession(app.db, app.config, user.id, now);
       setSessionCookie(reply, app.config, session.token, session.expiresAt, now);
-      request.log.info({ event: 'login_ok', method: 'admin', userId: user.id }, 'Вход администратора выполнен');
+      request.log.info({ event: 'login_ok', method: 'password', userId: user.id, role: user.role }, 'Вход по паролю выполнен');
       return { user: publicUser(user) };
     }
   );
@@ -167,7 +167,7 @@ async function authRoutes(app) {
         body: z
           .object({
             currentPassword: z.string().min(1).max(128),
-            newPassword: z.string().min(8).max(128),
+            newPassword: z.string().min(12).max(128),
           })
           .strict(),
       },

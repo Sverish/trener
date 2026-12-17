@@ -40,12 +40,13 @@ const envSchema = z.object({
   PUBLIC_ORIGIN: z.string().url().optional(),
   COOKIE_SECURE: boolFromEnv(false),
   ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST: boolFromEnv(false),
+  LEGACY_API: boolFromEnv(false),
   TRUST_PROXY: z.string().trim().default('0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   SESSION_IDLE_DAYS: intFromEnv(30, 1, 365),
   SESSION_ABSOLUTE_DAYS: intFromEnv(90, 1, 730),
   RATE_LIMIT_LOGIN_IP_LOGIN: intFromEnv(10, 1, 10000),
-  RATE_LIMIT_LOGIN_IP: intFromEnv(50, 1, 100000),
+  RATE_LIMIT_LOGIN_IP: intFromEnv(20, 1, 100000),
   RATE_LIMIT_REGISTER_IP: intFromEnv(10, 1, 10000),
   RATE_LIMIT_ANSWER_USER: intFromEnv(120, 1, 100000),
   RATE_LIMIT_INVITES_USER: intFromEnv(10, 1, 10000),
@@ -88,15 +89,19 @@ function loadConfig(env = process.env) {
     throw new Error('Некорректная конфигурация: PUBLIC_ORIGIN должен быть origin без пути, query и hash');
   }
   const publicOrigin = publicUrl.origin;
+  const insecureLocalProd = Boolean(e.ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST);
   const allowedOrigins = new Set([publicOrigin]);
-  if (nodeEnv !== 'production' && publicUrl.protocol === 'http:' && isLoopbackHost(publicUrl.hostname)) {
-    // Локальная разработка: localhost и 127.0.0.1 — один и тот же компьютер.
+  if (
+    (nodeEnv !== 'production' || insecureLocalProd) &&
+    publicUrl.protocol === 'http:' &&
+    isLoopbackHost(publicUrl.hostname)
+  ) {
+    // Локальная разработка/локальный prod-тест: localhost и 127.0.0.1 — один и тот же компьютер.
     const effectivePort = publicUrl.port || String(port);
     allowedOrigins.add(`http://localhost:${effectivePort}`);
     allowedOrigins.add(`http://127.0.0.1:${effectivePort}`);
   }
 
-  const insecureLocalProd = Boolean(e.ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST);
   if (insecureLocalProd) {
     if (!isLoopbackHost(e.HOST) || !isLoopbackHost(publicUrl.hostname)) {
       throw new Error(
@@ -123,28 +128,38 @@ function loadConfig(env = process.env) {
   }
 
   const trustProxyRaw = e.TRUST_PROXY;
-  if (trustProxyRaw.toLowerCase() === 'true') {
+  const trustProxyLower = trustProxyRaw.toLowerCase();
+  if (trustProxyLower === 'true') {
     throw new Error('Некорректная конфигурация: TRUST_PROXY=true запрещён; укажите 0 или CIDR/loopback прокси');
   }
   /** @type {boolean | string} */
   let trustProxy = false;
-  if (trustProxyRaw !== '0') {
+  if (!['0', '', 'false', 'off', 'no'].includes(trustProxyLower)) {
     if (/^\d+$/.test(trustProxyRaw)) {
       // Fastify 5.x намеренно fail-closed для числовых хопов: доверять можно только явному CIDR/loopback.
       throw new Error(
         'Некорректная конфигурация: TRUST_PROXY числом хопов >0 не поддерживается; укажите 0 или CIDR/loopback (например 127.0.0.1,::1)'
       );
     }
+    if (/(^|,)\s*(\*|0\.0\.0\.0\/0|::\/0|0\.0\.0\.0|::)\s*(,|$)/.test(trustProxyRaw)) {
+      throw new Error('Некорректная конфигурация: TRUST_PROXY не должен доверять всем адресам; укажите конкретный CIDR/loopback');
+    }
     trustProxy = trustProxyRaw;
   }
-  const resolvedDataDir = e.DATA_DIR ? path.resolve(e.DATA_DIR) : path.join(ROOT_DIR, 'server', 'data');
 
-  // Старый API (JSON-прогресс с ответами/решениями и /api/reset) — только локальный dev/test.
+  const resolveFromRoot = (/** @type {string} */ value) =>
+    path.isAbsolute(value) ? path.resolve(value) : path.resolve(ROOT_DIR, value);
+  const resolvedDataDir = e.DATA_DIR ? resolveFromRoot(e.DATA_DIR) : path.join(ROOT_DIR, 'server', 'data');
+
+  // Старый API (JSON-прогресс с ответами/решениями и /api/reset) — только явный opt-in в dev/test на loopback.
   let legacyApi = false;
-  if (nodeEnv !== 'production') {
+  if (e.LEGACY_API) {
+    if (nodeEnv === 'production') {
+      throw new Error('Некорректная конфигурация: LEGACY_API запрещён в production');
+    }
     if (!isLoopbackHost(e.HOST) || publicUrl.protocol !== 'http:' || !isLoopbackHost(publicUrl.hostname)) {
       throw new Error(
-        'Некорректная конфигурация: legacy API (dev/test) разрешён только на loopback с http://localhost|127.0.0.1; для публичного запуска задайте NODE_ENV=production'
+        'Некорректная конфигурация: legacy API (LEGACY_API=1) разрешён только на loopback с http://localhost|127.0.0.1'
       );
     }
     legacyApi = true;
@@ -160,7 +175,7 @@ function loadConfig(env = process.env) {
     siteDir: path.join(ROOT_DIR, 'site'),
     dataDir: resolvedDataDir,
     databasePath: e.DATABASE_PATH
-      ? path.resolve(e.DATABASE_PATH)
+      ? resolveFromRoot(e.DATABASE_PATH)
       : path.join(resolvedDataDir, 'trener.sqlite'),
     privateDataKey: e.PRIVATE_DATA_KEY || null,
     telegram: {

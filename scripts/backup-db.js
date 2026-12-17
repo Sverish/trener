@@ -15,6 +15,28 @@ function loadEnv() {
   }
 }
 
+/** Нормализует путь для сравнения (Windows — без учёта регистра, с учётом symlink/8.3). */
+function normalizePathForCompare(filePath) {
+  let resolved = path.resolve(filePath);
+  try {
+    resolved = fs.realpathSync.native(resolved);
+  } catch {
+    // файла ещё нет — сравниваем нормализованный путь
+  }
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
+function verifyIntegrity(filePath) {
+  const check = new DatabaseSync(filePath);
+  try {
+    const row = check.prepare('PRAGMA integrity_check').get();
+    const result = row ? Object.values(row)[0] : null;
+    if (result !== 'ok') throw new Error('Проверка целостности резервной копии не прошла');
+  } finally {
+    check.close();
+  }
+}
+
 /**
  * Делает консистентную резервную копию SQLite через штатный backup API.
  * @param {string} sourcePath
@@ -25,7 +47,12 @@ async function backupDatabase(sourcePath, destPath, opts = {}) {
   const source = path.resolve(sourcePath);
   const dest = path.resolve(destPath);
   if (!fs.existsSync(source)) throw new Error(`Файл БД не найден: ${source}`);
-  if (source === dest) throw new Error('Путь назначения совпадает с файлом БД');
+  const destNorm = normalizePathForCompare(dest);
+  for (const candidate of [source, `${source}-wal`, `${source}-shm`]) {
+    if (normalizePathForCompare(candidate) === destNorm) {
+      throw new Error('Путь назначения совпадает с файлом БД (или его WAL/SHM)');
+    }
+  }
   if (opts.siteDir) {
     const siteDir = path.resolve(opts.siteDir);
     const rel = path.relative(siteDir, dest);
@@ -33,34 +60,50 @@ async function backupDatabase(sourcePath, destPath, opts = {}) {
       throw new Error('Резервная копия не может находиться внутри site/ (web-root)');
     }
   }
-  if (fs.existsSync(dest)) {
-    if (!opts.force) throw new Error('Файл назначения уже существует (используйте --force для перезаписи)');
-    fs.rmSync(dest, { force: true });
+  if (fs.existsSync(dest) && !opts.force) {
+    throw new Error('Файл назначения уже существует (используйте --force для перезаписи)');
   }
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  // Создаём файл сразу с правами 0600, чтобы копия не была доступна другим пользователям.
-  const fd = fs.openSync(dest, 'wx', 0o600);
-  fs.closeSync(fd);
 
-  const db = new DatabaseSync(source);
+  const stamp = `${process.pid}-${Date.now()}`;
+  const tmp = `${dest}.tmp-${stamp}`;
+  const old = `${dest}.old-${stamp}`;
+  // Пишем во временный файл с правами 0600 и заменяем цель только после проверки целостности.
+  const fd = fs.openSync(tmp, 'wx', 0o600);
+  fs.closeSync(fd);
   try {
-    db.exec('PRAGMA busy_timeout = 5000;');
-    await backup(db, dest);
-  } finally {
-    db.close();
-  }
-  try {
-    fs.chmodSync(dest, 0o600);
-  } catch {
-    // На Windows chmod может быть ограничен — не критично для работы скрипта.
-  }
-  const check = new DatabaseSync(dest);
-  try {
-    const row = check.prepare('PRAGMA integrity_check').get();
-    const result = row ? Object.values(row)[0] : null;
-    if (result !== 'ok') throw new Error('Проверка целостности резервной копии не прошла');
-  } finally {
-    check.close();
+    const db = new DatabaseSync(source);
+    try {
+      db.exec('PRAGMA busy_timeout = 5000;');
+      await backup(db, tmp);
+    } finally {
+      db.close();
+    }
+    try {
+      fs.chmodSync(tmp, 0o600);
+    } catch {
+      // На Windows chmod может быть ограничен — не критично для работы скрипта.
+    }
+    verifyIntegrity(tmp);
+    if (fs.existsSync(dest)) {
+      fs.renameSync(dest, old);
+      try {
+        fs.renameSync(tmp, dest);
+      } catch (err) {
+        try {
+          fs.renameSync(old, dest);
+        } catch {
+          // ignore
+        }
+        throw err;
+      }
+      fs.rmSync(old, { force: true });
+    } else {
+      fs.renameSync(tmp, dest);
+    }
+  } catch (err) {
+    fs.rmSync(tmp, { force: true });
+    throw err;
   }
   return dest;
 }

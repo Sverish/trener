@@ -3,8 +3,10 @@
 
 const crypto = require('node:crypto');
 const { generateSessionToken, hashToken } = require('../security/keys');
+const { withTransaction } = require('../db/connection');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_SESSIONS_PER_USER = 10;
 
 /** @param {{ cookieSecure?: boolean }} config */
 function sessionCookieName(config) {
@@ -34,9 +36,19 @@ function createSession(db, config, userId, now) {
   const tokenHash = hashToken(token);
   const createdAt = now.toISOString();
   const expiresAt = computeExpiresAt(now.getTime(), now.getTime(), config).toISOString();
-  db.prepare(
-    'INSERT INTO sessions (token_hash, user_id, created_at, expires_at, last_seen_at) VALUES (?, ?, ?, ?, ?)'
-  ).run(tokenHash, userId, createdAt, expiresAt, createdAt);
+  withTransaction(db, () => {
+    db.prepare(
+      'INSERT INTO sessions (token_hash, user_id, created_at, expires_at, last_seen_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(tokenHash, userId, createdAt, expiresAt, createdAt);
+    // Ограничиваем число активных сессий пользователя (удаляем самые старые).
+    db.prepare(
+      `DELETE FROM sessions
+        WHERE user_id = ?
+          AND token_hash NOT IN (
+            SELECT token_hash FROM sessions WHERE user_id = ? ORDER BY rowid DESC LIMIT ?
+          )`
+    ).run(userId, userId, MAX_SESSIONS_PER_USER);
+  });
   return { token, tokenHash, expiresAt };
 }
 
@@ -141,6 +153,7 @@ function newUserId() {
 module.exports = {
   sessionCookieName,
   computeExpiresAt,
+  MAX_SESSIONS_PER_USER,
   createSession,
   findValidSession,
   touchSession,

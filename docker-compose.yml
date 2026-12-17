@@ -8,16 +8,21 @@ services:
       HOST: 0.0.0.0
       PORT: 3000
       DATA_DIR: /app/server/data
+      # Caddy в этой сети — доверенный прокси (см. networks ниже); для туннеля на localhost используйте 127.0.0.1,::1.
+      TRUST_PROXY: 172.28.0.0/16
     volumes:
       - trener-data:/app/server/data
     expose:
       - "3000"
+    networks:
+      - internal
 
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
-      - app
+      app:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
@@ -25,8 +30,16 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    networks:
+      - internal
 
 volumes:
   trener-data:
   caddy-data:
   caddy-config:
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

@@ -40,7 +40,7 @@ function checkOriginAndJson(request, config) {
   const methodHasBody = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method);
   if (methodHasBody) {
     const contentType = String(request.headers['content-type'] || '');
-    if (!/^application\/json\b/i.test(contentType)) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
       throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Требуется Content-Type: application/json');
     }
   }
@@ -194,7 +194,6 @@ async function buildApp(opts = {}) {
       return v1Error(reply, status, String(code || 'ERROR'), message, requestId, details);
     }
     // Старый API/статика: плоский формат { error: string } до этапа C.
-    if (status >= 500) request.log.error({ err }, 'Ошибка запроса');
     return legacyError(reply, status, status >= 500 ? 'Внутренняя ошибка сервера' : message, requestId);
   });
 
@@ -252,6 +251,11 @@ async function buildApp(opts = {}) {
     if (cleanupTimer) clearInterval(cleanupTimer);
     await telegramWorker.stop();
     if (ownsDb) {
+      try {
+        db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+      } catch {
+        // ignore
+      }
       try {
         db.close();
       } catch {

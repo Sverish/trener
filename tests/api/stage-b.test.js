@@ -149,8 +149,8 @@ test('этап B: юнит-проверки ключей, паролей, при
   assert.equal(passwordNeedsRehash(hash), false);
   assert.equal(passwordNeedsRehash(hash.replace('N=131072', 'N=65536')), true);
   assert.equal(passwordNeedsRehash('key:abc'), false);
-  await assert.rejects(() => hashPassword('short'), /8 до 128/);
-  await assert.rejects(() => hashPassword('x'.repeat(129)), /8 до 128/);
+  await assert.rejects(() => hashPassword('short'), /12 до 128/);
+  await assert.rejects(() => hashPassword('x'.repeat(129)), /12 до 128/);
 
   const privateKey = Buffer.alloc(32, 9).toString('base64');
   const enc1 = encryptPrivateName('Иван Иванович', privateKey);
@@ -178,6 +178,31 @@ test('этап B: юнит-проверки ключей, паролей, при
   assert.equal(normalizeDisplayName('  Иван   Петров '), 'Иван Петров');
   assert.equal(normalizeDisplayName('<script>'), null);
   assert.equal(normalizeDisplayName('x'.repeat(65)), null);
+});
+
+test('этап B: перегрузка scrypt возвращает PASSWORD_BUSY (503), а не «неверный пароль»', async () => {
+  const hash = await hashPassword('Busy-Test-Pass-123');
+  const prevTimeout = process.env.SCRYPT_QUEUE_TIMEOUT_MS;
+  process.env.SCRYPT_QUEUE_TIMEOUT_MS = '50';
+  try {
+    const jobs = [];
+    for (let i = 0; i < 22; i++) {
+      jobs.push(verifyPassword('wrong-password-123', hash));
+    }
+    const results = await Promise.allSettled(jobs);
+    const rejected = results.filter((r) => r.status === 'rejected');
+    const fulfilledFalse = results.filter((r) => r.status === 'fulfilled' && r.value === false);
+    assert.ok(rejected.length > 0, 'часть запросов при перегрузке должна получить 503');
+    assert.equal(rejected.length + fulfilledFalse.length, results.length);
+    for (const r of rejected) {
+      assert.equal(r.reason.statusCode, 503);
+      assert.equal(r.reason.code, 'PASSWORD_BUSY');
+      assert.equal(r.reason.retryAfter, 1);
+    }
+  } finally {
+    if (prevTimeout === undefined) delete process.env.SCRYPT_QUEUE_TIMEOUT_MS;
+    else process.env.SCRYPT_QUEUE_TIMEOUT_MS = prevTimeout;
+  }
 });
 
 test('этап B: миграции с нуля и идемпотентность, каскады и PRAGMA', () => {
@@ -603,6 +628,35 @@ test('этап B: отключённый пользователь и истеч�
   }
 });
 
+test('этап B: число активных сессий пользователя ограничено, старые вытесняются', async () => {
+  const { app, cleanup } = await makeApp({ RATE_LIMIT_LOGIN_IP_LOGIN: '100', RATE_LIMIT_LOGIN_IP: '200' });
+  try {
+    const student = insertStudent(app);
+    let lastCookie = null;
+    let firstCookie = null;
+    for (let i = 0; i < 13; i++) {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/key',
+        payload: { key: STUDENT_KEY },
+        headers: headers(),
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const cookie = cookieFrom(res);
+      if (i === 0) firstCookie = cookie;
+      lastCookie = cookie;
+    }
+    const count = app.db.prepare('SELECT COUNT(*) AS c FROM sessions WHERE user_id = ?').get(student.id).c;
+    assert.ok(count <= 10, `сессий не больше 10, получено ${count}`);
+    const newest = await app.inject({ method: 'GET', url: '/api/v1/me', headers: { cookie: lastCookie } });
+    assert.equal(newest.statusCode, 200);
+    const oldest = await app.inject({ method: 'GET', url: '/api/v1/me', headers: { cookie: firstCookie } });
+    assert.equal(oldest.statusCode, 401);
+  } finally {
+    await cleanup();
+  }
+});
+
 test('этап B: production-cookie (__Host-, Secure), строгий конфиг origin/PRIVATE_DATA_KEY/legacy', async () => {
   const key = Buffer.alloc(32, 5).toString('base64');
   assert.throws(
@@ -659,13 +713,18 @@ test('этап B: production-cookie (__Host-, Secure), строгий конфи
   assert.equal(localProd.cookieSecure, false);
   assert.equal(localProd.legacyApi, false);
 
-  // Legacy API (ответы/решения/reset) запрещён вне loopback в dev/test.
-  assert.throws(() => loadConfig({ NODE_ENV: 'development', HOST: '0.0.0.0' }), /legacy API/);
+  // Legacy API (ответы/решения/reset) выключен по умолчанию и запрещён вне loopback в dev/test.
+  assert.equal(loadConfig({ NODE_ENV: 'development' }).legacyApi, false);
+  assert.equal(loadConfig({ NODE_ENV: 'test', HOST: '127.0.0.1', PUBLIC_ORIGIN: 'http://127.0.0.1:3000' }).legacyApi, false);
+  assert.throws(() => loadConfig({ NODE_ENV: 'development', LEGACY_API: '1', HOST: '0.0.0.0' }), /legacy API/);
   assert.throws(
-    () => loadConfig({ NODE_ENV: 'development', PUBLIC_ORIGIN: 'https://trener.example' }),
+    () => loadConfig({ NODE_ENV: 'development', LEGACY_API: '1', PUBLIC_ORIGIN: 'https://trener.example' }),
     /legacy API/
   );
-  assert.equal(loadConfig({ NODE_ENV: 'test', HOST: '127.0.0.1', PUBLIC_ORIGIN: 'http://127.0.0.1:3000' }).legacyApi, true);
+  assert.equal(
+    loadConfig({ NODE_ENV: 'test', LEGACY_API: '1', HOST: '127.0.0.1', PUBLIC_ORIGIN: 'http://127.0.0.1:3000' }).legacyApi,
+    true
+  );
 
   const dir = makeTempDir();
   const { app, cleanup } = await makeApp(
@@ -995,6 +1054,7 @@ test('этап B: скрипты create-user/reset-password и backup/restore', 
     ]);
     assert.equal(created.status, 0, created.stderr);
     assert.match(created.stdout, /role=admin/);
+    assert.ok(!created.stdout.includes('Owner-Pass-2026!'), 'явно заданный пароль не выводится');
     const dup = runScript('create-user.js', ['--role', 'admin', '--login', 'owner']);
     assert.notEqual(dup.status, 0);
     const badRole = runScript('create-user.js', ['--role', 'student', '--login', 'pupil']);
@@ -1046,6 +1106,19 @@ test('этап B: скрипты create-user/reset-password и backup/restore', 
     assert.ok(fs.existsSync(backupPath));
     await assert.rejects(() => backupDatabase(dbPath, backupPath, { siteDir: SITE_DIR }), /уже существует/);
     await backupDatabase(dbPath, backupPath, { siteDir: SITE_DIR, force: true });
+    if (process.platform === 'win32') {
+      // На Windows регистр пути не должен позволять «бэкапу» удалить живую БД при --force.
+      await assert.rejects(
+        () => backupDatabase(dbPath, dbPath.toUpperCase(), { siteDir: SITE_DIR, force: true }),
+        /совпадает с файлом БД/
+      );
+    }
+    assert.ok(fs.existsSync(dbPath), 'исходная БД на месте');
+    assert.equal(
+      fs.readdirSync(path.dirname(backupPath)).filter((f) => f.includes('.tmp-') || f.includes('.old-')).length,
+      0,
+      'временные файлы бэкапа убраны'
+    );
     const backupBytes = fs.readFileSync(backupPath);
     assert.ok(!backupBytes.includes(Buffer.from(newPassword)));
     assert.ok(!backupBytes.includes(Buffer.from(sessionCookie.split('=')[1])));
