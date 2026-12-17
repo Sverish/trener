@@ -31,7 +31,7 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 - Ответы `/api/v1/auth/*` и `/api/v1/me*` отдаются с `Cache-Control: private, no-store` и `Vary: Cookie`.
 - `GET /api/v1/ready` проверяет БД (`SELECT 1`), при недоступности — `503 NOT_READY` без деталей.
 
-Скрипты: `node scripts/create-user.js --role admin|tutor --login <login> [--name <ник>] [--password <пароль>]` (сгенерированный пароль показывается один раз; без `--password` генерируется; можно задать `TRENER_USER_PASSWORD`, минимум 12 символов; явно заданный пароль не печатается), `node scripts/reset-password.js <login>` (новый пароль генерируется и показывается один раз, все сессии инвалидируются), `node scripts/backup-db.js [dest] [--force]` (консистентная копия SQLite + `PRAGMA integrity_check`, атомарная замена, запрещена запись в `site/` и совпадение с файлом БД).
+Скрипты: `node scripts/create-user.js --role admin|tutor --login <login> [--name <ник>] [--password <пароль>]` (сгенерированный пароль показывается один раз; без `--password` генерируется; можно задать `TRENER_USER_PASSWORD`, минимум 12 символов; явно заданный пароль не печатается), `node scripts/reset-password.js <login>` (новый пароль генерируется и показывается один раз, все сессии инвалидируются), `node scripts/backup-db.js [dest] [--force] [--keep N]` (консистентная копия SQLite + `PRAGMA integrity_check`, атомарная замена, запрещена запись в `site/` и совпадение с файлом БД; `--keep N` оставляет N самых свежих автоматических копий `trener-<timestamp>.sqlite`, ручные и только что созданная копия не удаляются; аргументы строгие).
 
 ### Персональный прогресс и гость (этап C)
 

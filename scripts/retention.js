@@ -4,7 +4,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadConfig } = require('../server/config');
+const { resolveDataPaths } = require('../server/config');
 const { openDatabase } = require('../server/db/connection');
 const { migrate } = require('../server/db/migrate');
 
@@ -165,8 +165,8 @@ async function main() {
   loadEnv();
   const args = parseArgs(process.argv.slice(2));
   const { notificationDays, inactiveStudentDays } = readOptionsFromArgsAndEnv(args, process.env);
-  const config = loadConfig(process.env);
-  const db = openDatabase(config.databasePath);
+  const paths = resolveDataPaths(process.env);
+  const db = openDatabase(paths.databasePath);
   try {
     migrate(db);
     const result = runRetention(db, { notificationDays, inactiveStudentDays });

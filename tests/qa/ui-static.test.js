@@ -92,6 +92,8 @@ test('безопасная отрисовка: app.js не пишет данны
   assert.match(appJs, /els\.adminNewKey\.textContent\s*=/);
   assert.match(appJs, /els\.adminNewLogin\.textContent\s*=/);
   assert.match(appJs, /els\.adminError\.textContent\s*=/);
+  assert.match(appJs, /makeAdminButton\('Переименовать'/);
+  assert.match(appJs, /window\.prompt\('Новое имя ученика'/);
   assert.match(appJs, /els\.deleteAccountError\.textContent\s*=/);
   assert.match(appJs, /els\.deleteAccountHint\.textContent\s*=/);
   assert.match(appJs, /function resetAdminView\(\)/);

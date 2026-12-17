@@ -1,4 +1,4 @@
-# Аудит безопасности «Тренажёр» (этап E)
+# Аудит безопасности «Тренажёр» (этапы E–F)
 
 - **Дата:** 18.12.2026
 - **Область:** Fastify-сервер (`server/**`), SQLite, аутентификация/сессии, персональный прогресс, кабинет владельца, приватные имена, Telegram-уведомления, скрипты, Docker/CI, фронтенд `site/**`.
@@ -13,7 +13,8 @@
 | C | `/answer`, `/me/topics`, `/guest/answer`, outbox `topic_completed`, фронтенд входа/гостя, rate limit до валидации | Принято после двух раундов ревью |
 | D | Админ-API/UI, AES-256-GCM имена (AAD=`student_id`), ротация/блокировка/удаление, Telegram-воркер | Принято после двух раундов ревью |
 | A/B повторно | Fail-fast `.env`, legacy opt-in, семафор scrypt, `TRUST_PROXY`/Docker, безопасный backup, лимит сессий, `PASSWORD_BUSY` | Принято после исправлений |
-| E | Retention, страницы ПДн/согласия, удаление аккаунта в UI, строгая валидация контента, Playwright E2E, нагрузочный smoke, аудит | Ревью этапа E |
+| E | Retention, страницы ПДн/согласия, удаление аккаунта в UI, строгая валидация контента, Playwright E2E, нагрузочный smoke, аудит | Принято после двух раундов ревью |
+| F | Runbook эксплуатации на ноутбуке и переезда на VPS, Windows-автоматизация (автозапуск, бэкапы, health-check), ротация копий, ACL/BitLocker | Принято после двух раундов ревью |
 
 ## 2. Реализованные меры защиты
 
@@ -35,17 +36,18 @@
 - `PRIVATE_DATA_KEY` обязателен в production (fail-fast, без ключа сервер не стартует в production; в dev/test админ-функции с именами отвечают 503).
 - Outbox `notifications`: payload `topic_completed` — строгий allowlist (`studentId, login, subtopicId, score, correctAttempts, totalAttempts`), проверка на приватные ключи; при удалении ученика (владельцем, самим учеником или retention) **все его уведомления вместе с payload удаляются** в той же транзакции.
 - Telegram-воркер отправляет только в `TELEGRAM_ADMIN_CHAT_ID`; токен только в URL запроса, не логируется и не пишется в БД; `last_error` только код ошибки; логи без имён/ключей/паролей.
-- Удаление аккаунта: `DELETE /api/v1/me` (подтверждение ключом/паролем) и `DELETE /api/v1/admin/students/:id`; `secure_delete=ON`, `wal_checkpoint(TRUNCATE)`, каскад FK; резервные копии — 0600, вне `site/`.
+- Удаление аккаунта: `DELETE /api/v1/me` (подтверждение ключом/паролем) и `DELETE /api/v1/admin/students/:id`; `secure_delete=ON`, `wal_checkpoint(TRUNCATE)`, каскад FK; резервные копии — 0600 (POSIX; на Windows — ACL/BitLocker, см. runbook), вне `site/`.
 - Страницы `site/privacy.html` и `site/consent.html` — шаблоны политики и согласия для родителей (перед публичным запуском заполнить реквизиты владельца и проверить у юриста).
 
 ### Доступность данных и эксплуатация
 - Retention-скрипт `scripts/retention.js`: одна транзакция + `wal_checkpoint(TRUNCATE)`; очистка истёкших сессий/инвайтов, старых отправленных/ошибочных уведомлений (по умолчанию 90 дней), опционально — неактивных учеников (`--inactive-students-days`, по умолчанию выключено) вместе с их уведомлениями; строгий fail-closed разбор аргументов/env (только целые ≥ 1). Запускать предпочтительно при остановленном сервере (один писатель SQLite; см. runbook).
-- Резервное копирование `scripts/backup-db.js`: `node:sqlite` backup API, временный файл 0600, `integrity_check`, атомарная замена, защита от совпадения с живой БД (включая Windows-регистр/WAL/SHM) и записи в `site/`.
+- Резервное копирование `scripts/backup-db.js`: `node:sqlite` backup API, временный файл 0600 (на Windows дополнительно ACL/BitLocker — см. runbook), `integrity_check`, атомарная замена, ротация `--keep N` только автоматических копий с защитой только что созданной, защита от совпадения с живой БД (включая Windows-регистр/WAL/SHM) и записи в `site/`.
 - Конфиг fail-fast: production требует `COOKIE_SECURE=true`, `PRIVATE_DATA_KEY`, HTTPS `PUBLIC_ORIGIN`; ошибка загрузки существующего `.env` останавливает запуск; legacy API только явный `LEGACY_API=1` в dev/test на loopback (в production запрещён).
 - Graceful shutdown: `fastify.close()`, `wal_checkpoint(TRUNCATE)`, `db.close()`, таймаут 10 с.
+- Эксплуатация (этап F): `docs/runbook-laptop.md` (production-конфиг, HTTPS, автозапуск, питание, бэкапы/восстановление, мониторинг, retention, инциденты, переезд на VPS в РФ); `scripts/windows/*` — задачи Планировщика `TrenerServer`/`TrenerBackup`/`TrenerHealth`; `scripts/backup-db.js --keep N` — ротация копий; `.env.production.example` — шаблон production-окружения.
 
 ### CI и проверки
-- `npm test` (unit/integration/QA static + API + persistence): 90 тестов (84 pass, 0 fail, 6 известных todo старых QA-заметок).
+- `npm test` (unit/integration/QA static + API + persistence): 93 теста (87 pass, 0 fail, 6 известных todo старых QA-заметок).
 - `npm run validate:content`, `npm run typecheck`, `npm run test:load` (50 учеников × 15 ответов), `npm audit --omit=dev --audit-level=high`.
 - `npm run test:e2e` — Playwright: гость → вход владельца → создание ученика и ключ один раз → вход ученика и сохранение прогресса → удаление аккаунта через UI (неверное подтверждение → ошибка/очистка поля → Escape → верный ключ) → страница политики; проверка отсутствия ошибок консоли/внешних запросов/горизонтальной прокрутки; сервер запускается с изолированной временной БД (`DATABASE_PATH`), `TRENER_SKIP_DOTENV=1`, без legacy/Telegram.
 - CI: job `test` (validate/typecheck/test/load/audit) и job `e2e` (Playwright Chromium); `permissions: contents: read`.

@@ -5,7 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync, backup } = require('node:sqlite');
-const { loadConfig } = require('../server/config');
+const { resolveDataPaths } = require('../server/config');
 
 function loadEnv() {
   if (process.env.TRENER_SKIP_DOTENV === '1') return;
@@ -108,18 +108,86 @@ async function backupDatabase(sourcePath, destPath, opts = {}) {
   return dest;
 }
 
+const AUTO_BACKUP_RE = /^trener-\d{4}-\d{2}-\d{2}[-T]\d{2}[-:]\d{2}[-:]\d{2}(?:[-.]\d+)?Z?\.sqlite$/;
+
+/**
+ * Оставляет в каталоге только keep самых свежих автоматических копий trener-<timestamp>.sqlite.
+ * Ручные копии (trener-manual.sqlite, trener-before-update.sqlite) не трогаются.
+ * Защищаемый файл (только что созданная копия) никогда не удаляется и считается среди keep.
+ * @param {string} dir
+ * @param {number} keep
+ * @param {string | null} [protectPath]
+ */
+function pruneBackups(dir, keep, protectPath = null) {
+  if (!Number.isInteger(keep) || keep < 1) throw new Error('--keep: ожидается целое число ≥ 1');
+  if (!fs.existsSync(dir)) return 0;
+  const protectNorm = protectPath ? normalizePathForCompare(protectPath) : null;
+  const entries = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && AUTO_BACKUP_RE.test(entry.name))
+    .map((entry) => {
+      const full = path.join(dir, entry.name);
+      return { name: entry.name, full, mtime: fs.statSync(full).mtimeMs };
+    })
+    .sort((a, b) => b.mtime - a.mtime || b.name.localeCompare(a.name));
+  if (protectNorm) {
+    const idx = entries.findIndex((entry) => normalizePathForCompare(entry.full) === protectNorm);
+    if (idx > 0) {
+      const [protectedEntry] = entries.splice(idx, 1);
+      entries.unshift(protectedEntry);
+    }
+  }
+  const remove = entries.slice(keep);
+  for (const entry of remove) {
+    fs.rmSync(entry.full, { force: true });
+  }
+  return remove.length;
+}
+
+function parseCliArgs(argv) {
+  let dest = null;
+  let force = false;
+  let keep = null;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--force') {
+      if (force) throw new Error('--force указан повторно');
+      force = true;
+    } else if (arg === '--keep' || arg.startsWith('--keep=')) {
+      if (keep !== null) throw new Error('--keep указан повторно');
+      const raw = arg === '--keep' ? argv[++i] : arg.slice('--keep='.length);
+      if (raw === undefined || !/^[1-9]\d*$/.test(String(raw))) {
+        throw new Error('--keep: ожидается целое число ≥ 1');
+      }
+      keep = Number(raw);
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Неизвестный аргумент: ${arg}`);
+    } else if (arg === '') {
+      throw new Error('Пустой путь назначения');
+    } else if (dest === null) {
+      dest = arg;
+    } else {
+      throw new Error(`Лишний аргумент: ${arg}`);
+    }
+  }
+  return { dest, force, keep };
+}
+
 async function main() {
   loadEnv();
-  const config = loadConfig(process.env);
-  const args = process.argv.slice(2);
-  const force = args.includes('--force');
-  const arg = args.find((a) => a !== '--force');
+  // Для резервной копии достаточно путей к данным: не требуем полной production-валидации конфига.
+  const paths = resolveDataPaths(process.env);
+  const { dest: arg, force, keep } = parseCliArgs(process.argv.slice(2));
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const dest = arg
     ? path.resolve(arg)
-    : path.join(config.rootDir, 'backups', `trener-${stamp}.sqlite`);
-  const out = await backupDatabase(config.databasePath, dest, { siteDir: config.siteDir, force });
+    : path.join(paths.rootDir, 'backups', `trener-${stamp}.sqlite`);
+  const out = await backupDatabase(paths.databasePath, dest, { siteDir: paths.siteDir, force });
   console.log(`Резервная копия создана: ${out}`);
+  if (keep !== null) {
+    const removed = pruneBackups(path.dirname(out), keep, out);
+    console.log(`Ротация копий: оставлено ${keep}, удалено старых ${removed}.`);
+  }
 }
 
 if (require.main === module) {
@@ -129,4 +197,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { backupDatabase };
+module.exports = { backupDatabase, pruneBackups, parseCliArgs };

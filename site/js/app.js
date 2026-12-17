@@ -1344,6 +1344,29 @@ function renderAdminStudents(students) {
     const actions = makeEl('div', 'admin-actions');
 
     actions.append(
+      makeAdminButton('Переименовать', async () => {
+        hideAdminError();
+        const next = window.prompt('Новое имя ученика', student.realName || '');
+        if (next === null) return;
+        const value = next.trim();
+        if (!value) {
+          showAdminError('Имя не может быть пустым');
+          return;
+        }
+        try {
+          const encodedId = encodeURIComponent(student.id);
+          await api(`/api/v1/admin/students/${encodedId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ realName: value }),
+          });
+          await loadAdminStudents();
+        } catch (err) {
+          handleAdminActionError(err);
+        }
+      })
+    );
+
+    actions.append(
       makeAdminButton('Прогресс', async () => {
         hideAdminError();
         try {

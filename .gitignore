@@ -13,13 +13,15 @@ dist/
 build/
 *.log
 
-# Резервные копии (БД)
+# Резервные копии (БД) и логи
 backups/
+logs/
 
 # Секреты и локальные настройки
 .env
 .env.*
 !.env.example
+!.env.production.example
 *.local
 
 # Личные данные учеников и экспорт прогресса

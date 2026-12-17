@@ -54,6 +54,27 @@ const envSchema = z.object({
 }).passthrough();
 
 /**
+ * Вычисляет пути к данным без строгой production-валидации (для backup/retention).
+ * @param {Record<string, any>} [env]
+ * @param {string} [rootDir]
+ */
+function resolveDataPaths(env = process.env, rootDir = ROOT_DIR) {
+  if (env.DATA_DIR !== undefined && String(env.DATA_DIR).trim() === '') {
+    throw new Error('Некорректная конфигурация: DATA_DIR не может быть пустым');
+  }
+  if (env.DATABASE_PATH !== undefined && String(env.DATABASE_PATH).trim() === '') {
+    throw new Error('Некорректная конфигурация: DATABASE_PATH не может быть пустым');
+  }
+  const resolveFromRoot = (/** @type {string} */ value) =>
+    path.isAbsolute(value) ? path.resolve(value) : path.resolve(rootDir, value);
+  const dataDir = env.DATA_DIR ? resolveFromRoot(String(env.DATA_DIR)) : path.join(rootDir, 'server', 'data');
+  const databasePath = env.DATABASE_PATH
+    ? resolveFromRoot(String(env.DATABASE_PATH))
+    : path.join(dataDir, 'trener.sqlite');
+  return { rootDir, siteDir: path.join(rootDir, 'site'), dataDir, databasePath };
+}
+
+/**
  * Читает и валидирует конфигурацию из переменных окружения.
  * @param {Record<string, string | undefined>} [env]
  */
@@ -147,9 +168,8 @@ function loadConfig(env = process.env) {
     trustProxy = trustProxyRaw;
   }
 
-  const resolveFromRoot = (/** @type {string} */ value) =>
-    path.isAbsolute(value) ? path.resolve(value) : path.resolve(ROOT_DIR, value);
-  const resolvedDataDir = e.DATA_DIR ? resolveFromRoot(e.DATA_DIR) : path.join(ROOT_DIR, 'server', 'data');
+  const dataPaths = resolveDataPaths(e, ROOT_DIR);
+  const resolvedDataDir = dataPaths.dataDir;
 
   // Старый API (JSON-прогресс с ответами/решениями и /api/reset) — только явный opt-in в dev/test на loopback.
   let legacyApi = false;
@@ -172,11 +192,9 @@ function loadConfig(env = process.env) {
     port,
     host: e.HOST,
     rootDir: ROOT_DIR,
-    siteDir: path.join(ROOT_DIR, 'site'),
+    siteDir: dataPaths.siteDir,
     dataDir: resolvedDataDir,
-    databasePath: e.DATABASE_PATH
-      ? resolveFromRoot(e.DATABASE_PATH)
-      : path.join(resolvedDataDir, 'trener.sqlite'),
+    databasePath: dataPaths.databasePath,
     privateDataKey: e.PRIVATE_DATA_KEY || null,
     telegram: {
       botToken: e.TELEGRAM_BOT_TOKEN || null,
@@ -203,4 +221,4 @@ function loadConfig(env = process.env) {
   };
 }
 
-module.exports = { loadConfig, ROOT_DIR };
+module.exports = { loadConfig, resolveDataPaths, ROOT_DIR };
