@@ -90,6 +90,10 @@ function createUsersRepo(db) {
         setDisabledStmt.run(null, id);
       }
     },
+    /** Без собственной транзакции — для вызова внутри общей withTransaction. */
+    setDisabledAtSimple(id, disabledAt) {
+      setDisabledStmt.run(disabledAt, id);
+    },
     countActiveAdmins() {
       return Number(countAdminsStmt.get().c);
     },

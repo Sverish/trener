@@ -2,6 +2,14 @@
 'use strict';
 
 const FORBIDDEN_NORMALIZED = new Set(['realname', 'realnameenc', 'fullname']);
+const TOPIC_COMPLETED_KEYS = new Set([
+  'studentId',
+  'login',
+  'subtopicId',
+  'score',
+  'correctAttempts',
+  'totalAttempts',
+]);
 
 function normalizePayloadKey(key) {
   return String(key).replace(/[_\-\s]/g, '').toLowerCase();
@@ -40,13 +48,16 @@ function createNotificationsRepo(db) {
   );
   const getStmt = db.prepare('SELECT * FROM notifications WHERE id = ?');
   const markSentStmt = db.prepare(
-    "UPDATE notifications SET status = 'sent', sent_at = ?, last_error = NULL WHERE id = ?"
+    "UPDATE notifications SET status = 'sent', sent_at = ?, last_error = NULL WHERE id = ? AND status = 'pending'"
   );
   const markRetryStmt = db.prepare(
     "UPDATE notifications SET attempts = ?, last_error = ?, status = ? WHERE id = ?"
   );
   const completedStmt = db.prepare(
     "SELECT payload_json FROM notifications WHERE type = 'topic_completed' AND student_id = ?"
+  );
+  const cancelPendingStmt = db.prepare(
+    "UPDATE notifications SET status = 'failed', last_error = 'student_deleted' WHERE student_id = ? AND status = 'pending'"
   );
 
   function mapRow(row) {
@@ -77,6 +88,16 @@ function createNotificationsRepo(db) {
      */
     enqueue(data) {
       assertNoPrivateName(data.payload);
+      if (data.type === 'topic_completed') {
+        if (!data.payload || typeof data.payload !== 'object' || Array.isArray(data.payload)) {
+          throw new Error('payload topic_completed должен быть объектом');
+        }
+        for (const key of Object.keys(data.payload)) {
+          if (!TOPIC_COMPLETED_KEYS.has(key)) {
+            throw new Error(`payload topic_completed содержит недопустимое поле: ${key}`);
+          }
+        }
+      }
       const result = insertStmt.run(
         data.type,
         data.studentId ?? null,
@@ -95,7 +116,7 @@ function createNotificationsRepo(db) {
     },
     /** @param {number} id @param {string} sentAt */
     markSent(id, sentAt) {
-      markSentStmt.run(sentAt, id);
+      return markSentStmt.run(sentAt, id).changes;
     },
     /**
      * @param {number} id
@@ -105,6 +126,10 @@ function createNotificationsRepo(db) {
      */
     markAttemptFailed(id, attempts, lastError, status) {
       markRetryStmt.run(attempts, lastError, status, id);
+    },
+    /** @param {string} studentId */
+    cancelPendingForStudent(studentId) {
+      return cancelPendingStmt.run(studentId).changes;
     },
     /** @param {string} studentId @param {string} subtopicId */
     hasTopicCompleted(studentId, subtopicId) {

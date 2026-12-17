@@ -11,10 +11,22 @@ const els = {
   crumbCurrent: document.getElementById('crumbCurrent'),
 
   userBadge: document.getElementById('userBadge'),
+  adminBtn: document.getElementById('adminBtn'),
   loginBtn: document.getElementById('loginBtn'),
   logoutBtn: document.getElementById('logoutBtn'),
   guestNotice: document.getElementById('guestNotice'),
   guestLoginBtn: document.getElementById('guestLoginBtn'),
+
+  adminView: document.getElementById('adminView'),
+  adminError: document.getElementById('adminError'),
+  adminCreateForm: document.getElementById('adminCreateForm'),
+  adminRealName: document.getElementById('adminRealName'),
+  adminCreateBtn: document.getElementById('adminCreateBtn'),
+  adminCreateResult: document.getElementById('adminCreateResult'),
+  adminNewLogin: document.getElementById('adminNewLogin'),
+  adminNewKey: document.getElementById('adminNewKey'),
+  adminRefreshBtn: document.getElementById('adminRefreshBtn'),
+  adminStudentsList: document.getElementById('adminStudentsList'),
 
   loginModal: document.getElementById('loginModal'),
   loginModalClose: document.getElementById('loginModalClose'),
@@ -141,6 +153,7 @@ function updateAuthUI() {
   els.loginBtn.hidden = Boolean(user);
   els.logoutBtn.hidden = !user;
   els.userBadge.hidden = !user;
+  els.adminBtn.hidden = !(user && user.role === 'admin');
   els.userBadge.textContent = user ? (user.role === 'admin' ? `${user.login} · владелец` : user.login) : '';
   const showGuest = !user && state.route.view === 'topic' && Boolean(state.topic);
   els.guestNotice.hidden = !showGuest;
@@ -253,6 +266,7 @@ async function submitAdminLogin(event) {
 }
 
 async function logout() {
+  resetAdminView();
   try {
     await api('/api/v1/auth/logout', { method: 'POST', body: JSON.stringify({}) });
   } catch {
@@ -279,12 +293,14 @@ function showLoading() {
   els.error.hidden = true;
   els.catalogView.hidden = true;
   els.topicView.hidden = true;
+  els.adminView.hidden = true;
 }
 
 function showError(message) {
   els.loading.hidden = true;
   els.catalogView.hidden = true;
   els.topicView.hidden = true;
+  els.adminView.hidden = true;
   els.error.hidden = false;
   els.errorText.textContent = message || 'Проверьте, что сервер запущен, и обновите страницу.';
 }
@@ -713,6 +729,7 @@ async function renderCatalogRoute() {
   showLoading();
   setBreadcrumbs('Каталог тем', null);
   document.title = 'Тренажёр — Каталог тем';
+  els.adminView.hidden = true;
   try {
     if (!state.catalog) {
       state.catalog = await api('/api/v1/catalog');
@@ -1114,6 +1131,236 @@ function applyGuestResult(guestResult, taskId, answer) {
 }
 
 // ---------------------------------------------------------------------------
+// Кабинет владельца (только роль admin)
+// ---------------------------------------------------------------------------
+
+function showAdminError(message) {
+  els.adminError.textContent = message || 'Ошибка';
+  els.adminError.hidden = false;
+}
+
+function hideAdminError() {
+  els.adminError.hidden = true;
+  els.adminError.textContent = '';
+}
+
+/** Полностью очищает админский DOM (имена, ключи, списки) при уходе/выходе/ошибке. */
+function resetAdminView() {
+  if (!els.adminView) return;
+  els.adminView.hidden = true;
+  els.adminError.hidden = true;
+  els.adminError.textContent = '';
+  els.adminCreateResult.hidden = true;
+  els.adminNewLogin.textContent = '';
+  els.adminNewKey.textContent = '';
+  els.adminRealName.value = '';
+  els.adminStudentsList.innerHTML = '';
+}
+
+function handleAdminActionError(err) {
+  if (err && (err.status === 401 || err.status === 403)) {
+    resetAdminView();
+    state.user = null;
+    updateAuthUI();
+    window.location.hash = '#/';
+    return;
+  }
+  showAdminError(err && err.message ? err.message : 'Ошибка запроса');
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function makeAdminButton(label, onClick) {
+  const btn = makeEl('button', 'btn ghost btn-small', label);
+  btn.type = 'button';
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      await onClick();
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  return btn;
+}
+
+async function loadAdminStudents() {
+  const data = await api('/api/v1/admin/students?limit=100&offset=0');
+  renderAdminStudents(Array.isArray(data.students) ? data.students : []);
+}
+
+function renderAdminStudents(students) {
+  els.adminStudentsList.innerHTML = '';
+  if (!students.length) {
+    els.adminStudentsList.append(makeEl('p', 'catalog-empty', 'Учеников пока нет. Создайте первого ученика выше.'));
+    return;
+  }
+  for (const student of students) {
+    const item = makeEl('div', 'admin-item');
+    const head = makeEl('div', 'admin-item-head');
+    head.append(makeEl('span', 'admin-item-name', `${student.realName || 'Без имени'} · ${student.login}`));
+    head.append(makeEl('span', 'badge', student.disabledAt ? 'отключён' : 'активен'));
+    item.append(head);
+
+    const summary = student.progressSummary || {};
+    const meta = makeEl(
+      'p',
+      'admin-item-meta',
+      `Создан: ${formatDate(student.createdAt)} · Активность: ${formatDate(student.lastSeenAt)} · ` +
+        `Попыток: ${summary.totalAttempts || 0}, верных: ${summary.correctAttempts || 0}, тем: ${summary.topicsStarted || 0}`
+    );
+    item.append(meta);
+
+    const detail = makeEl('div', 'admin-progress', '');
+    detail.hidden = true;
+    const actions = makeEl('div', 'admin-actions');
+
+    actions.append(
+      makeAdminButton('Прогресс', async () => {
+        hideAdminError();
+        try {
+          const encodedId = encodeURIComponent(student.id);
+          const data = await api(
+            `/api/v1/admin/students/${encodedId}/progress?subtopicId=${encodeURIComponent(SUBTOPIC_ID)}`
+          );
+          const stats = data.stats || {};
+          detail.textContent =
+            `«Неполные квадратные уравнения»: ${stats.score || 0} из 100, ` +
+            `решено ${stats.tasksSolved || 0} из ${stats.tasksInBank || 0}, попыток ${stats.totalAttempts || 0}.`;
+          detail.hidden = false;
+        } catch (err) {
+          handleAdminActionError(err);
+        }
+      })
+    );
+
+    actions.append(
+      makeAdminButton('Новый ключ', async () => {
+        hideAdminError();
+        const ok = window.confirm(`Выпустить новый ключ для ${student.login}? Старый ключ и сессии перестанут работать.`);
+        if (!ok) return;
+        try {
+          const encodedId = encodeURIComponent(student.id);
+          const data = await api(`/api/v1/admin/students/${encodedId}/rotate-key`, {
+            method: 'POST',
+            body: JSON.stringify({}),
+          });
+          detail.textContent = `Новый ключ для ${data.login} (показывается один раз): ${data.accessKey}`;
+          detail.hidden = false;
+        } catch (err) {
+          handleAdminActionError(err);
+        }
+      })
+    );
+
+    actions.append(
+      makeAdminButton(student.disabledAt ? 'Включить' : 'Отключить', async () => {
+        hideAdminError();
+        try {
+          const encodedId = encodeURIComponent(student.id);
+          await api(`/api/v1/admin/students/${encodedId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ disabled: !student.disabledAt }),
+          });
+          await loadAdminStudents();
+        } catch (err) {
+          handleAdminActionError(err);
+        }
+      })
+    );
+
+    actions.append(
+      makeAdminButton('Удалить', async () => {
+        hideAdminError();
+        const ok = window.confirm(`Удалить ученика ${student.login} и все его данные без возможности восстановления?`);
+        if (!ok) return;
+        try {
+          const encodedId = encodeURIComponent(student.id);
+          await api(`/api/v1/admin/students/${encodedId}`, {
+            method: 'DELETE',
+            body: JSON.stringify({}),
+          });
+          await loadAdminStudents();
+        } catch (err) {
+          handleAdminActionError(err);
+        }
+      })
+    );
+
+    item.append(actions);
+    item.append(detail);
+    els.adminStudentsList.append(item);
+  }
+}
+
+async function submitAdminCreate(event) {
+  event.preventDefault();
+  hideAdminError();
+  const realName = els.adminRealName.value.trim();
+  if (!realName) {
+    showAdminError('Введите имя ученика');
+    els.adminRealName.focus();
+    return;
+  }
+  els.adminCreateBtn.disabled = true;
+  try {
+    const data = await api('/api/v1/admin/students', {
+      method: 'POST',
+      body: JSON.stringify({ realName }),
+    });
+    els.adminNewLogin.textContent = data.student.login;
+    els.adminNewKey.textContent = data.accessKey;
+    els.adminCreateResult.hidden = false;
+    els.adminRealName.value = '';
+    await loadAdminStudents();
+  } catch (err) {
+    handleAdminActionError(err);
+  } finally {
+    els.adminCreateBtn.disabled = false;
+  }
+}
+
+async function renderAdminRoute() {
+  if (!state.user || state.user.role !== 'admin') {
+    resetAdminView();
+    window.location.hash = '#/';
+    return;
+  }
+  resetAdminView();
+  showLoading();
+  setBreadcrumbs('Кабинет владельца', null);
+  document.title = 'Тренажёр — Ученики';
+  try {
+    hideAdminError();
+    await loadAdminStudents();
+    els.loading.hidden = true;
+    els.adminView.hidden = false;
+    updateFooter();
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) {
+      resetAdminView();
+      state.user = null;
+      updateAuthUI();
+      window.location.hash = '#/';
+      return;
+    }
+    showError(err.message);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Загрузка темы и роутер
 // ---------------------------------------------------------------------------
 
@@ -1180,6 +1427,9 @@ async function loadTopic(subtopicId) {
 
 function parseHash() {
   const hash = window.location.hash || '#/';
+  if (hash === '#/admin') {
+    return { view: 'admin', subtopicId: null };
+  }
   if (hash === '#/topic') {
     return { view: 'topic', subtopicId: SUBTOPIC_ID };
   }
@@ -1205,8 +1455,11 @@ async function renderRoute() {
   }
 
   state.route = parseHash();
+  if (state.route.view !== 'admin') resetAdminView();
   if (state.route.view === 'topic') {
     await loadTopic(state.route.subtopicId);
+  } else if (state.route.view === 'admin') {
+    await renderAdminRoute();
   } else {
     state.topic = null;
     state.tasks = [];
@@ -1232,6 +1485,22 @@ els.retryBtn.addEventListener('click', renderRoute);
 els.loginBtn.addEventListener('click', openLoginModal);
 els.guestLoginBtn.addEventListener('click', openLoginModal);
 els.logoutBtn.addEventListener('click', logout);
+els.adminBtn.addEventListener('click', () => {
+  window.location.hash = '#/admin';
+});
+els.adminCreateForm.addEventListener('submit', submitAdminCreate);
+els.adminRefreshBtn.addEventListener('click', async () => {
+  if (els.adminRefreshBtn.disabled) return;
+  els.adminRefreshBtn.disabled = true;
+  hideAdminError();
+  try {
+    await loadAdminStudents();
+  } catch (err) {
+    handleAdminActionError(err);
+  } finally {
+    els.adminRefreshBtn.disabled = false;
+  }
+});
 els.loginModalClose.addEventListener('click', closeLoginModal);
 els.loginModal.addEventListener('click', (event) => {
   if (event.target === els.loginModal) closeLoginModal();

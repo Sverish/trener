@@ -25,6 +25,7 @@
       </nav>
       <div class="auth-bar" aria-label="Аккаунт">
         <span id="userBadge" class="user-badge" hidden></span>
+        <button id="adminBtn" class="btn ghost btn-small" type="button" hidden>Ученики</button>
         <button id="loginBtn" class="btn ghost btn-small" type="button">Войти</button>
         <button id="logoutBtn" class="btn ghost btn-small" type="button" hidden>Выйти</button>
       </div>
@@ -73,6 +74,47 @@
         </div>
 
         <div id="catalogList" class="catalog-list"></div>
+      </section>
+
+      <!-- Кабинет владельца -->
+      <section id="adminView" class="admin-view" hidden>
+        <div class="topic-top">
+          <a href="#/" class="btn ghost back-btn">← Каталог</a>
+          <div class="topic-heading-wrap">
+            <h2 class="topic-heading">Ученики</h2>
+            <p class="topic-meta">Кабинет владельца: имена и ключи видны только вам</p>
+          </div>
+        </div>
+
+        <div id="adminError" class="form-error" role="alert" hidden></div>
+
+        <section class="card admin-card">
+          <h3 class="admin-card-title">Создать ученика</h3>
+          <form id="adminCreateForm" class="login-form" method="post" novalidate>
+            <label for="adminRealName" class="label">Имя ученика (видно только владельцу)</label>
+            <input
+              id="adminRealName"
+              name="realName"
+              type="text"
+              autocomplete="off"
+              maxlength="100"
+              placeholder="Например: Иван Петров"
+            />
+            <button id="adminCreateBtn" class="btn primary" type="submit">Создать и выдать ключ</button>
+          </form>
+          <div id="adminCreateResult" class="admin-result" hidden>
+            <p>Логин для входа: <strong id="adminNewLogin"></strong></p>
+            <p>Ключ доступа (показывается один раз, сохраните): <code id="adminNewKey"></code></p>
+          </div>
+        </section>
+
+        <section class="card admin-card">
+          <div class="task-nav-head">
+            <span class="task-nav-title">Список учеников</span>
+            <button id="adminRefreshBtn" class="btn ghost btn-small" type="button">Обновить</button>
+          </div>
+          <div id="adminStudentsList" class="admin-list"></div>
+        </section>
       </section>
 
       <!-- Страница темы -->

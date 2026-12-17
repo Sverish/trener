@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const MIGRATIONS = [
   { version: 1, name: 'init', file: '001_init.sql' },
+  { version: 2, name: 'notifications_index', file: '002_notifications_index.sql' },
 ];
 
 function migrate(db, migrationsDir = path.join(__dirname, 'migrations')) {

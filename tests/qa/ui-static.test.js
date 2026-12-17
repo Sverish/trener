@@ -88,6 +88,12 @@ test('безопасная отрисовка: app.js не пишет данны
   assert.match(appJs, /els\.loginError\.textContent\s*=/);
   assert.match(appJs, /els\.feedbackTitle\.textContent\s*=/);
   assert.match(appJs, /els\.errorText\.textContent\s*=/);
+  // Кабинет владельца: ключ/имя/логин только через textContent, DOM очищается при выходе/уходе.
+  assert.match(appJs, /els\.adminNewKey\.textContent\s*=/);
+  assert.match(appJs, /els\.adminNewLogin\.textContent\s*=/);
+  assert.match(appJs, /els\.adminError\.textContent\s*=/);
+  assert.match(appJs, /function resetAdminView\(\)/);
+  assert.match(appJs, /resetAdminView\(\);\s*\n\s*try \{\s*\n\s*await api\('\/api\/v1\/auth\/logout'/);
 });
 
 test('базовая доступность и семантика index.html', () => {
@@ -109,6 +115,7 @@ test('базовая доступность и семантика index.html', (
   // Формы входа не должны отправлять ключ/пароль через GET в URL при отключённом JS.
   assert.match(indexHtml, /<form id="keyLoginForm"[^>]*method="post"/);
   assert.match(indexHtml, /<form id="adminLoginForm"[^>]*method="post"/);
+  assert.match(indexHtml, /<form id="adminCreateForm"[^>]*method="post"/);
 });
 
 test('в репозитории нет секретов и реальных данных; server/data исключён из git', () => {
@@ -124,6 +131,9 @@ test('в репозитории нет секретов и реальных да
     path.join(ROOT, 'site', 'js', 'app.js'),
     path.join(ROOT, 'server', 'server.js'),
     path.join(ROOT, 'server', 'checker.js'),
+    path.join(ROOT, 'server', 'routes', 'admin.js'),
+    path.join(ROOT, 'server', 'notifications', 'telegram.js'),
+    path.join(ROOT, 'server', 'security', 'private-data.js'),
     path.join(ROOT, 'package.json'),
     path.join(ROOT, 'README.md'),
   ];

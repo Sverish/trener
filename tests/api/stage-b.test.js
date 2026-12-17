@@ -186,7 +186,7 @@ test('этап B: миграции с нуля и идемпотентность
     const dbPath = path.join(dir, 'nested', 'test.sqlite');
     const db = openDatabase(dbPath);
     try {
-      assert.deepEqual(migrate(db), [1]);
+      assert.deepEqual(migrate(db), [1, 2]);
       assert.deepEqual(migrate(db), []);
       const tables = db
         .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")

@@ -14,6 +14,7 @@ const { openDatabase } = require('./db/connection');
 const { migrate } = require('./db/migrate');
 const { createRepositories } = require('./db/repositories');
 const { createRateLimiter } = require('./security/rate-limit');
+const { createTelegramWorker } = require('./notifications/telegram');
 const { v1Routes } = require('./routes/v1');
 const { legacyRoutes } = require('./routes/legacy');
 
@@ -113,6 +114,17 @@ async function buildApp(opts = {}) {
   app.decorate('repos', repos);
   app.decorate('now', nowFn);
   app.decorate('rateLimiter', rateLimiter);
+  const telegramWorker = createTelegramWorker({
+    db,
+    repos,
+    config,
+    content,
+    fetchImpl: opts.telegramFetch,
+    now: nowFn,
+    logger: app.log,
+    intervalMs: opts.telegramIntervalMs || 30000,
+  });
+  app.decorate('telegramWorker', telegramWorker);
   app.decorateRequest('user', null);
   app.decorateRequest('sessionTokenHash', null);
   app.setValidatorCompiler(validatorCompiler);
@@ -238,6 +250,7 @@ async function buildApp(opts = {}) {
   }
   app.addHook('onClose', async () => {
     if (cleanupTimer) clearInterval(cleanupTimer);
+    await telegramWorker.stop();
     if (ownsDb) {
       try {
         db.close();
@@ -250,6 +263,9 @@ async function buildApp(opts = {}) {
   await app.register(v1Routes);
   if (config.legacyApi) {
     await app.register(legacyRoutes);
+  }
+  if (config.telegram.enabled) {
+    telegramWorker.start();
   }
 
   // Статика сайта; каталог site/data/** наружу не раздаётся (только через API).

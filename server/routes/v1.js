@@ -7,6 +7,7 @@ const { apiError } = require('../errors');
 const { authRoutes } = require('./auth');
 const { meRoutes } = require('./me');
 const { answerRoutes } = require('./answers');
+const { adminRoutes } = require('./admin');
 
 /**
  * Публичное API v1: health, ready, каталог, тема (только контент) + аккаунты/сессии.
@@ -51,6 +52,7 @@ async function v1Routes(app) {
   await app.register(authRoutes);
   await app.register(meRoutes);
   await app.register(answerRoutes);
+  await app.register(adminRoutes);
 }
 
 module.exports = { v1Routes };
