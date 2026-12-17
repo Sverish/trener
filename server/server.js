@@ -181,6 +181,15 @@ function computeProgress(tasks, attempts) {
   };
 }
 
+// Последний ответ ученика по каждому заданию (для показа в поле при возврате к заданию).
+function computeLastAnswers(tasks, attempts) {
+  const result = {};
+  for (const attempt of attempts) {
+    if (typeof attempt.answer === 'string') result[attempt.taskId] = attempt.answer;
+  }
+  return result;
+}
+
 // ---------------------------------------------------------------------------
 // HTTP-утилиты
 // ---------------------------------------------------------------------------
@@ -284,6 +293,16 @@ async function handleApi(req, res, url) {
   if (pathname === '/api/catalog') {
     if (req.method !== 'GET') return methodNotAllowed(res);
     return sendJson(res, 200, loadCatalog());
+  }
+
+  if (pathname.startsWith('/api/last-answers/')) {
+    if (req.method !== 'GET') return methodNotAllowed(res);
+    const subtopicId = decodeURIComponent(pathname.slice('/api/last-answers/'.length));
+    const bank = loadTopicBank(subtopicId);
+    if (!bank) return sendJson(res, 404, { error: 'Тема не найдена' });
+    const progress = loadProgress();
+    const attempts = getAttempts(progress, subtopicId);
+    return sendJson(res, 200, { lastAnswers: computeLastAnswers(bank.tasks, attempts) });
   }
 
   if (pathname.startsWith('/api/topics/')) {

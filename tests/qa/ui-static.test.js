@@ -77,11 +77,12 @@ test('безопасная отрисовка: app.js не пишет данны
   const assignments = [...appJs.matchAll(/\.innerHTML\s*=\s*([^;]+);/g)].map((m) => m[1].trim());
   const unsafe = assignments.filter((value) => value !== "''" && value !== '""' && value !== '``');
   assert.deepEqual(unsafe, [], `найдены небезопасные присваивания innerHTML: ${unsafe.join(' | ')}`);
-  // Условие, подсказка, решение и обратная связь выводятся через textContent / текстовые узлы.
+  // Условие и подсказка выводятся через textContent; после ответа показывается только «Верно!/Неверно»,
+  // без правильного ответа и решения.
   assert.match(appJs, /els\.statement\.textContent\s*=\s*task\.statement/);
   assert.match(appJs, /els\.hintBox\.textContent\s*=\s*task\.hint/);
-  assert.match(appJs, /document\.createTextNode\(result\.solution\)/);
-  assert.match(appJs, /strong\.textContent\s*=/);
+  assert.ok(!/result\.solution/.test(appJs), 'решение не выводится после ответа');
+  assert.ok(!/result\.correctAnswer/.test(appJs), 'правильный ответ не выводится после ответа');
 });
 
 test('базовая доступность и семантика index.html', () => {

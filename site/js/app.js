@@ -23,7 +23,6 @@ const els = {
   taskCounter: document.getElementById('taskCounter'),
   taskNumber: document.getElementById('taskNumber'),
   difficulty: document.getElementById('difficulty'),
-  taskStatusNote: document.getElementById('taskStatusNote'),
   statement: document.getElementById('statement'),
   answerForm: document.getElementById('answerForm'),
   answerInput: document.getElementById('answerInput'),
@@ -32,8 +31,6 @@ const els = {
   hintBox: document.getElementById('hintBox'),
   feedback: document.getElementById('feedback'),
   feedbackTitle: document.getElementById('feedbackTitle'),
-  feedbackAnswer: document.getElementById('feedbackAnswer'),
-  solutionBox: document.getElementById('solutionBox'),
   nextBtn: document.getElementById('nextBtn'),
 
   showResultBtn: document.getElementById('showResultBtn'),
@@ -62,6 +59,7 @@ const state = {
   topic: null,
   tasks: [],
   progress: {},
+  lastAnswers: {},
   stats: null,
   currentTaskId: null,
   answered: false,
@@ -252,6 +250,10 @@ function getTaskProgress(taskId) {
   return state.progress[taskId] || { attempts: 0, correct: 0, lastCorrect: null };
 }
 
+function getTaskLastAnswer(taskId) {
+  return typeof state.lastAnswers[taskId] === 'string' ? state.lastAnswers[taskId] : '';
+}
+
 function chooseInitialTaskId() {
   if (!state.tasks.length) return null;
   const untouched = state.tasks.find((t) => getTaskProgress(t.id).attempts === 0);
@@ -323,22 +325,12 @@ function renderTask() {
   els.difficulty.dataset.level = task.difficulty || 'basic';
   els.statement.textContent = task.statement;
 
+  // Если задание уже решалось — показываем ответ ученика и результат проверки.
   const p = getTaskProgress(task.id);
-  if ((p.attempts || 0) > 0) {
-    els.taskStatusNote.hidden = false;
-    if ((p.correct || 0) > 0) {
-      els.taskStatusNote.className = 'task-status-note correct';
-      els.taskStatusNote.textContent = 'Вы уже решали это задание верно. Можно потренироваться ещё раз.';
-    } else {
-      els.taskStatusNote.className = 'task-status-note incorrect';
-      els.taskStatusNote.textContent = 'В прошлый раз в этом задании была ошибка. Попробуйте решить снова.';
-    }
-  } else {
-    els.taskStatusNote.hidden = true;
-    els.taskStatusNote.textContent = '';
-  }
+  const attempted = (p.attempts || 0) > 0;
+  const lastAnswer = typeof state.lastAnswers[task.id] === 'string' ? state.lastAnswers[task.id] : '';
 
-  els.answerInput.value = '';
+  els.answerInput.value = attempted ? lastAnswer : '';
   els.answerInput.disabled = false;
   els.answerInput.setAttribute('aria-invalid', 'false');
   els.answerInput.placeholder = 'Например: −3; 3 или нет корней';
@@ -351,12 +343,16 @@ function renderTask() {
   els.hintBtn.hidden = !task.hint;
   els.hintBtn.textContent = 'Подсказка';
 
-  els.feedback.hidden = true;
-  els.feedback.className = 'feedback';
-  els.feedbackTitle.textContent = '';
-  els.feedbackAnswer.textContent = '';
-  els.solutionBox.hidden = true;
-  els.solutionBox.textContent = '';
+  if (attempted) {
+    const lastCorrect = p.lastCorrect === true;
+    els.feedback.hidden = false;
+    els.feedback.className = `feedback ${lastCorrect ? 'correct' : 'incorrect'}`;
+    els.feedbackTitle.textContent = lastCorrect ? 'Верно!' : 'Неверно';
+  } else {
+    els.feedback.hidden = true;
+    els.feedback.className = 'feedback';
+    els.feedbackTitle.textContent = '';
+  }
   els.nextBtn.hidden = true;
 
   els.answerInput.focus();
@@ -382,54 +378,16 @@ function renderFeedback(result) {
   state.lastAnsweredTaskId = result.taskId;
   state.stats = result.stats;
   state.progress = result.progress || state.progress;
+  if (result.taskId && typeof state.currentAnswerText === 'string') {
+    state.lastAnswers[result.taskId] = state.currentAnswerText;
+  }
   updateFooter();
   renderTaskNav();
 
-  // Обновляем заметку о статусе задания (теперь оно уже решено)
-  const p = getTaskProgress(result.taskId);
-  if ((p.attempts || 0) > 0) {
-    els.taskStatusNote.hidden = false;
-    els.taskStatusNote.className = `task-status-note ${result.correct ? 'correct' : 'incorrect'}`;
-    els.taskStatusNote.textContent = result.correct
-      ? 'Вы уже решали это задание верно. Можно потренироваться ещё раз.'
-      : 'В прошлый раз в этом задании была ошибка. Попробуйте решить снова.';
-  }
-
+  // Показываем только результат проверки: верно или нет (без ответа и решения).
   els.feedback.hidden = false;
   els.feedback.className = `feedback ${result.correct ? 'correct' : 'incorrect'}`;
   els.feedbackTitle.textContent = result.correct ? 'Верно!' : 'Неверно';
-
-  if (result.correct) {
-    els.feedbackAnswer.innerHTML = '';
-    if (result.correctAnswer === 'нет корней') {
-      els.feedbackAnswer.append('Ответ верный. Корней нет.');
-    } else {
-      els.feedbackAnswer.append('Ответ верный. ');
-      const strong = document.createElement('strong');
-      strong.textContent = `Корни: ${result.correctAnswer}`;
-      els.feedbackAnswer.append(strong);
-    }
-  } else {
-    const prefix = result.reason === 'unparseable'
-      ? 'Не удалось распознать ответ. '
-      : '';
-    els.feedbackAnswer.innerHTML = '';
-    els.feedbackAnswer.append(prefix);
-    const strong = document.createElement('strong');
-    strong.textContent = `Правильный ответ: ${result.correctAnswer}`;
-    els.feedbackAnswer.append(strong);
-  }
-
-  if (result.solution) {
-    els.solutionBox.hidden = false;
-    els.solutionBox.innerHTML = '';
-    const label = document.createElement('span');
-    label.className = 'solution-label';
-    label.textContent = 'Решение';
-    els.solutionBox.append(label, document.createTextNode(result.solution));
-  } else {
-    els.solutionBox.hidden = true;
-  }
 
   els.answerInput.disabled = true;
   els.checkBtn.hidden = true;
@@ -532,6 +490,7 @@ async function submitAnswer(event) {
   els.answerInput.setAttribute('aria-invalid', 'false');
 
   state.checking = true;
+  state.currentAnswerText = answer;
   els.checkBtn.disabled = true;
   els.checkBtn.textContent = 'Проверяем…';
 
@@ -546,9 +505,7 @@ async function submitAnswer(event) {
     els.checkBtn.textContent = 'Проверить';
     els.feedback.hidden = false;
     els.feedback.className = 'feedback incorrect';
-    els.feedbackTitle.textContent = 'Ошибка проверки';
-    els.feedbackAnswer.textContent = err.message || 'Не удалось отправить ответ.';
-    els.solutionBox.hidden = true;
+    els.feedbackTitle.textContent = err.message || 'Не удалось отправить ответ.';
     els.nextBtn.hidden = true;
   } finally {
     state.checking = false;
@@ -569,10 +526,15 @@ function goNext() {
 async function loadTopic(subtopicId) {
   showLoading();
   try {
-    const data = await api(`/api/topics/${encodeURIComponent(subtopicId)}`);
+    const encodedId = encodeURIComponent(subtopicId);
+    const [data, answersData] = await Promise.all([
+      api(`/api/topics/${encodedId}`),
+      api(`/api/last-answers/${encodedId}`).catch(() => ({ lastAnswers: {} })),
+    ]);
     state.topic = data.topic;
     state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
     state.progress = data.progress || {};
+    state.lastAnswers = (answersData && answersData.lastAnswers) || {};
     state.stats = data.stats;
     if (!state.tasks.length) throw new Error('В банке пока нет заданий для этой темы.');
 
@@ -632,6 +594,7 @@ async function renderRoute() {
     state.topic = null;
     state.tasks = [];
     state.progress = {};
+    state.lastAnswers = {};
     state.stats = null;
     state.currentTaskId = null;
     await renderCatalogRoute();
