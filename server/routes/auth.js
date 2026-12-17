@@ -15,6 +15,8 @@ const {
 const { parseLogin } = require('../auth/login');
 const {
   createSession,
+  findValidSession,
+  touchSession,
   setSessionCookie,
   clearSessionCookie,
   sessionCookieName,
@@ -126,6 +128,25 @@ async function authRoutes(app) {
       return { user: publicUser(user) };
     }
   );
+
+  app.get('/api/v1/auth/session', async (request, reply) => {
+    const cookies = request.cookies || {};
+    const token = cookies[sessionCookieName(app.config)];
+    if (!token) return { user: null };
+    const now = app.now();
+    const row = findValidSession(app.db, app.config, token, now);
+    if (!row) {
+      clearSessionCookie(reply, app.config);
+      return { user: null };
+    }
+    const expiresAt = touchSession(app.db, app.config, row.tokenHash, now);
+    if (!expiresAt) {
+      clearSessionCookie(reply, app.config);
+      return { user: null };
+    }
+    setSessionCookie(reply, app.config, token, expiresAt, now);
+    return { user: publicUser(row.user) };
+  });
 
   app.post('/api/v1/auth/logout', async (request, reply) => {
     const cookies = request.cookies || {};

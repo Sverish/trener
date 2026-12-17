@@ -89,10 +89,11 @@ function loadConfig(env = process.env) {
   }
   const publicOrigin = publicUrl.origin;
   const allowedOrigins = new Set([publicOrigin]);
-  if (!e.PUBLIC_ORIGIN && nodeEnv !== 'production') {
+  if (nodeEnv !== 'production' && publicUrl.protocol === 'http:' && isLoopbackHost(publicUrl.hostname)) {
     // Локальная разработка: localhost и 127.0.0.1 — один и тот же компьютер.
-    allowedOrigins.add(`http://localhost:${port}`);
-    allowedOrigins.add(`http://127.0.0.1:${port}`);
+    const effectivePort = publicUrl.port || String(port);
+    allowedOrigins.add(`http://localhost:${effectivePort}`);
+    allowedOrigins.add(`http://127.0.0.1:${effectivePort}`);
   }
 
   const insecureLocalProd = Boolean(e.ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST);

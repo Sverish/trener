@@ -22,6 +22,7 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 
 - `POST /api/v1/auth/key` — `{ key }` → `200 { user: { id, login, displayName, role } }` + сессионная cookie; неверный/отозванный/отключённый ключ → `401 INVALID_CREDENTIALS` (одинаковый ответ); rate limit по IP и IP+ключ (429 + `Retry-After`).
 - `POST /api/v1/auth/admin` — `{ login, password }` → `200 { user }` + cookie (только роль `admin`, scrypt); неверный логин/пароль/роль → одинаковый `401 INVALID_CREDENTIALS`; rate limit по IP и IP+логин; при устаревших параметрах scrypt хеш пересчитывается.
+- `GET /api/v1/auth/session` — публичная проверка текущей сессии без 401: `200 { user: null }` для гостя/невалидной/истёкшей/отключённой сессии (невалидная cookie очищается) или `200 { user: publicUser }` с продлением сессии; `Cache-Control: private, no-store`, `Vary: Cookie`; новую сессию не создаёт.
 - `POST /api/v1/auth/logout` — с `Content-Type: application/json`, `Origin` и телом `{}`; удаляет текущую сессию и очищает cookie → `204` (как и для всех не-GET `/api/*`, отсутствие Origin/JSON даёт 403/415).
 - `GET /api/v1/me` — `{ id, login, displayName, role }` (без `realName`/хешей); требуется сессия.
 - `PATCH /api/v1/me` — `{ displayName }` (1–64 символа, без управляющих символов и `< >`) → профиль.
@@ -30,9 +31,20 @@ SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; �
 - Ответы `/api/v1/auth/*` и `/api/v1/me*` отдаются с `Cache-Control: private, no-store` и `Vary: Cookie`.
 - `GET /api/v1/ready` проверяет БД (`SELECT 1`), при недоступности — `503 NOT_READY` без деталей.
 
-Скрипты: `node scripts/create-user.js --role admin|tutor --login <login> [--name <ник>] [--password <пароль>]` (пароль показывается один раз; без `--password` генерируется), `node scripts/reset-password.js <login>` (новый пароль, все сессии инвалидируются), `node scripts/backup-db.js [dest]` (консистентная копия SQLite + `PRAGMA integrity_check`).
+Скрипты: `node scripts/create-user.js --role admin|tutor --login <login> [--name <ник>] [--password <пароль>]` (пароль показывается один раз; без `--password` генерируется; можно задать `TRENER_USER_PASSWORD`, минимум 12 символов), `node scripts/reset-password.js <login>` (новый пароль, все сессии инвалидируются), `node scripts/backup-db.js [dest] [--force]` (консистентная копия SQLite + `PRAGMA integrity_check`, запрещена запись в `site/`).
 
-## Старый API (временно, только dev/test до этапа C)
+### Персональный прогресс и гость (этап C)
+
+Все попытки привязаны к `user_id` и считаются только по текущим заданиям темы (неизвестные `task_id` из старых попыток игнорируются). Ответы и решения никогда не возвращаются.
+
+- `POST /api/v1/answer` (сессия обязательна; тело ≤ 2 КБ: `{ subtopicId, taskId, answer }`, `answer` ≤ 300 символов; rate limit `RATE_LIMIT_ANSWER_USER` в минуту) → `{ taskId, correct, reason, stats, progress }`, где `reason`: `null | "empty" | "unparseable" | "wrong"`. Записывает попытку в БД; при первом завершении всех заданий темы в той же транзакции создаёт outbox-уведомление `topic_completed` (payload без имени: `studentId, login, subtopicId, score, correctAttempts, totalAttempts`).
+- `GET /api/v1/me/topics/:subtopicId` (сессия обязательна) → `{ stats, progress, lastAnswers }`; `Cache-Control: private, no-store`, `Vary: Cookie`; 404 для неизвестной темы.
+- `POST /api/v1/guest/answer` (без сессии и без записи в БД) → `{ taskId, correct, reason }`; rate limit `RATE_LIMIT_GUEST_IP` по IP в минуту; прогресс и счёт гость хранит только в браузере до перезагрузки.
+- Фронтенд: окно входа (ключ ученика или логин/пароль владельца), `/api/v1/auth/session` при загрузке, `/api/v1/catalog`, `/api/v1/topics/:id`, `/api/v1/me/topics/:id` для вошедших, `/api/v1/guest/answer` для гостя, выход через `/api/v1/auth/logout` (`{}`). Гостевой прогресс хранится в памяти страницы (переживает переходы по каталогу, теряется при перезагрузке).
+- **Осознанный риск:** `/api/v1/guest/answer` — публичный оракул проверки ответов (без записи в БД). Ученик с ключом теоретически может сначала проверить ответ как гость в DevTools, а затем отправить верный в `/api/v1/answer`; это плата за гостевой режим без ключа. При необходимости честности статистики гостевой эндпоинт можно отключать конфигом/прокси на этапе эксплуатации.
+- **Outbox:** событие `topic_completed` создаётся только для роли `student`, один раз на пару «ученик + тема» (повторное завершение после расширения банка не дублируется); payload не содержит `realName`/`full_name` (проверяется нормализованно).
+
+## Старый API (legacy, только dev/test на loopback; в production отключён)
 
 Сервер: `server/server.js`, запуск `node server/server.js`, по умолчанию `http://localhost:3000`.
 Формат обмена — JSON (`Content-Type: application/json; charset=utf-8`), если не указано иное.

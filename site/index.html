@@ -23,6 +23,11 @@
         <span id="crumbSep" class="sep" hidden>/</span>
         <span id="crumbCurrent" class="crumb-current" hidden></span>
       </nav>
+      <div class="auth-bar" aria-label="Аккаунт">
+        <span id="userBadge" class="user-badge" hidden></span>
+        <button id="loginBtn" class="btn ghost btn-small" type="button">Войти</button>
+        <button id="logoutBtn" class="btn ghost btn-small" type="button" hidden>Выйти</button>
+      </div>
     </header>
 
     <main class="layout">
@@ -79,6 +84,10 @@
             <p id="topicMeta" class="topic-meta"></p>
           </div>
         </div>
+
+        <p id="guestNotice" class="guest-notice" hidden>
+          Гостевой режим: прогресс не сохраняется. <button id="guestLoginBtn" class="link-btn" type="button">Войдите по ключу</button>, чтобы сохранять результаты.
+        </p>
 
         <nav id="taskNavWrap" class="card task-nav-card" aria-label="Выбор задания">
           <div class="task-nav-head">
@@ -144,6 +153,40 @@
   </div>
 
   <!-- Итоговое окно: появляется после решения всех заданий темы -->
+  <!-- Окно входа: ключ ученика или логин/пароль владельца -->
+  <div id="loginModal" class="modal-overlay" hidden>
+    <div class="modal login-modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" aria-label="Вход">
+      <button id="loginModalClose" class="modal-close" type="button" aria-label="Закрыть окно входа">×</button>
+      <h2 id="loginModalTitle" class="modal-title">Вход</h2>
+      <p class="modal-subtitle">Ученик входит по личному ключу. Владелец — по логину и паролю владельца.</p>
+      <div id="loginError" class="form-error" role="alert" hidden></div>
+
+      <form id="keyLoginForm" class="login-form" method="post" novalidate>
+        <label for="keyInput" class="label">Ключ ученика</label>
+        <input
+          id="keyInput"
+          name="key"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+        />
+        <button id="keyLoginBtn" class="btn primary" type="submit">Войти по ключу</button>
+      </form>
+
+      <div class="login-sep" aria-hidden="true"></div>
+
+      <form id="adminLoginForm" class="login-form" method="post" novalidate>
+        <label for="loginInput" class="label">Логин владельца</label>
+        <input id="loginInput" name="login" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" />
+        <label for="loginPassword" class="label">Пароль</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" />
+        <button id="adminLoginBtn" class="btn ghost" type="submit">Войти как владелец</button>
+      </form>
+    </div>
+  </div>
+
   <div id="resultModal" class="modal-overlay" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-label="Результат">
       <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Закрыть окно результата">×</button>

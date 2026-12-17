@@ -10,6 +10,23 @@ const els = {
   crumbSep: document.getElementById('crumbSep'),
   crumbCurrent: document.getElementById('crumbCurrent'),
 
+  userBadge: document.getElementById('userBadge'),
+  loginBtn: document.getElementById('loginBtn'),
+  logoutBtn: document.getElementById('logoutBtn'),
+  guestNotice: document.getElementById('guestNotice'),
+  guestLoginBtn: document.getElementById('guestLoginBtn'),
+
+  loginModal: document.getElementById('loginModal'),
+  loginModalClose: document.getElementById('loginModalClose'),
+  loginError: document.getElementById('loginError'),
+  keyLoginForm: document.getElementById('keyLoginForm'),
+  keyInput: document.getElementById('keyInput'),
+  keyLoginBtn: document.getElementById('keyLoginBtn'),
+  adminLoginForm: document.getElementById('adminLoginForm'),
+  loginInput: document.getElementById('loginInput'),
+  loginPassword: document.getElementById('loginPassword'),
+  adminLoginBtn: document.getElementById('adminLoginBtn'),
+
   catalogView: document.getElementById('catalogView'),
   catalogList: document.getElementById('catalogList'),
   catalogFilters: document.getElementById('catalogFilters'),
@@ -67,6 +84,11 @@ const state = {
   expandedTopics: new Set(),
   expansionInitialized: false,
   route: { view: 'catalog', subtopicId: null },
+  user: null,
+  guestTopics: {},
+  lastFocusLogin: null,
+  lastFocusResult: null,
+  pendingResultModal: false,
   topic: null,
   tasks: [],
   progress: {},
@@ -81,8 +103,9 @@ const state = {
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    credentials: 'same-origin',
     ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
   });
   let data = null;
   try {
@@ -91,9 +114,157 @@ async function api(path, options = {}) {
     // ignore
   }
   if (!response.ok) {
-    throw new Error((data && data.error) || `Ошибка сервера (${response.status})`);
+    let message = `Ошибка сервера (${response.status})`;
+    let code = null;
+    if (data && data.error) {
+      if (typeof data.error === 'string') {
+        message = data.error;
+      } else if (typeof data.error === 'object') {
+        message = data.error.message || message;
+        code = data.error.code || null;
+      }
+    }
+    const error = new Error(message);
+    error.status = response.status;
+    error.code = code;
+    throw error;
   }
   return data;
+}
+
+// ---------------------------------------------------------------------------
+// Аккаунт: вход по ключу ученика или логин/пароль владельца
+// ---------------------------------------------------------------------------
+
+function updateAuthUI() {
+  const user = state.user;
+  els.loginBtn.hidden = Boolean(user);
+  els.logoutBtn.hidden = !user;
+  els.userBadge.hidden = !user;
+  els.userBadge.textContent = user ? (user.role === 'admin' ? `${user.login} · владелец` : user.login) : '';
+  const showGuest = !user && state.route.view === 'topic' && Boolean(state.topic);
+  els.guestNotice.hidden = !showGuest;
+}
+
+async function loadSession() {
+  try {
+    const data = await api('/api/v1/auth/session');
+    state.user = data && data.user ? data.user : null;
+  } catch {
+    state.user = null;
+  }
+  updateAuthUI();
+}
+
+function showLoginError(message) {
+  els.loginError.textContent = message || 'Не удалось войти';
+  els.loginError.hidden = false;
+}
+
+function openLoginModal() {
+  state.lastFocusLogin = document.activeElement;
+  els.loginError.hidden = true;
+  els.loginError.textContent = '';
+  els.loginModal.hidden = false;
+  document.body.classList.add('modal-open');
+  els.keyInput.focus();
+}
+
+function closeLoginModal() {
+  if (els.loginModal.hidden) return;
+  els.loginModal.hidden = true;
+  if (els.resultModal.hidden) document.body.classList.remove('modal-open');
+  els.keyInput.value = '';
+  els.loginInput.value = '';
+  els.loginPassword.value = '';
+  els.loginError.hidden = true;
+  if (
+    state.lastFocusLogin &&
+    typeof state.lastFocusLogin.focus === 'function' &&
+    document.contains(state.lastFocusLogin) &&
+    !state.lastFocusLogin.hidden
+  ) {
+    state.lastFocusLogin.focus();
+  }
+  state.lastFocusLogin = null;
+  if (state.pendingResultModal) {
+    state.pendingResultModal = false;
+    if (state.route.view === 'topic' && state.topic && isAllSolved(state.stats)) {
+      openResultModal();
+    }
+  }
+}
+
+async function afterLogin(user) {
+  state.user = user;
+  closeLoginModal();
+  updateAuthUI();
+  if (state.route.view === 'topic' && state.route.subtopicId) {
+    await loadTopic(state.route.subtopicId);
+  } else {
+    await renderRoute();
+  }
+}
+
+async function submitKeyLogin(event) {
+  event.preventDefault();
+  const key = els.keyInput.value.trim();
+  if (!key) {
+    showLoginError('Введите ключ ученика');
+    els.keyInput.focus();
+    return;
+  }
+  els.keyLoginBtn.disabled = true;
+  els.loginError.hidden = true;
+  try {
+    const data = await api('/api/v1/auth/key', {
+      method: 'POST',
+      body: JSON.stringify({ key }),
+    });
+    await afterLogin(data.user);
+  } catch (err) {
+    showLoginError(err.message);
+  } finally {
+    els.keyLoginBtn.disabled = false;
+  }
+}
+
+async function submitAdminLogin(event) {
+  event.preventDefault();
+  const login = els.loginInput.value.trim();
+  const secret = els.loginPassword.value;
+  if (!login || !secret) {
+    showLoginError('Введите логин и пароль');
+    return;
+  }
+  els.adminLoginBtn.disabled = true;
+  els.loginError.hidden = true;
+  try {
+    const data = await api('/api/v1/auth/admin', {
+      method: 'POST',
+      body: JSON.stringify({ login, password: secret }),
+    });
+    await afterLogin(data.user);
+  } catch (err) {
+    showLoginError(err.message);
+  } finally {
+    els.adminLoginBtn.disabled = false;
+  }
+}
+
+async function logout() {
+  try {
+    await api('/api/v1/auth/logout', { method: 'POST', body: JSON.stringify({}) });
+  } catch {
+    // даже при ошибке сети сбрасываем локальное состояние
+  }
+  state.user = null;
+  updateAuthUI();
+  if (state.route.view === 'topic' && state.route.subtopicId) {
+    await loadTopic(state.route.subtopicId);
+  } else {
+    await renderRoute();
+  }
 }
 
 function makeEl(tag, className, text) {
@@ -544,7 +715,7 @@ async function renderCatalogRoute() {
   document.title = 'Тренажёр — Каталог тем';
   try {
     if (!state.catalog) {
-      state.catalog = await api('/api/catalog');
+      state.catalog = await api('/api/v1/catalog');
     }
     ensureValidSelection();
     if (!state.expansionInitialized) {
@@ -636,7 +807,7 @@ function selectTask(taskId) {
   }
   if (!els.resultModal.hidden) {
     els.resultModal.hidden = true;
-    document.body.classList.remove('modal-open');
+    if (els.loginModal.hidden) document.body.classList.remove('modal-open');
   }
   state.currentTaskId = taskId;
   renderTaskNav();
@@ -707,8 +878,9 @@ function showHint() {
   }
 }
 
-function renderFeedback(result) {
-  const wasAllSolved = isAllSolved(state.stats);
+function renderFeedback(result, wasAllSolvedBefore) {
+  const wasAllSolved =
+    typeof wasAllSolvedBefore === 'boolean' ? wasAllSolvedBefore : isAllSolved(state.stats);
 
   state.answered = true;
   state.lastAnsweredTaskId = result.taskId;
@@ -735,7 +907,11 @@ function renderFeedback(result) {
     if (state.modalTimer) clearTimeout(state.modalTimer);
     state.modalTimer = setTimeout(() => {
       state.modalTimer = null;
-      openResultModal();
+      if (els.loginModal.hidden) {
+        openResultModal();
+      } else {
+        state.pendingResultModal = true;
+      }
     }, 450);
   }
 }
@@ -770,6 +946,12 @@ function buildTaskNumberList() {
 
 function openResultModal() {
   if (state.route.view !== 'topic' || !state.topic) return;
+  if (!els.loginModal.hidden) {
+    state.pendingResultModal = true;
+    return;
+  }
+  state.pendingResultModal = false;
+  state.lastFocusResult = document.activeElement;
   const stats = state.stats || {};
   const score = Math.max(0, Math.min(100, Number(stats.score) || 0));
   els.modalScoreValue.textContent = String(score);
@@ -798,7 +980,11 @@ function closeResultModal() {
   }
   if (els.resultModal.hidden) return;
   els.resultModal.hidden = true;
-  document.body.classList.remove('modal-open');
+  if (els.loginModal.hidden) document.body.classList.remove('modal-open');
+  if (state.lastFocusResult && typeof state.lastFocusResult.focus === 'function' && document.contains(state.lastFocusResult)) {
+    state.lastFocusResult.focus();
+  }
+  state.lastFocusResult = null;
 }
 
 function startCorrection() {
@@ -827,16 +1013,33 @@ async function submitAnswer(event) {
 
   state.checking = true;
   state.currentAnswerText = answer;
+  const wasAllSolvedBefore = isAllSolved(state.stats);
   els.checkBtn.disabled = true;
   els.checkBtn.textContent = 'Проверяем…';
 
   try {
-    const result = await api('/api/answer', {
-      method: 'POST',
-      body: JSON.stringify({ subtopicId: state.topic.subtopicId, taskId: task.id, answer }),
-    });
-    renderFeedback(result);
+    let result;
+    if (state.user) {
+      result = await api('/api/v1/answer', {
+        method: 'POST',
+        body: JSON.stringify({ subtopicId: state.topic.subtopicId, taskId: task.id, answer }),
+      });
+    } else {
+      const guestResult = await api('/api/v1/guest/answer', {
+        method: 'POST',
+        body: JSON.stringify({ subtopicId: state.topic.subtopicId, taskId: task.id, answer }),
+      });
+      result = applyGuestResult(guestResult, task.id, answer);
+    }
+    renderFeedback(result, wasAllSolvedBefore);
   } catch (err) {
+    if (err.status === 401 && state.user) {
+      // Сессия истекла или отозвана — перезагружаем тему как гость.
+      state.user = null;
+      updateAuthUI();
+      await loadTopic(state.topic.subtopicId);
+      return;
+    }
     els.checkBtn.disabled = false;
     els.checkBtn.textContent = 'Проверить';
     els.feedback.hidden = false;
@@ -855,6 +1058,61 @@ function goNext() {
   selectTask(next.id);
 }
 
+function emptyStats(tasksInBank) {
+  return {
+    score: 0,
+    totalAttempts: 0,
+    correctAttempts: 0,
+    tasksInBank,
+    tasksSolved: 0,
+    tasksCorrect: 0,
+  };
+}
+
+function applyGuestResult(guestResult, taskId, answer) {
+  const entry = state.progress[taskId] || { attempts: 0, correct: 0, lastCorrect: null };
+  entry.attempts += 1;
+  if (guestResult.correct) entry.correct += 1;
+  entry.lastCorrect = Boolean(guestResult.correct);
+  state.progress[taskId] = entry;
+  state.lastAnswers[taskId] = answer;
+
+  let totalAttempts = 0;
+  let correctAttempts = 0;
+  let tasksSolved = 0;
+  let tasksCorrect = 0;
+  for (const task of state.tasks) {
+    const p = state.progress[task.id];
+    if (!p) continue;
+    totalAttempts += p.attempts || 0;
+    correctAttempts += p.correct || 0;
+    if ((p.attempts || 0) > 0) tasksSolved += 1;
+    if ((p.correct || 0) > 0) tasksCorrect += 1;
+  }
+  state.stats = {
+    score: totalAttempts ? Math.round((correctAttempts / totalAttempts) * 100) : 0,
+    totalAttempts,
+    correctAttempts,
+    tasksInBank: state.tasks.length,
+    tasksSolved,
+    tasksCorrect,
+  };
+  if (state.topic) {
+    state.guestTopics[state.topic.subtopicId] = {
+      progress: state.progress,
+      lastAnswers: state.lastAnswers,
+      stats: state.stats,
+    };
+  }
+  return {
+    taskId,
+    correct: Boolean(guestResult.correct),
+    reason: guestResult.reason,
+    stats: state.stats,
+    progress: state.progress,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Загрузка темы и роутер
 // ---------------------------------------------------------------------------
@@ -863,15 +1121,34 @@ async function loadTopic(subtopicId) {
   showLoading();
   try {
     const encodedId = encodeURIComponent(subtopicId);
-    const [data, answersData] = await Promise.all([
-      api(`/api/topics/${encodedId}`),
-      api(`/api/last-answers/${encodedId}`).catch(() => ({ lastAnswers: {} })),
-    ]);
+    const data = await api(`/api/v1/topics/${encodedId}`);
     state.topic = data.topic;
     state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
-    state.progress = data.progress || {};
-    state.lastAnswers = (answersData && answersData.lastAnswers) || {};
-    state.stats = data.stats;
+    state.progress = {};
+    state.lastAnswers = {};
+    state.stats = emptyStats(state.tasks.length);
+    const guestSaved = state.guestTopics[subtopicId];
+    if (!state.user && guestSaved) {
+      state.progress = guestSaved.progress || {};
+      state.lastAnswers = guestSaved.lastAnswers || {};
+      state.stats = guestSaved.stats || emptyStats(state.tasks.length);
+    }
+    if (state.user) {
+      try {
+        const personal = await api(`/api/v1/me/topics/${encodedId}`);
+        state.progress = personal.progress || {};
+        state.lastAnswers = personal.lastAnswers || {};
+        state.stats = personal.stats || emptyStats(state.tasks.length);
+      } catch (err) {
+        if (err.status === 401) {
+          state.user = null;
+          updateAuthUI();
+        } else {
+          throw err;
+        }
+      }
+    }
+    updateAuthUI();
     if (!state.tasks.length) throw new Error('В банке пока нет заданий для этой темы.');
 
     const meta = findSubtopicMeta(subtopicId);
@@ -908,7 +1185,11 @@ function parseHash() {
   }
   const match = hash.match(/^#\/topic\/(.+)$/);
   if (match) {
-    return { view: 'topic', subtopicId: decodeURIComponent(match[1]) };
+    try {
+      return { view: 'topic', subtopicId: decodeURIComponent(match[1]) };
+    } catch {
+      return { view: 'catalog', subtopicId: null };
+    }
   }
   return { view: 'catalog', subtopicId: null };
 }
@@ -920,7 +1201,7 @@ async function renderRoute() {
   }
   if (!els.resultModal.hidden) {
     els.resultModal.hidden = true;
-    document.body.classList.remove('modal-open');
+    if (els.loginModal.hidden) document.body.classList.remove('modal-open');
   }
 
   state.route = parseHash();
@@ -948,6 +1229,15 @@ els.resultModal.addEventListener('click', (event) => {
   if (event.target === els.resultModal) closeResultModal();
 });
 els.retryBtn.addEventListener('click', renderRoute);
+els.loginBtn.addEventListener('click', openLoginModal);
+els.guestLoginBtn.addEventListener('click', openLoginModal);
+els.logoutBtn.addEventListener('click', logout);
+els.loginModalClose.addEventListener('click', closeLoginModal);
+els.loginModal.addEventListener('click', (event) => {
+  if (event.target === els.loginModal) closeLoginModal();
+});
+els.keyLoginForm.addEventListener('submit', submitKeyLogin);
+els.adminLoginForm.addEventListener('submit', submitAdminLogin);
 
 els.answerInput.addEventListener('input', () => {
   if (els.answerInput.getAttribute('aria-invalid') === 'true') {
@@ -957,12 +1247,23 @@ els.answerInput.addEventListener('input', () => {
 });
 
 document.addEventListener('keydown', (event) => {
+  if (!els.loginModal.hidden) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeLoginModal();
+    }
+    return;
+  }
   if (event.key === 'Escape' && !els.resultModal.hidden) {
     event.preventDefault();
     closeResultModal();
     return;
   }
   if (event.key === 'Enter' && els.resultModal.hidden && state.answered && !els.feedback.hidden) {
+    const target = event.target;
+    if (target && typeof target.closest === 'function' && target.closest('input,textarea,select,button,a,form')) {
+      return;
+    }
     if (document.activeElement === els.nextBtn || document.activeElement === els.answerInput) return;
     event.preventDefault();
     goNext();
@@ -970,4 +1271,10 @@ document.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('hashchange', renderRoute);
-renderRoute();
+
+async function init() {
+  await loadSession();
+  await renderRoute();
+}
+
+init();

@@ -6,6 +6,7 @@ const { publicTask } = require('../dto');
 const { apiError } = require('../errors');
 const { authRoutes } = require('./auth');
 const { meRoutes } = require('./me');
+const { answerRoutes } = require('./answers');
 
 /**
  * Публичное API v1: health, ready, каталог, тема (только контент) + аккаунты/сессии.
@@ -49,6 +50,7 @@ async function v1Routes(app) {
 
   await app.register(authRoutes);
   await app.register(meRoutes);
+  await app.register(answerRoutes);
 }
 
 module.exports = { v1Routes };

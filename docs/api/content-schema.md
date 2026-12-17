@@ -126,13 +126,15 @@
 - Некорректный ввод возвращает `{ correct: false, reason: "unparseable" }`; пустой — `"empty"`; неверный ответ — `"wrong"`.
 - Эталон в `answer` может быть с запятой или точкой; `answer_display` для ученика — с запятой и Unicode-минусом.
 
-## 4. Объекты API (текущий MVP)
+## 4. Объекты API
 
-- **Публичное задание** (`GET /api/topics/:subtopicId` → `tasks[]`): `{ id, statement, difficulty, hint }`. `answer`, `answer_display`, `answer_rule`, `solution` в публичный ответ не входят.
-- **`progress`** (`GET /api/topics/:subtopicId`): объект `{ [taskId]: { attempts, correct, lastCorrect } }` для каждого задания темы; `lastCorrect: true|false|null`.
-- **`lastAnswers`** (`GET /api/last-answers/:subtopicId` → `{ lastAnswers }`): `{ [taskId]: "последний ответ ученика" }`; пустой объект, если попыток не было.
-- **`stats`**: `{ score, totalAttempts, correctAttempts, tasksInBank, tasksSolved, tasksCorrect }`; `score = Math.round(correctAttempts / totalAttempts * 100)` при `totalAttempts > 0`, иначе `0`. В интерфейсе баллы показываются только когда `tasksSolved >= tasksInBank` (все задания темы получили хотя бы одну попытку).
-- **Ответ на `POST /api/answer`**: `{ taskId, correct, reason, correctAnswer, solution, hint, stats, progress }`. `correctAnswer` и `solution` сервер возвращает для тестов и будущего кабинета репетитора; текущий интерфейс показывает только «Верно!/Неверно».
+> Актуальный контракт v1 — в `docs/api/rest.md`. Legacy-эндпоинты `/api/*` (включая `correctAnswer`/`solution`) доступны только в dev/test на loopback и в production отключены.
+
+- **Публичное задание** (`GET /api/v1/topics/:subtopicId` → `tasks[]`): `{ id, statement, difficulty, hint }`. `answer`, `answer_display`, `answer_rule`, `solution` в публичный ответ не входят.
+- **`progress`**: объект `{ [taskId]: { attempts, correct, lastCorrect } }` только по текущим заданиям темы; `lastCorrect: true|false|null`. В v1 — в `GET /api/v1/me/topics/:subtopicId` и `POST /api/v1/answer`; в legacy `GET /api/topics/:id` — временно для старого фронтенда.
+- **`lastAnswers`**: `{ [taskId]: "последний ответ ученика" }`; пустой объект, если попыток не было. В v1 — в `GET /api/v1/me/topics/:subtopicId`.
+- **`stats`**: `{ score, totalAttempts, correctAttempts, tasksInBank, tasksSolved, tasksCorrect }`; `score = Math.round(correctAttempts / totalAttempts * 100)` при `totalAttempts > 0`, иначе `0`. В интерфейсе баллы показываются только когда `tasksSolved >= tasksInBank` (все задания темы получили хотя бы одну попытку). В v1 считаются только текущие задания банка.
+- **Ответ на `POST /api/v1/answer`**: `{ taskId, correct, reason, stats, progress }` — **без `correctAnswer`, `solution`, `hint`**; `reason`: `null | "empty" | "unparseable" | "wrong"`. Legacy `POST /api/answer` (только dev/test loopback) всё ещё отдаёт `correctAnswer`/`solution`/`hint` для старых QA-тестов и будет удалён.
 
 ## 5. Файл прогресса `server/data/progress.json`
 

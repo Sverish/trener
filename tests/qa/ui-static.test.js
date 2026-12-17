@@ -83,6 +83,11 @@ test('безопасная отрисовка: app.js не пишет данны
   assert.match(appJs, /els\.hintBox\.textContent\s*=\s*task\.hint/);
   assert.ok(!/result\.solution/.test(appJs), 'решение не выводится после ответа');
   assert.ok(!/result\.correctAnswer/.test(appJs), 'правильный ответ не выводится после ответа');
+  // Новые пользовательские данные (логин, ошибки входа, фидбек) тоже только через textContent.
+  assert.match(appJs, /els\.userBadge\.textContent\s*=/);
+  assert.match(appJs, /els\.loginError\.textContent\s*=/);
+  assert.match(appJs, /els\.feedbackTitle\.textContent\s*=/);
+  assert.match(appJs, /els\.errorText\.textContent\s*=/);
 });
 
 test('базовая доступность и семантика index.html', () => {
@@ -101,6 +106,9 @@ test('базовая доступность и семантика index.html', (
   for (const btn of buttons) {
     assert.match(btn, /\btype="(button|submit)"/, `у кнопки не задан type: ${btn}`);
   }
+  // Формы входа не должны отправлять ключ/пароль через GET в URL при отключённом JS.
+  assert.match(indexHtml, /<form id="keyLoginForm"[^>]*method="post"/);
+  assert.match(indexHtml, /<form id="adminLoginForm"[^>]*method="post"/);
 });
 
 test('в репозитории нет секретов и реальных данных; server/data исключён из git', () => {
@@ -108,7 +116,8 @@ test('в репозитории нет секретов и реальных да
   assert.ok(gitignore.includes('server/data/'), '.gitignore содержит server/data/');
   assert.ok(!fs.existsSync(path.join(ROOT, '.env')), 'нет файла .env');
 
-  const secretRe = /(api[_-]?key|client[_-]?secret|password|passwd|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})/i;
+  // Поле ввода пароля/его id в форме входа — не секрет; ищем реальные секреты и их литералы.
+  const secretRe = /(api[_-]?key|client[_-]?secret|(?:password|passwd)\s*[:=]\s*['"][^'"]{6,}['"]|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})/i;
   const files = [
     path.join(ROOT, 'site', 'index.html'),
     path.join(ROOT, 'site', 'css', 'styles.css'),
