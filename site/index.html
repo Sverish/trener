@@ -43,7 +43,19 @@
           <h1 class="catalog-title">Каталог тем</h1>
         </div>
 
-        <div class="catalog-filters card">
+        <div id="catalogFilters" class="catalog-filters card">
+          <div class="catalog-search">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="catalogSearch"
+              class="search-input"
+              type="search"
+              placeholder="Поиск темы по названию…"
+              autocomplete="off"
+              aria-label="Поиск темы по названию"
+            />
+            <button id="searchClearBtn" class="search-clear" type="button" aria-label="Очистить поиск" hidden>×</button>
+          </div>
           <div class="filter-row">
             <span class="filter-label">Предмет</span>
             <div id="subjectTabs" class="filter-tabs" role="group" aria-label="Предмет"></div>

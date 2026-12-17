@@ -1208,9 +1208,312 @@ body.modal-open {
   }
 }
 
+/* Поиск по каталогу */
+.catalog-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 19px;
+  color: var(--muted);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.search-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 44px 0 40px;
+  border-radius: 12px;
+  border: 2px solid #cbd7ec;
+  background: #fbfcff;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-input::placeholder {
+  color: #94a0b8;
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(54, 89, 217, 0.14);
+}
+
+.search-clear {
+  position: absolute;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: #eef2fa;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.search-clear:hover {
+  background: #e0e7f5;
+  color: var(--text);
+}
+
+.catalog-filters.searching .filter-row {
+  display: none;
+}
+
+.catalog-search-status {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* Аккордеон: разделы → темы → подтемы */
+.catalog-section {
+  border-top: 1px solid var(--border);
+}
+
+.catalog-section-toggle,
+.catalog-topic-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.catalog-section-toggle {
+  padding: 14px 4px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.catalog-section-toggle:hover,
+.catalog-topic-toggle:hover {
+  background: #f7f9fe;
+}
+
+.catalog-section-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.catalog-topic {
+  margin: 0 0 8px 14px;
+  border: 1px solid #e1e8f5;
+  border-radius: 12px;
+  background: #fbfcff;
+  overflow: hidden;
+}
+
+.catalog-topic-toggle {
+  padding: 11px 14px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.catalog-topic-name {
+  font-weight: 700;
+}
+
+.toggle-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.toggle-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.badge-available {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.toggle-chevron {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 13px;
+  transition: transform 0.15s ease;
+}
+
+.toggle-chevron.open {
+  transform: rotate(90deg);
+}
+
+.catalog-section-body {
+  padding: 2px 0 12px;
+}
+
+.subtopic-list {
+  border-top: 1px solid #e8eef8;
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+}
+
+.subtopic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e1e8f5;
+  background: #fbfcff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.subtopic-row-active {
+  border-color: #c7d4ff;
+  background: linear-gradient(180deg, #fbfcff, #f1f5ff);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.subtopic-row-active:hover {
+  border-color: #8fa6f5;
+  box-shadow: 0 6px 16px rgba(54, 89, 217, 0.14);
+  transform: translateY(-1px);
+}
+
+.subtopic-row-stub {
+  opacity: 0.75;
+  background: #f8faff;
+}
+
+.subtopic-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.subtopic-title {
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+
+.subtopic-desc {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.subtopic-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.subtopic-count {
+  color: var(--primary-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.subtopic-row-stub .subtopic-count,
+.subtopic-ref {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.subtopic-ref {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.subtopic-go {
+  color: var(--primary-dark);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.stub-topic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin: 0 0 8px 14px;
+  border: 1px solid #e1e8f5;
+  border-radius: 12px;
+  background: #fbfcff;
+}
+
+.stub-topic-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 @media (max-width: 560px) {
   .page {
     padding: 16px 12px 24px;
+  }
+
+  .filter-label {
+    flex-basis: 100%;
+  }
+
+  .catalog-section-toggle,
+  .catalog-topic-toggle {
+    align-items: flex-start;
+  }
+
+  .toggle-right {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .subtopic-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .subtopic-side {
+    justify-content: flex-start;
+  }
+
+  .catalog-topic,
+  .stub-topic-row {
+    margin-left: 4px;
   }
 
   .task-nav-grid {

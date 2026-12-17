@@ -12,6 +12,9 @@ const els = {
 
   catalogView: document.getElementById('catalogView'),
   catalogList: document.getElementById('catalogList'),
+  catalogFilters: document.getElementById('catalogFilters'),
+  catalogSearch: document.getElementById('catalogSearch'),
+  searchClearBtn: document.getElementById('searchClearBtn'),
   subjectTabs: document.getElementById('subjectTabs'),
   gradeTabs: document.getElementById('gradeTabs'),
 
@@ -59,6 +62,10 @@ const state = {
   catalog: null,
   selectedSubject: 'math',
   selectedGrade: 8,
+  searchQuery: '',
+  expandedSections: new Set(),
+  expandedTopics: new Set(),
+  expansionInitialized: false,
   route: { view: 'catalog', subtopicId: null },
   topic: null,
   tasks: [],
@@ -181,6 +188,57 @@ function ensureValidSelection() {
   }
 }
 
+function sectionTopics(section) {
+  return Array.isArray(section.topics) ? section.topics : [];
+}
+
+function topicSubtopics(topic) {
+  return Array.isArray(topic.subtopics) ? topic.subtopics : [];
+}
+
+function sectionHasAvailable(section) {
+  return sectionTopics(section).some((topic) =>
+    topicSubtopics(topic).some((sub) => Number(sub.taskCount || 0) > 0)
+  );
+}
+
+function applyDefaultExpansion() {
+  const subject = getSelectedSubject();
+  if (!subject) return;
+  const gradeNumber = Number(state.selectedGrade);
+  for (const course of subject.courses || []) {
+    const grade = (course.grades || []).find((g) => Number(g.grade) === gradeNumber);
+    if (!grade) continue;
+    for (const section of grade.sections || []) {
+      if (!sectionHasAvailable(section)) continue;
+      state.expandedSections.add(section.id);
+      for (const topic of sectionTopics(section)) {
+        if (topicSubtopics(topic).some((sub) => Number(sub.taskCount || 0) > 0)) {
+          state.expandedTopics.add(topic.id);
+        }
+      }
+    }
+  }
+}
+
+function resetExpansion() {
+  state.expandedSections = new Set();
+  state.expandedTopics = new Set();
+  applyDefaultExpansion();
+}
+
+function toggleSection(sectionId) {
+  if (state.expandedSections.has(sectionId)) state.expandedSections.delete(sectionId);
+  else state.expandedSections.add(sectionId);
+  renderCatalog();
+}
+
+function toggleTopic(topicId) {
+  if (state.expandedTopics.has(topicId)) state.expandedTopics.delete(topicId);
+  else state.expandedTopics.add(topicId);
+  renderCatalog();
+}
+
 function renderFilters() {
   const subject = getSelectedSubject();
   const subjects = getSubjects();
@@ -194,6 +252,8 @@ function renderFilters() {
     btn.addEventListener('click', () => {
       state.selectedSubject = s.id;
       ensureValidSelection();
+      state.expansionInitialized = true;
+      resetExpansion();
       renderFilters();
       renderCatalog();
     });
@@ -208,6 +268,8 @@ function renderFilters() {
     btn.setAttribute('aria-pressed', Number(state.selectedGrade) === grade ? 'true' : 'false');
     btn.addEventListener('click', () => {
       state.selectedGrade = grade;
+      state.expansionInitialized = true;
+      resetExpansion();
       renderFilters();
       renderCatalog();
     });
@@ -215,57 +277,129 @@ function renderFilters() {
   });
 }
 
-function buildTopicCard(subtopic, gradeNumber, topicTitle) {
+function makeChevron(open) {
+  return makeEl('span', `toggle-chevron${open ? ' open' : ''}`, '▸');
+}
+
+function buildSubtopicRow(subtopic, topicTitle) {
   const count = Number(subtopic.taskCount || 0);
-  const cards = [];
-
   if (count > 0) {
-    const card = makeEl('a', 'topic-card');
-    card.href = `#/topic/${encodeURIComponent(subtopic.id)}`;
-    const top = makeEl('div', 'topic-card-top');
-    top.append(
-      makeEl('span', 'badge', `${gradeNumber} класс`),
-      makeEl('span', 'topic-card-count', `${count} заданий`)
+    const row = makeEl('a', 'subtopic-row subtopic-row-active');
+    row.href = `#/topic/${encodeURIComponent(subtopic.id)}`;
+    const main = makeEl('div', 'subtopic-main');
+    main.append(
+      makeEl('span', 'subtopic-title', subtopic.title),
+      makeEl('span', 'subtopic-desc', subtopic.description || subtopic.skill || topicTitle || '')
     );
-    const title = makeEl('h3', 'topic-card-title', subtopic.title);
-    const desc = makeEl('p', 'topic-card-desc', subtopic.description || subtopic.skill || topicTitle || '');
-    const footer = makeEl('div', 'topic-card-footer');
-    footer.append(
-      makeEl('span', 'topic-card-paragraph', subtopic.paragraphRef || ''),
-      makeEl('span', 'topic-card-go', 'Перейти к заданиям →')
+    const side = makeEl('div', 'subtopic-side');
+    side.append(
+      makeEl('span', 'subtopic-count', `${count} заданий`),
+      makeEl('span', 'subtopic-go', 'Перейти →')
     );
-    card.append(top, title, desc, footer);
-    cards.push(card);
-  } else {
-    const card = makeEl('div', 'topic-card topic-card-disabled');
-    const top = makeEl('div', 'topic-card-top');
-    top.append(
-      makeEl('span', 'badge badge-soon', 'Скоро'),
-      makeEl('span', 'topic-card-count', subtopic.plannedCount ? `По плану: ${subtopic.plannedCount}` : '')
-    );
-    const title = makeEl('h3', 'topic-card-title', subtopic.title);
-    const desc = makeEl('p', 'topic-card-desc', subtopic.skill || 'Задания по этой теме ещё готовятся.');
-    card.append(top, title, desc);
-    cards.push(card);
+    row.append(main, side);
+    return row;
   }
-  return cards;
+
+  const row = makeEl('div', 'subtopic-row subtopic-row-stub');
+  const main = makeEl('div', 'subtopic-main');
+  main.append(
+    makeEl('span', 'subtopic-title', subtopic.title),
+    makeEl('span', 'subtopic-desc', subtopic.skill || 'Задания по этой теме ещё готовятся.')
+  );
+  const side = makeEl('div', 'subtopic-side');
+  if (subtopic.plannedCount) {
+    side.append(makeEl('span', 'subtopic-count', `По плану: ${subtopic.plannedCount}`));
+  }
+  if (subtopic.paragraphRef) {
+    side.append(makeEl('span', 'subtopic-ref', subtopic.paragraphRef));
+  }
+  side.append(makeEl('span', 'badge badge-soon', 'Скоро'));
+  row.append(main, side);
+  return row;
 }
 
-function buildStubTopicCard(topic) {
-  const card = makeEl('div', 'topic-card topic-card-disabled');
-  const top = makeEl('div', 'topic-card-top');
-  top.append(makeEl('span', 'badge badge-soon', 'Скоро'));
-  const title = makeEl('h3', 'topic-card-title', topic.title);
-  const desc = makeEl('p', 'topic-card-desc', 'Задания по этой теме ещё готовятся.');
-  card.append(top, title, desc);
-  return card;
+function buildTopicBlock(topic, gradeNumber, options = {}) {
+  const { forceOpen = false, subtopicsOverride = null } = options;
+  const subtopics = subtopicsOverride || topicSubtopics(topic);
+
+  // Если у темы нет подтем (заглушка курса) — показываем её как конечный пункт.
+  if (topicSubtopics(topic).length === 0) {
+    const row = makeEl('div', 'stub-topic-row');
+    row.append(
+      makeEl('span', 'stub-topic-title', topic.title),
+      makeEl('span', 'badge badge-soon', 'Скоро')
+    );
+    return row;
+  }
+
+  const open = forceOpen || state.expandedTopics.has(topic.id);
+  const block = makeEl('div', 'catalog-topic');
+
+  const toggle = makeEl('button', 'catalog-topic-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const left = makeEl('span', 'catalog-topic-name', topic.title);
+  const right = makeEl('span', 'toggle-right');
+  const hasAvailable = subtopics.some((s) => Number(s.taskCount || 0) > 0);
+  if (hasAvailable) right.append(makeEl('span', 'badge badge-available', 'Есть задания'));
+  right.append(makeEl('span', 'toggle-meta', `${subtopics.length} подтем`), makeChevron(open));
+  toggle.append(left, right);
+  if (!forceOpen) {
+    toggle.addEventListener('click', () => toggleTopic(topic.id));
+  }
+  block.append(toggle);
+
+  if (open) {
+    const list = makeEl('div', 'subtopic-list');
+    subtopics.forEach((sub) => list.append(buildSubtopicRow(sub, topic.title)));
+    block.append(list);
+  }
+  return block;
 }
 
-function renderCatalog() {
-  els.catalogList.innerHTML = '';
-  ensureValidSelection();
+function buildSectionBlock(section, gradeNumber, options = {}) {
+  const { forceOpen = false, topicsOverride = null } = options;
+  const topics = topicsOverride || sectionTopics(section).map((topic) => ({ topic, subtopicsOverride: null }));
+  const open = forceOpen || state.expandedSections.has(section.id);
+
+  const block = makeEl('div', 'catalog-section');
+  const toggle = makeEl('button', 'catalog-section-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const title = makeEl('span', 'catalog-section-title', section.title);
+  const right = makeEl('span', 'toggle-right');
+  if (sectionHasAvailable(section)) right.append(makeEl('span', 'badge badge-available', 'Есть задания'));
+  right.append(makeEl('span', 'toggle-meta', `${topics.length} тем`), makeChevron(open));
+  toggle.append(title, right);
+  if (!forceOpen) {
+    toggle.addEventListener('click', () => toggleSection(section.id));
+  }
+  block.append(toggle);
+
+  if (open) {
+    const body = makeEl('div', 'catalog-section-body');
+    topics.forEach(({ topic, subtopicsOverride }) => {
+      body.append(buildTopicBlock(topic, gradeNumber, { forceOpen, subtopicsOverride }));
+    });
+    block.append(body);
+  }
+  return block;
+}
+
+function buildCourseGroup(subjectTitle, course, grade, sectionsElements) {
+  const courseGroup = makeEl('div', 'catalog-group');
+  const head = makeEl('div', 'catalog-group-head');
+  head.append(
+    makeEl('span', 'catalog-subject', subjectTitle),
+    makeEl('span', 'catalog-course', `${course.title} · ${grade.grade} класс`)
+  );
+  courseGroup.append(head);
+  sectionsElements.forEach((el) => courseGroup.append(el));
+  return courseGroup;
+}
+
+function renderCatalogNormal() {
   const subject = getSelectedSubject();
-
   if (!subject) {
     els.catalogList.append(makeEl('p', 'catalog-empty', 'Каталог тем пока пуст.'));
     return;
@@ -279,50 +413,126 @@ function renderCatalog() {
     if (!grade) continue;
     renderedCourses += 1;
 
-    const courseGroup = makeEl('div', 'catalog-group');
-    const head = makeEl('div', 'catalog-group-head');
-    head.append(
-      makeEl('span', 'catalog-subject', subject.title),
-      makeEl('span', 'catalog-course', `${course.title} · ${gradeNumber} класс`)
-    );
-    courseGroup.append(head);
-
-    let hasAnyContent = false;
+    const sectionEls = [];
     for (const section of grade.sections || []) {
-      const sectionBlock = makeEl('div', 'catalog-section-block');
-      sectionBlock.append(makeEl('div', 'catalog-section-title', section.title));
-
-      const cards = makeEl('div', 'catalog-cards');
-      for (const topic of section.topics || []) {
-        const subtopics = Array.isArray(topic.subtopics) ? topic.subtopics : [];
-        if (subtopics.length > 0) {
-          if (topic.title) {
-            sectionBlock.append(makeEl('div', 'catalog-topic-title', topic.title));
-          }
-          for (const subtopic of subtopics) {
-            for (const card of buildTopicCard(subtopic, gradeNumber, topic.title)) {
-              cards.append(card);
-              hasAnyContent = true;
-            }
-          }
-        } else {
-          for (const card of [buildStubTopicCard(topic)]) {
-            cards.append(card);
-            hasAnyContent = true;
-          }
-        }
-      }
-      if (cards.children.length > 0) sectionBlock.append(cards);
-      courseGroup.append(sectionBlock);
+      if (!sectionTopics(section).length) continue;
+      sectionEls.push(buildSectionBlock(section, gradeNumber));
     }
-
-    if (hasAnyContent) els.catalogList.append(courseGroup);
+    if (sectionEls.length) {
+      els.catalogList.append(buildCourseGroup(subject.title, course, grade, sectionEls));
+    }
   }
 
   if (renderedCourses === 0) {
     els.catalogList.append(makeEl('p', 'catalog-empty', 'Для выбранного класса темы пока не добавлены.'));
   }
 }
+
+function normalizeSearchText(text) {
+  return String(text || '').toLowerCase().replace(/ё/g, 'е').trim();
+}
+
+/**
+ * Поиск по названиям разделов, тем и подтем по всему каталогу.
+ * Возвращает список групп: subject → course → grade → sections с отфильтрованными темами.
+ */
+function searchCatalog(query) {
+  const q = normalizeSearchText(query);
+  if (!q) return [];
+  const results = [];
+
+  for (const subject of getSubjects()) {
+    for (const course of subject.courses || []) {
+      for (const grade of course.grades || []) {
+        const matchedSections = [];
+
+        for (const section of grade.sections || []) {
+          const sectionMatched = normalizeSearchText(section.title).includes(q);
+          const topics = [];
+
+          for (const topic of sectionTopics(section)) {
+            const subtopics = topicSubtopics(topic);
+            const topicMatched = normalizeSearchText(topic.title).includes(q);
+
+            if (subtopics.length === 0) {
+              if (sectionMatched || topicMatched) {
+                topics.push({ topic, subtopicsOverride: [] });
+              }
+              continue;
+            }
+
+            if (sectionMatched || topicMatched) {
+              topics.push({ topic, subtopicsOverride: null });
+            } else {
+              const matchedSubtopics = subtopics.filter((sub) =>
+                normalizeSearchText(sub.title).includes(q)
+              );
+              if (matchedSubtopics.length) {
+                topics.push({ topic, subtopicsOverride: matchedSubtopics });
+              }
+            }
+          }
+
+          if (topics.length) matchedSections.push({ section, topics });
+        }
+
+        if (matchedSections.length) {
+          results.push({ subject, course, grade, matchedSections });
+        }
+      }
+    }
+  }
+  return results;
+}
+
+function renderSearchResults() {
+  const q = state.searchQuery.trim();
+  const results = searchCatalog(q);
+  if (!results.length) {
+    els.catalogList.append(makeEl('p', 'catalog-empty', `По запросу «${q}» ничего не найдено.`));
+    return;
+  }
+
+  let foundSections = 0;
+  results.forEach(({ subject, course, grade, matchedSections }) => {
+    foundSections += matchedSections.length;
+    const sectionEls = matchedSections.map(({ section, topics }) =>
+      buildSectionBlock(section, grade.grade, { forceOpen: true, topicsOverride: topics })
+    );
+    els.catalogList.append(buildCourseGroup(subject.title, course, grade, sectionEls));
+  });
+  els.catalogList.prepend(makeEl('p', 'catalog-search-status', `Результаты поиска по всему каталогу: найдено разделов — ${foundSections}.`));
+}
+
+function renderCatalog() {
+  els.catalogList.innerHTML = '';
+  ensureValidSelection();
+  if (state.searchQuery.trim()) {
+    renderSearchResults();
+  } else {
+    renderCatalogNormal();
+  }
+}
+
+function updateSearchUI() {
+  const hasQuery = Boolean(state.searchQuery.trim());
+  els.searchClearBtn.hidden = !state.searchQuery;
+  els.catalogFilters.classList.toggle('searching', hasQuery);
+}
+
+els.catalogSearch.addEventListener('input', () => {
+  state.searchQuery = els.catalogSearch.value;
+  updateSearchUI();
+  if (state.route.view === 'catalog' && state.catalog) renderCatalog();
+});
+
+els.searchClearBtn.addEventListener('click', () => {
+  state.searchQuery = '';
+  els.catalogSearch.value = '';
+  updateSearchUI();
+  renderCatalog();
+  els.catalogSearch.focus();
+});
 
 async function renderCatalogRoute() {
   showLoading();
@@ -333,7 +543,12 @@ async function renderCatalogRoute() {
       state.catalog = await api('/api/catalog');
     }
     ensureValidSelection();
+    if (!state.expansionInitialized) {
+      state.expansionInitialized = true;
+      resetExpansion();
+    }
     renderFilters();
+    updateSearchUI();
     renderCatalog();
     els.loading.hidden = true;
     els.catalogView.hidden = false;
