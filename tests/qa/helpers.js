@@ -47,9 +47,14 @@ function request(port, method, reqPath, body, opts = {}) {
   return new Promise((resolve, reject) => {
     let payload = null;
     const headers = { ...(opts.headers || {}) };
+    const methodUpper = String(method || 'GET').toUpperCase();
     if (body !== undefined && body !== null) {
       payload = typeof body === 'string' ? body : JSON.stringify(body);
-      if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      if (!headers['Content-Type'] && !headers['content-type']) headers['Content-Type'] = 'application/json';
+    }
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(methodUpper)) {
+      const hasOrigin = headers.Origin || headers.origin || headers.Referer || headers.referer;
+      if (!hasOrigin) headers.Origin = `http://127.0.0.1:${port}`;
     }
     if (payload !== null) headers['Content-Length'] = Buffer.byteLength(payload);
 
@@ -84,24 +89,29 @@ function request(port, method, reqPath, body, opts = {}) {
  */
 async function startServer(dataDirGiven) {
   const dataDir = dataDirGiven || makeTempDir();
+  const port = await getFreePort();
   process.env.DATA_DIR = dataDir;
-  // server.js вычисляет PROGRESS_DIR при загрузке модуля, поэтому env задаём до require,
-  // а кэш модуля сбрасываем (иначе повторный вызов использовал бы старый DATA_DIR).
-  delete require.cache[require.resolve(SERVER_PATH)];
-  const { server } = require(SERVER_PATH);
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  const port = server.address().port;
+  process.env.NODE_ENV = 'test';
+  process.env.PUBLIC_ORIGIN = `http://127.0.0.1:${port}`;
+  process.env.PORT = String(port);
+  process.env.HOST = '127.0.0.1';
+  delete process.env.COOKIE_SECURE;
+
+  const { loadConfig } = require(path.join(ROOT, 'server', 'config.js'));
+  const { loadContent } = require(path.join(ROOT, 'server', 'content', 'index.js'));
+  const { buildApp } = require(path.join(ROOT, 'server', 'app.js'));
+  const config = loadConfig(process.env);
+  const content = loadContent({ siteDir: config.siteDir });
+  const app = await buildApp({ config, content });
+  await app.listen({ port, host: '127.0.0.1' });
   return {
-    server,
+    app,
+    server: app.server,
     port,
     dataDir,
     progressFile: path.join(dataDir, 'progress.json'),
     close: async () => {
-      await new Promise((resolve) => server.close(resolve));
-      if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+      await app.close();
     },
   };
 }
@@ -120,7 +130,15 @@ function getFreePort() {
 /** Запускает server/server.js отдельным процессом (для проверки перезапуска). */
 async function spawnServer({ dataDir, port }) {
   const child = spawn(process.execPath, [SERVER_PATH], {
-    env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), DATA_DIR: dataDir },
+    env: {
+      ...process.env,
+      NODE_ENV: 'test',
+      HOST: '127.0.0.1',
+      PORT: String(port),
+      DATA_DIR: dataDir,
+      PUBLIC_ORIGIN: `http://127.0.0.1:${port}`,
+      COOKIE_SECURE: 'false',
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   });

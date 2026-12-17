@@ -1,0 +1,5 @@
+# Пример для продакшена: замените домен на реальный, настройте HTTPS автоматически.
+example.com {
+  encode zstd gzip
+  reverse_proxy app:3000
+}

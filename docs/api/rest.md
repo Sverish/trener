@@ -1,5 +1,22 @@
 # HTTP API (черновой MVP, 17.12.2026)
 
+## API v1 (этап A)
+
+Сервер теперь работает на Fastify (`server/app.js` + `server/server.js`), а новые клиенты используют `/api/v1/*`.
+Реализовано на этапе A:
+- `GET /api/v1/health` — `{ ok: true, service: "trener", time }`;
+- `GET /api/v1/ready` — готовность контента (далее будет проверять БД);
+- `GET /api/v1/catalog` — каталог с вычисляемым `taskCount`;
+- `GET /api/v1/topics/:subtopicId` — **только контент**: `{ topic, tasks: [{ id, statement, difficulty, hint }] }`, без `progress`, `lastAnswers`, `answer`, `solution`.
+
+Безопасность этапа A:
+- CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'` (в production добавляется `upgrade-insecure-requests`);
+- для не-GET запросов к `/api/*` обязательны `Content-Type: application/json` (иначе 415) и `Origin`/`Referer`, совпадающий с `PUBLIC_ORIGIN` (иначе 403);
+- `site/data/**` не раздаётся статикой; неизвестные `/api/v1/*` возвращают конверт `{ error: { code, message, details? }, requestId }`;
+- в production старые `/api/*` (включая `/api/reset`) и JSON-прогресс отключены (`legacyApi=false`).
+
+## Старый API (временно, только dev/test до этапа C)
+
 Сервер: `server/server.js`, запуск `node server/server.js`, по умолчанию `http://localhost:3000`.
 Формат обмена — JSON (`Content-Type: application/json; charset=utf-8`), если не указано иное.
 Ошибки: `{ "error": "текст" }` с соответствующим HTTP-статусом.

@@ -7,9 +7,24 @@
   "scripts": {
     "start": "node server/server.js",
     "build:catalog": "node scripts/build-catalog.js",
-    "test": "node --test tests/*.test.js"
+    "validate:content": "node scripts/validate-content.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test tests/"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=26 <27"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }
