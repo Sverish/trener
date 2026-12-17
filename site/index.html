@@ -41,8 +41,19 @@
       <section id="catalogView" class="catalog-view" hidden>
         <div class="catalog-head">
           <h1 class="catalog-title">Каталог тем</h1>
-          <p class="catalog-subtitle">Выберите тему, чтобы перейти к заданиям. Внутри темы можно решать задания в любом порядке и возвращаться к ним.</p>
         </div>
+
+        <div class="catalog-filters card">
+          <div class="filter-row">
+            <span class="filter-label">Предмет</span>
+            <div id="subjectTabs" class="filter-tabs" role="group" aria-label="Предмет"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">Класс</span>
+            <div id="gradeTabs" class="filter-tabs" role="group" aria-label="Класс"></div>
+          </div>
+        </div>
+
         <div id="catalogList" class="catalog-list"></div>
       </section>
 
