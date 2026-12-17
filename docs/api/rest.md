@@ -13,7 +13,24 @@
 - CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'` (в production добавляется `upgrade-insecure-requests`);
 - для не-GET запросов к `/api/*` обязательны `Content-Type: application/json` (иначе 415) и `Origin`/`Referer`, совпадающий с `PUBLIC_ORIGIN` (иначе 403);
 - `site/data/**` не раздаётся статикой; неизвестные `/api/v1/*` возвращают конверт `{ error: { code, message, details? }, requestId }`;
-- в production старые `/api/*` (включая `/api/reset`) и JSON-прогресс отключены (`legacyApi=false`).
+- в production старые `/api/*` (включая `/api/reset`) и JSON-прогресс отключены (`legacyApi=false`); в dev/test legacy разрешён только на loopback с `http://localhost|127.0.0.1` (иначе конфиг падает fail-fast — для публичного запуска нужен `NODE_ENV=production`);
+- `ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST=1` — только для локального production-теста на loopback; не отменяет обязательный `PRIVATE_DATA_KEY` и запрещён для не-loopback хостов/origin.
+
+### Аккаунты и сессии (этап B)
+
+SQLite (`node:sqlite`) + миграция `server/db/migrations/001_init.sql`; пароли владельца/репетиторов — scrypt (N=131072, r=8, p=1, maxmem=256 МиБ), ученики входят по личному ключу (в БД — только SHA-256-хеш ключа), сессии — в таблице `sessions` (в БД только SHA-256-хеш токена, cookie `HttpOnly; SameSite=Lax; Path=/`, в production `Secure` и префикс `__Host-`).
+
+- `POST /api/v1/auth/key` — `{ key }` → `200 { user: { id, login, displayName, role } }` + сессионная cookie; неверный/отозванный/отключённый ключ → `401 INVALID_CREDENTIALS` (одинаковый ответ); rate limit по IP и IP+ключ (429 + `Retry-After`).
+- `POST /api/v1/auth/admin` — `{ login, password }` → `200 { user }` + cookie (только роль `admin`, scrypt); неверный логин/пароль/роль → одинаковый `401 INVALID_CREDENTIALS`; rate limit по IP и IP+логин; при устаревших параметрах scrypt хеш пересчитывается.
+- `POST /api/v1/auth/logout` — с `Content-Type: application/json`, `Origin` и телом `{}`; удаляет текущую сессию и очищает cookie → `204` (как и для всех не-GET `/api/*`, отсутствие Origin/JSON даёт 403/415).
+- `GET /api/v1/me` — `{ id, login, displayName, role }` (без `realName`/хешей); требуется сессия.
+- `PATCH /api/v1/me` — `{ displayName }` (1–64 символа, без управляющих символов и `< >`) → профиль.
+- `POST /api/v1/auth/password` — `{ currentPassword, newPassword }` (только для парольных аккаунтов; ученику — `400 PASSWORD_NOT_SUPPORTED`); инвалидирует остальные сессии.
+- `DELETE /api/v1/me` — `{ password }` или `{ key }` (подтверждение по типу аккаунта); каскадно удаляет пользователя, сессии, попытки, приватные данные; `204`.
+- Ответы `/api/v1/auth/*` и `/api/v1/me*` отдаются с `Cache-Control: private, no-store` и `Vary: Cookie`.
+- `GET /api/v1/ready` проверяет БД (`SELECT 1`), при недоступности — `503 NOT_READY` без деталей.
+
+Скрипты: `node scripts/create-user.js --role admin|tutor --login <login> [--name <ник>] [--password <пароль>]` (пароль показывается один раз; без `--password` генерируется), `node scripts/reset-password.js <login>` (новый пароль, все сессии инвалидируются), `node scripts/backup-db.js [dest]` (консистентная копия SQLite + `PRAGMA integrity_check`).
 
 ## Старый API (временно, только dev/test до этапа C)
 

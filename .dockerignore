@@ -1,0 +1,27 @@
+# Секреты и локальные данные не должны попадать в Docker-образ
+.git
+.gitignore
+.github
+.vscode
+.idea
+.env
+.env.*
+node_modules
+npm-debug.log*
+*.log
+
+# Базы данных, прогресс, бэкапы и приватные материалы
+server/data/
+backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.progress.json
+progress-export-*.json
+students-private/
+journal-private/
+materials/
+
+# Не нужны в рантайм-образе
+docs
+tests

@@ -10,6 +10,10 @@ const { serializerCompiler, validatorCompiler, hasZodFastifySchemaValidationErro
 const { loadConfig } = require('./config');
 const { loadContent } = require('./content');
 const { HttpError } = require('./errors');
+const { openDatabase } = require('./db/connection');
+const { migrate } = require('./db/migrate');
+const { createRepositories } = require('./db/repositories');
+const { createRateLimiter } = require('./security/rate-limit');
 const { v1Routes } = require('./routes/v1');
 const { legacyRoutes } = require('./routes/legacy');
 
@@ -32,7 +36,7 @@ function checkOriginAndJson(request, config) {
   if (!String(request.url).startsWith('/api/')) return;
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return;
 
-  const methodHasBody = ['POST', 'PUT', 'PATCH'].includes(request.method);
+  const methodHasBody = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method);
   if (methodHasBody) {
     const contentType = String(request.headers['content-type'] || '');
     if (!/^application\/json\b/i.test(contentType)) {
@@ -73,12 +77,18 @@ async function buildApp(opts = {}) {
   const logger =
     appOptions.logger !== undefined
       ? appOptions.logger
-      : config.nodeEnv === 'test'
+      : config.nodeEnv === 'test' && !opts.loggerStream
         ? false
         : {
             level: config.logLevel,
+            ...(opts.loggerStream ? { stream: opts.loggerStream } : {}),
             redact: {
-              paths: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
+              paths: [
+                'req.headers.cookie',
+                'req.headers.authorization',
+                'req.headers["x-api-key"]',
+                'res.headers["set-cookie"]',
+              ],
               censor: '[redacted]',
             },
           };
@@ -90,8 +100,21 @@ async function buildApp(opts = {}) {
     ...(appOptions.fastify || {}),
   });
 
+  const ownsDb = !opts.db;
+  const db = opts.db || openDatabase(config.databasePath);
+  migrate(db);
+  const repos = createRepositories(db);
+  const nowFn = opts.now || (() => new Date());
+  const rateLimiter = opts.rateLimiter || createRateLimiter({ now: () => nowFn().getTime() });
+
   app.decorate('config', config);
   app.decorate('content', content);
+  app.decorate('db', db);
+  app.decorate('repos', repos);
+  app.decorate('now', nowFn);
+  app.decorate('rateLimiter', rateLimiter);
+  app.decorateRequest('user', null);
+  app.decorateRequest('sessionTokenHash', null);
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
@@ -101,9 +124,32 @@ async function buildApp(opts = {}) {
     const isV1 = isApiV1(request.url);
 
     let status = Number(err.statusCode) || 500;
-    let code = typeof err.code === 'string' && err.code.startsWith('FST_') ? 'BAD_REQUEST' : err.code;
+    let code = err.code;
+    if (typeof code === 'string' && code.startsWith('FST_')) {
+      code =
+        status === 403
+          ? 'FORBIDDEN'
+          : status === 404
+            ? 'NOT_FOUND'
+            : status === 413
+              ? 'PAYLOAD_TOO_LARGE'
+              : status === 415
+                ? 'UNSUPPORTED_MEDIA_TYPE'
+                : status === 429
+                  ? 'RATE_LIMITED'
+                  : status >= 500
+                    ? 'INTERNAL_ERROR'
+                    : 'BAD_REQUEST';
+    }
     let message = err.message || 'Внутренняя ошибка сервера';
     let details;
+
+    if (err instanceof HttpError && err.details !== undefined) {
+      details = err.details;
+    }
+    if (err.retryAfter) {
+      reply.header('Retry-After', String(err.retryAfter));
+    }
 
     if (hasZodFastifySchemaValidationErrors(err) || err.validation || (err.name === 'ZodError')) {
       status = 400;
@@ -124,7 +170,7 @@ async function buildApp(opts = {}) {
       message = 'Неподдерживаемый тип содержимого';
     } else if (status === 400) {
       code = code || 'BAD_REQUEST';
-    } else if (status >= 500) {
+    } else if (status >= 500 && !(err instanceof HttpError)) {
       request.log.error({ err }, 'Необработанная ошибка запроса');
       status = 500;
       code = 'INTERNAL_ERROR';
@@ -168,8 +214,37 @@ async function buildApp(opts = {}) {
   });
   await app.register(fastifyCookie);
 
-  app.addHook('preHandler', async (request) => {
+  // Проверка Origin/Content-Type до валидации тела и до rate limit/аутентификации.
+  app.addHook('onRequest', async (request) => {
     checkOriginAndJson(request, config);
+  });
+
+  // Очистка истёкших сессий/инвайтов при старте и раз в час (в тестах таймер не запускаем).
+  try {
+    repos.cleanupExpired(nowFn().toISOString());
+  } catch (err) {
+    app.log.error({ err }, 'Не удалось очистить истёкшие сессии');
+  }
+  let cleanupTimer = null;
+  if (!config.isTest) {
+    cleanupTimer = setInterval(() => {
+      try {
+        repos.cleanupExpired(nowFn().toISOString());
+      } catch (err) {
+        app.log.error({ err }, 'Ошибка очистки истёкших сессий');
+      }
+    }, 60 * 60 * 1000);
+    if (typeof cleanupTimer.unref === 'function') cleanupTimer.unref();
+  }
+  app.addHook('onClose', async () => {
+    if (cleanupTimer) clearInterval(cleanupTimer);
+    if (ownsDb) {
+      try {
+        db.close();
+      } catch {
+        // ignore
+      }
+    }
   });
 
   await app.register(v1Routes);

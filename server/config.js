@@ -3,6 +3,7 @@
 
 const path = require('node:path');
 const { z } = require('zod');
+const { parseKey } = require('./security/private-data');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
@@ -31,6 +32,11 @@ const envSchema = z.object({
   PORT: intFromEnv(3000, 1, 65535),
   HOST: z.string().min(1).default('127.0.0.1'),
   DATA_DIR: z.string().min(1).optional(),
+  DATABASE_PATH: z.string().min(1).optional(),
+  PRIVATE_DATA_KEY: z.string().optional(),
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_ADMIN_CHAT_ID: z.string().optional(),
+  TELEGRAM_NOTIFICATIONS_ENABLED: boolFromEnv(false),
   PUBLIC_ORIGIN: z.string().url().optional(),
   COOKIE_SECURE: boolFromEnv(false),
   ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST: boolFromEnv(false),
@@ -43,6 +49,7 @@ const envSchema = z.object({
   RATE_LIMIT_REGISTER_IP: intFromEnv(10, 1, 10000),
   RATE_LIMIT_ANSWER_USER: intFromEnv(120, 1, 100000),
   RATE_LIMIT_INVITES_USER: intFromEnv(10, 1, 10000),
+  RATE_LIMIT_GUEST_IP: intFromEnv(60, 1, 100000),
 }).passthrough();
 
 /**
@@ -60,7 +67,27 @@ function loadConfig(env = process.env) {
   const e = parsed.data;
   const nodeEnv = e.NODE_ENV;
   const port = e.PORT;
-  const publicOrigin = new URL(e.PUBLIC_ORIGIN || `http://localhost:${port}`).origin;
+  const isLoopbackHost = (/** @type {string} */ value) =>
+    ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(String(value).toLowerCase());
+
+  let publicUrl;
+  try {
+    publicUrl = new URL(e.PUBLIC_ORIGIN || `http://localhost:${port}`);
+  } catch {
+    throw new Error('Некорректная конфигурация: PUBLIC_ORIGIN не является URL');
+  }
+  if (
+    !['http:', 'https:'].includes(publicUrl.protocol) ||
+    publicUrl.origin === 'null' ||
+    publicUrl.username ||
+    publicUrl.password
+  ) {
+    throw new Error('Некорректная конфигурация: PUBLIC_ORIGIN должен быть http(s)-origin без логина/пароля');
+  }
+  if (publicUrl.pathname !== '/' || publicUrl.search || publicUrl.hash) {
+    throw new Error('Некорректная конфигурация: PUBLIC_ORIGIN должен быть origin без пути, query и hash');
+  }
+  const publicOrigin = publicUrl.origin;
   const allowedOrigins = new Set([publicOrigin]);
   if (!e.PUBLIC_ORIGIN && nodeEnv !== 'production') {
     // Локальная разработка: localhost и 127.0.0.1 — один и тот же компьютер.
@@ -68,15 +95,59 @@ function loadConfig(env = process.env) {
     allowedOrigins.add(`http://127.0.0.1:${port}`);
   }
 
-  if (nodeEnv === 'production' && !e.COOKIE_SECURE && !e.ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST) {
+  const insecureLocalProd = Boolean(e.ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST);
+  if (insecureLocalProd) {
+    if (!isLoopbackHost(e.HOST) || !isLoopbackHost(publicUrl.hostname)) {
+      throw new Error(
+        'Некорректная конфигурация: ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST допустим только для loopback (HOST=localhost/127.0.0.1 и PUBLIC_ORIGIN=http://localhost|127.0.0.1)'
+      );
+    }
+  }
+
+  if (nodeEnv === 'production' && !e.COOKIE_SECURE && !insecureLocalProd) {
     throw new Error('Некорректная конфигурация: в production требуется COOKIE_SECURE=true');
+  }
+  if (nodeEnv === 'production' && !e.PRIVATE_DATA_KEY) {
+    throw new Error('Некорректная конфигурация: в production требуется PRIVATE_DATA_KEY');
+  }
+  if (e.PRIVATE_DATA_KEY) {
+    try {
+      parseKey(e.PRIVATE_DATA_KEY);
+    } catch (err) {
+      throw new Error(`Некорректная конфигурация: PRIVATE_DATA_KEY — ${err.message}`);
+    }
+  }
+  if (nodeEnv === 'production' && publicUrl.protocol !== 'https:' && !insecureLocalProd) {
+    throw new Error('Некорректная конфигурация: в production PUBLIC_ORIGIN должен быть https://');
   }
 
   const trustProxyRaw = e.TRUST_PROXY;
   if (trustProxyRaw.toLowerCase() === 'true') {
-    throw new Error('Некорректная конфигурация: TRUST_PROXY=true запрещён; укажите число хопов или CIDR');
+    throw new Error('Некорректная конфигурация: TRUST_PROXY=true запрещён; укажите 0 или CIDR/loopback прокси');
   }
-  const trustProxy = /^\d+$/.test(trustProxyRaw) ? Number(trustProxyRaw) : trustProxyRaw;
+  /** @type {boolean | string} */
+  let trustProxy = false;
+  if (trustProxyRaw !== '0') {
+    if (/^\d+$/.test(trustProxyRaw)) {
+      // Fastify 5.x намеренно fail-closed для числовых хопов: доверять можно только явному CIDR/loopback.
+      throw new Error(
+        'Некорректная конфигурация: TRUST_PROXY числом хопов >0 не поддерживается; укажите 0 или CIDR/loopback (например 127.0.0.1,::1)'
+      );
+    }
+    trustProxy = trustProxyRaw;
+  }
+  const resolvedDataDir = e.DATA_DIR ? path.resolve(e.DATA_DIR) : path.join(ROOT_DIR, 'server', 'data');
+
+  // Старый API (JSON-прогресс с ответами/решениями и /api/reset) — только локальный dev/test.
+  let legacyApi = false;
+  if (nodeEnv !== 'production') {
+    if (!isLoopbackHost(e.HOST) || publicUrl.protocol !== 'http:' || !isLoopbackHost(publicUrl.hostname)) {
+      throw new Error(
+        'Некорректная конфигурация: legacy API (dev/test) разрешён только на loopback с http://localhost|127.0.0.1; для публичного запуска задайте NODE_ENV=production'
+      );
+    }
+    legacyApi = true;
+  }
 
   return {
     nodeEnv,
@@ -86,7 +157,16 @@ function loadConfig(env = process.env) {
     host: e.HOST,
     rootDir: ROOT_DIR,
     siteDir: path.join(ROOT_DIR, 'site'),
-    dataDir: e.DATA_DIR ? path.resolve(e.DATA_DIR) : path.join(ROOT_DIR, 'server', 'data'),
+    dataDir: resolvedDataDir,
+    databasePath: e.DATABASE_PATH
+      ? path.resolve(e.DATABASE_PATH)
+      : path.join(resolvedDataDir, 'trener.sqlite'),
+    privateDataKey: e.PRIVATE_DATA_KEY || null,
+    telegram: {
+      botToken: e.TELEGRAM_BOT_TOKEN || null,
+      adminChatId: e.TELEGRAM_ADMIN_CHAT_ID || null,
+      enabled: Boolean(e.TELEGRAM_NOTIFICATIONS_ENABLED && e.TELEGRAM_BOT_TOKEN && e.TELEGRAM_ADMIN_CHAT_ID),
+    },
     publicOrigin,
     allowedOrigins: [...allowedOrigins],
     cookieSecure: Boolean(e.COOKIE_SECURE),
@@ -100,9 +180,10 @@ function loadConfig(env = process.env) {
       registerIp: e.RATE_LIMIT_REGISTER_IP,
       answerUser: e.RATE_LIMIT_ANSWER_USER,
       invitesUser: e.RATE_LIMIT_INVITES_USER,
+      guestIp: e.RATE_LIMIT_GUEST_IP,
     },
-    // Старый API (JSON-прогресс) живёт только в dev/test до этапа C.
-    legacyApi: nodeEnv !== 'production',
+    legacyApi,
+    insecureLocalProd,
   };
 }
 

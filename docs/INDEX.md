@@ -12,7 +12,7 @@
 | [`curriculum/README.md`](curriculum/README.md) | Учебные программы, источники, ТЗ на контент (владелец — `curriculum`) | curriculum, curriculum-reviewer |
 | [`glossary.md`](glossary.md) | Единые термины проекта | всем |
 | [`CHANGELOG.md`](CHANGELOG.md) | Журнал изменений проекта | всем |
-| [`decisions/`](decisions/) | Принятые архитектурные и организационные решения (ADR) | всем |
+| [`decisions/`](decisions/) | Принятые архитектурные и организационные решения (ADR): ADR-0001, ADR-0002, ADR-0003 (ноутбук владельца как сервер, SQLite, Fastify) | всем |
 | [`frontend/README.md`](frontend/README.md) | Заметки по фронтенду: hash-роутер, каталог-аккордеон, навигатор заданий, итоговое окно | frontend |
 | [`qa/README.md`](qa/README.md) | Тесты и отчёты QA, порядок запуска | qa, backend, frontend |
 

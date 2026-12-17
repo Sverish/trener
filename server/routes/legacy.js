@@ -67,7 +67,8 @@ async function legacyRoutes(app) {
     try {
       check = checkRootsAnswer(answer, task.answer);
     } catch (err) {
-      throw apiError(500, 'INTERNAL_ERROR', err.message);
+      request.log.error({ err }, 'Ошибка проверки ответа (legacy)');
+      throw apiError(500, 'INTERNAL_ERROR', 'Внутренняя ошибка сервера');
     }
 
     const progress = store.loadProgress();

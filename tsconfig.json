@@ -13,5 +13,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["server/**/*.js", "scripts/validate-content.js"]
+  "include": ["server/**/*.js", "scripts/**/*.js"]
 }

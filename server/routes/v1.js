@@ -4,10 +4,12 @@
 const { z } = require('zod');
 const { publicTask } = require('../dto');
 const { apiError } = require('../errors');
+const { authRoutes } = require('./auth');
+const { meRoutes } = require('./me');
 
 /**
- * Публичное API v1 (этап A): health, ready, каталог, тема (только контент).
- * Аккаунты и персональный прогресс добавляются на этапе B/C.
+ * Публичное API v1: health, ready, каталог, тема (только контент) + аккаунты/сессии.
+ * Персональный прогресс и админка добавляются на этапах C/D.
  */
 async function v1Routes(app) {
   app.get('/api/v1/health', async () => ({
@@ -18,6 +20,12 @@ async function v1Routes(app) {
 
   app.get('/api/v1/ready', async () => {
     if (!app.content || !app.content.catalog) {
+      throw apiError(503, 'NOT_READY', 'Сервис не готов');
+    }
+    try {
+      app.db.prepare('SELECT 1 AS ok').get();
+    } catch {
+      app.log.error('База данных недоступна');
       throw apiError(503, 'NOT_READY', 'Сервис не готов');
     }
     return { ok: true, service: 'trener', time: new Date().toISOString() };
@@ -38,6 +46,9 @@ async function v1Routes(app) {
       };
     }
   );
+
+  await app.register(authRoutes);
+  await app.register(meRoutes);
 }
 
 module.exports = { v1Routes };

@@ -11,4 +11,14 @@ function publicTask(task) {
   };
 }
 
-module.exports = { publicTask };
+/** Публичный профиль пользователя: без passwordHash, realName, disabledAt. */
+function publicUser(user) {
+  return {
+    id: user.id,
+    login: user.login,
+    displayName: user.displayName,
+    role: user.role,
+  };
+}
+
+module.exports = { publicTask, publicUser };

@@ -18,6 +18,9 @@ async function main() {
   }
 
   const config = loadConfig(process.env);
+  if (config.insecureLocalProd) {
+    console.warn('ВНИМАНИЕ: ALLOW_INSECURE_COOKIE_FOR_LOCAL_PROD_TEST=1 — cookie без Secure/__Host-; только для локального теста на loopback!');
+  }
   const content = loadContent({ siteDir: config.siteDir });
   const app = await buildApp({ config, content });
 

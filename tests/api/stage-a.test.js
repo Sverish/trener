@@ -159,12 +159,25 @@ test('безопасность: CSP, статика, запрет /data/**, Orig
 });
 
 test('production-режим: нет legacy API и /api/reset; строгий конфиг', async () => {
+  const key = Buffer.alloc(32, 7).toString('base64');
   assert.throws(() => loadConfig({ NODE_ENV: 'production', COOKIE_SECURE: 'false' }), /COOKIE_SECURE=true/);
-  assert.throws(() => loadConfig({ NODE_ENV: 'production', COOKIE_SECURE: 'true', TRUST_PROXY: 'true' }), /TRUST_PROXY=true/);
+  assert.throws(() => loadConfig({ NODE_ENV: 'production', COOKIE_SECURE: 'true', TRUST_PROXY: 'true' }), /PRIVATE_DATA_KEY/);
+  assert.throws(
+    () =>
+      loadConfig({
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'true',
+        PRIVATE_DATA_KEY: key,
+        PUBLIC_ORIGIN: 'https://trener.example',
+        TRUST_PROXY: 'true',
+      }),
+    /TRUST_PROXY=true/
+  );
 
   const env = testEnv({
     NODE_ENV: 'production',
     COOKIE_SECURE: 'true',
+    PRIVATE_DATA_KEY: key,
     PUBLIC_ORIGIN: 'https://trener.example',
   });
   const { app } = await makeApp(env);
