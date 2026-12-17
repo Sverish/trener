@@ -1,0 +1,14 @@
+{
+  "name": "trener",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Учебный веб-тренажёр по математике, физике и информатике",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
