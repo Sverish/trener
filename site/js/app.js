@@ -38,6 +38,7 @@ const els = {
   loginInput: document.getElementById('loginInput'),
   loginPassword: document.getElementById('loginPassword'),
   adminLoginBtn: document.getElementById('adminLoginBtn'),
+  ownerLoginToggleBtn: document.getElementById('ownerLoginToggleBtn'),
 
   catalogView: document.getElementById('catalogView'),
   catalogList: document.getElementById('catalogList'),
@@ -174,10 +175,25 @@ function showLoginError(message) {
   els.loginError.hidden = false;
 }
 
+function showOwnerLogin(show) {
+  els.keyLoginForm.hidden = show;
+  els.adminLoginForm.hidden = !show;
+  els.ownerLoginToggleBtn.textContent = show ? '← Вход для ученика' : 'Вход для владельца';
+  els.ownerLoginToggleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+  els.loginError.hidden = true;
+  els.loginError.textContent = '';
+  if (show) els.loginInput.focus();
+  else els.keyInput.focus();
+}
+
 function openLoginModal() {
   state.lastFocusLogin = document.activeElement;
   els.loginError.hidden = true;
   els.loginError.textContent = '';
+  els.keyInput.value = '';
+  els.loginInput.value = '';
+  els.loginPassword.value = '';
+  showOwnerLogin(false);
   els.loginModal.hidden = false;
   document.body.classList.add('modal-open');
   els.keyInput.focus();
@@ -191,6 +207,7 @@ function closeLoginModal() {
   els.loginInput.value = '';
   els.loginPassword.value = '';
   els.loginError.hidden = true;
+  showOwnerLogin(false);
   if (
     state.lastFocusLogin &&
     typeof state.lastFocusLogin.focus === 'function' &&
@@ -1507,6 +1524,9 @@ els.loginModal.addEventListener('click', (event) => {
 });
 els.keyLoginForm.addEventListener('submit', submitKeyLogin);
 els.adminLoginForm.addEventListener('submit', submitAdminLogin);
+els.ownerLoginToggleBtn.addEventListener('click', () => {
+  showOwnerLogin(els.adminLoginForm.hidden);
+});
 
 els.answerInput.addEventListener('input', () => {
   if (els.answerInput.getAttribute('aria-invalid') === 'true') {

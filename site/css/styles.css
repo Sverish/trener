@@ -201,10 +201,10 @@ body {
   margin-top: 4px;
 }
 
-.login-sep {
-  height: 1px;
-  margin: 20px 0 4px;
-  background: var(--border);
+.login-toggle {
+  display: block;
+  margin: 16px auto 0;
+  text-align: center;
 }
 
 .form-error {

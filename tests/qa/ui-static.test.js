@@ -114,8 +114,10 @@ test('базовая доступность и семантика index.html', (
   }
   // Формы входа не должны отправлять ключ/пароль через GET в URL при отключённом JS.
   assert.match(indexHtml, /<form id="keyLoginForm"[^>]*method="post"/);
-  assert.match(indexHtml, /<form id="adminLoginForm"[^>]*method="post"/);
+  assert.match(indexHtml, /<form id="adminLoginForm"[^>]*method="post"[^>]*hidden/);
   assert.match(indexHtml, /<form id="adminCreateForm"[^>]*method="post"/);
+  assert.match(indexHtml, /id="ownerLoginToggleBtn"[^>]*type="button"/);
+  assert.ok(!indexHtml.includes('Ученик входит по личному ключу'), 'подпись про вход ученика/владельца убрана');
 });
 
 test('в репозитории нет секретов и реальных данных; server/data исключён из git', () => {
