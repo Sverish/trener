@@ -1,6 +1,6 @@
 # Алгебра, 9 класс — структура банка заданий
 
-**Статус:** проект структуры (согласуется с `docs/api/content-schema.md`, владелец — `backend`); формат унифицирован с `../algebra-8/task-structure.md` и `../geometry-8/task-structure.md` (с учётом замечаний ревью 8 класса: единый формат `counts`, `referenceId`, относительный `dataFile`, канонический `matching`-объект, `criteria` 0/1/2, `rounding`/`tolerance`, теги `"ОГЭ-N"`). Реальных заданий в документе нет — только схема, правила, ID и skeleton-примеры с плейсхолдерами.
+**Статус:** целевая расширенная схема для массового наполнения; действующий контракт чернового MVP — `docs/api/content-schema.md` v1.0 (упрощённый формат `short_answer` + `roots`, текущий файл 8 класса `site/data/math/8/algebra/uravneniya-i-sistemy.json`). Формат унифицирован с `../algebra-8/task-structure.md` и `../geometry-8/task-structure.md` (с учётом замечаний ревью 8 класса: единый формат `counts`, `referenceId`, относительный `dataFile`, канонический `matching`-объект, `criteria` 0/1/2, `rounding`/`tolerance`, теги `"ОГЭ-N"`). Реальных заданий в документе нет — только схема, правила, ID и skeleton-примеры с плейсхолдерами.
 **Дата:** 17.12.2026. **Автор:** `curriculum`.
 **Связанные файлы:** `plan.md` (план по темам и количеству), `catalog-skeleton.json` (дерево без заданий), `../geometry-9/task-structure.md` (специфика геометрии), `../../api/README.md`.
 

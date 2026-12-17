@@ -6,12 +6,15 @@
 | [`team.md`](team.md) | Роли агентов, команды запуска, пошаговый workflow, правила эскалации | `lead`, люди |
 | [`ownership.md`](ownership.md) | Полная матрица «путь → владелец → правила» | всем агентам |
 | [`План_сайта.md`](План_сайта.md) | Подробный план сайта: дизайн, функции, структура, темы по классам, ОГЭ, архитектура, дорожная карта | frontend, backend, curriculum, lead |
-| [`api/README.md`](api/README.md) | Контракты API и схем данных (владелец — `backend`) | backend, frontend, curriculum |
+| [`api/README.md`](api/README.md) | Обзор контрактов API и схем данных (владелец — `backend`) | backend, frontend, curriculum |
+| [`api/content-schema.md`](api/content-schema.md) | Действующая схема данных v1.0: каталог, банк заданий, правило `roots`, объекты API, файл прогресса | backend, frontend, curriculum, QA |
+| [`api/rest.md`](api/rest.md) | Реализованные HTTP-эндпоинты, статика, ошибки и планы развития | backend, frontend, QA |
 | [`curriculum/README.md`](curriculum/README.md) | Учебные программы, источники, ТЗ на контент (владелец — `curriculum`) | curriculum, curriculum-reviewer |
 | [`glossary.md`](glossary.md) | Единые термины проекта | всем |
 | [`CHANGELOG.md`](CHANGELOG.md) | Журнал изменений проекта | всем |
 | [`decisions/`](decisions/) | Принятые архитектурные и организационные решения (ADR) | всем |
-| [`frontend/README.md`](frontend/README.md) | Заметки по фронтенду (если нужны) | frontend |
+| [`frontend/README.md`](frontend/README.md) | Заметки по фронтенду: hash-роутер, каталог-аккордеон, навигатор заданий, итоговое окно | frontend |
+| [`qa/README.md`](qa/README.md) | Тесты и отчёты QA, порядок запуска | qa, backend, frontend |
 
 ## С чего начать агенту
 1. Прочитай `AGENTS.md` и `docs/ownership.md` — где твоя зона.
