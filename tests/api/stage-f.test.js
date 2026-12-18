@@ -186,6 +186,8 @@ test('этап F: PowerShell-скрипты автоматизации корр�
     'run-backup.ps1',
     'health-check.ps1',
     'start-public-tunnel.ps1',
+    'run-public-tunnel.ps1',
+    'install-public-tunnel-task.ps1',
     'uninstall-tasks.ps1',
   ];
   const texts = {};
@@ -212,6 +214,13 @@ test('этап F: PowerShell-скрипты автоматизации корр�
   assert.match(texts['start-public-tunnel.ps1'], /PUBLIC_ORIGIN/);
   assert.match(texts['start-public-tunnel.ps1'], /public-url\.txt/);
   assert.match(texts['start-public-tunnel.ps1'], /server\/server\.js/);
+  assert.match(texts['run-public-tunnel.ps1'], /serveousercontent/);
+  assert.match(texts['run-public-tunnel.ps1'], /PUBLIC_ORIGIN/);
+  assert.match(texts['run-public-tunnel.ps1'], /public-url\.txt/);
+  assert.match(texts['run-public-tunnel.ps1'], /Wait-Process/);
+  assert.match(texts['run-public-tunnel.ps1'], /server\/server\.js/);
+  assert.match(texts['install-public-tunnel-task.ps1'], /Register-ScheduledTask/);
+  assert.match(texts['install-public-tunnel-task.ps1'], /run-public-tunnel\.ps1/);
   assert.match(texts['uninstall-tasks.ps1'], /Stop-ScheduledTask/);
 
   assert.match(texts['run-server.ps1'], /logs/);
