@@ -7,10 +7,16 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not $NodePath) {
   $NodePath = (Get-Command node -ErrorAction Stop).Source
 }
+$Mutex = New-Object System.Threading.Mutex($false, 'Local\TrenerAppServer')
+if (-not $Mutex.WaitOne(0)) { exit 0 }
 $LogDir = Join-Path $Root 'logs'
 if (-not (Test-Path -LiteralPath $LogDir)) {
   New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 }
 $Log = Join-Path $LogDir 'server.log'
-& $NodePath (Join-Path $Root 'server\server.js') *>> $Log
-exit $LASTEXITCODE
+while ($true) {
+  Add-Content -LiteralPath $Log -Value "$(Get-Date -Format s) starting server" -Encoding UTF8
+  & $NodePath (Join-Path $Root 'server\server.js') *>> $Log
+  Add-Content -LiteralPath $Log -Value "$(Get-Date -Format s) server exited code=$LASTEXITCODE; restarting in 3s" -Encoding UTF8
+  Start-Sleep -Seconds 3
+}

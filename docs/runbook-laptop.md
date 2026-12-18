@@ -84,7 +84,7 @@ URL: `https://quick-hedgehog-5724.a.tuna.free` (пишется в `logs\public-u
 
 Сессия Tuna действует до истечения срока (сейчас до 17.01.2027); после этого выполните `tuna login` заново. При необходимости постоянный поддомен можно посмотреть в личном кабинете или в логе при запуске `tuna http`.
 
-Автозапуск (от имени администратора): `scripts\windows\install-public-tunnel-task.ps1` — создаёт задачи `TrenerApp` и `TrenerPublicTunnel` (AtStartup, S4U). Без прав администратора процессы можно запустить отдельно (как в текущем тестовом запуске).
+Автозапуск (от имени администратора): `scripts\windows\install-public-tunnel-task.ps1` — создаёт задачи `TrenerApp` и `TrenerPublicTunnel` (AtStartup, S4U). Без прав администратора на ноутбуке созданы ярлыки `Trener App.lnk` и `Trener Tunnel.lnk` в автозагрузке пользователя (`shell:startup`); они запускают те же скрипты скрыто после входа в Windows. Скрипты используют named mutex (нет дублей) и перезапускают сервер/туннель при падении.
 
 Проверить текущий URL:
 ```powershell

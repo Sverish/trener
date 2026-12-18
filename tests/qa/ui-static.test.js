@@ -123,6 +123,9 @@ test('базовая доступность и семантика index.html', (
   assert.match(indexHtml, /<form id="keyLoginForm"[^>]*method="post"/);
   assert.match(indexHtml, /<form id="adminLoginForm"[^>]*method="post"[^>]*hidden/);
   assert.match(indexHtml, /<form id="adminCreateForm"[^>]*method="post"/);
+  assert.match(indexHtml, /Логин ученика \(псевдоним в кабинете владельца\)/);
+  assert.match(indexHtml, /Ключ доступа для входа ученика/);
+  assert.ok(!/Логин для входа/.test(indexHtml), 'логин ученика не должен называться логином для входа');
   assert.match(indexHtml, /<form id="deleteAccountForm"[^>]*method="post"/);
   assert.match(indexHtml, /id="ownerLoginToggleBtn"[^>]*type="button"/);
   assert.ok(!indexHtml.includes('Ученик входит по личному ключу'), 'подпись про вход ученика/владельца убрана');

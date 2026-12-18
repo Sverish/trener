@@ -18,6 +18,8 @@ if (-not $TunaPath) {
   }
 }
 if (-not $TunaPath) { throw 'tuna.exe not found (install tuna-cli: winget install --id yuccastream.tuna)' }
+$Mutex = New-Object System.Threading.Mutex($false, 'Local\TrenerPublicTunnel')
+if (-not $Mutex.WaitOne(0)) { exit 0 }
 
 $LogDir = Join-Path $Root 'logs'
 if (-not (Test-Path -LiteralPath $LogDir)) {
