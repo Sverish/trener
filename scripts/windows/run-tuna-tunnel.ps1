@@ -1,6 +1,6 @@
 param(
   [ValidateRange(1, 65535)][int]$Port = 3000,
-  [string]$Subdomain = 'quick-hedgehog-5724',
+  [ValidatePattern('^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$')][string]$Subdomain = 'quick-hedgehog-5724',
   [string]$TunaPath = ''
 )
 
@@ -19,7 +19,13 @@ if (-not $TunaPath) {
 }
 if (-not $TunaPath) { throw 'tuna.exe not found (install tuna-cli: winget install --id yuccastream.tuna)' }
 $Mutex = New-Object System.Threading.Mutex($false, 'Local\TrenerPublicTunnel')
-if (-not $Mutex.WaitOne(0)) { exit 0 }
+$MutexOwned = $false
+try {
+  $MutexOwned = $Mutex.WaitOne(0)
+} catch [System.Threading.AbandonedMutexException] {
+  $MutexOwned = $true
+}
+if (-not $MutexOwned) { exit 0 }
 
 $LogDir = Join-Path $Root 'logs'
 if (-not (Test-Path -LiteralPath $LogDir)) {

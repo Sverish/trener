@@ -26,6 +26,28 @@ function slugId(prefix) {
 
 function courseFromSkeleton(skeletonRel, courseId, courseTitle, liveLinks = {}) {
   const sk = readJson(skeletonRel);
+  const subtopicIds = new Set();
+  for (const section of sk.sections || []) {
+    for (const topic of section.topics || []) {
+      for (const sub of topic.subtopics || []) subtopicIds.add(sub.id);
+    }
+  }
+  for (const [subId, link] of Object.entries(liveLinks)) {
+    if (!subtopicIds.has(subId)) {
+      throw new Error(`liveLinks: подтема ${subId} отсутствует в скелетоне ${skeletonRel}`);
+    }
+    if (!link || typeof link.dataFile !== 'string' || !link.dataFile) {
+      throw new Error(`liveLinks: для ${subId} не указан dataFile`);
+    }
+    const bankFile = path.resolve(ROOT, 'site', 'data', link.dataFile);
+    const dataRoot = path.resolve(ROOT, 'site', 'data') + path.sep;
+    if (!bankFile.startsWith(dataRoot)) {
+      throw new Error(`liveLinks: dataFile для ${subId} должен быть внутри site/data (${link.dataFile})`);
+    }
+    if (!fs.existsSync(bankFile)) {
+      throw new Error(`liveLinks: файл банка для ${subId} не найден: site/data/${link.dataFile}`);
+    }
+  }
   return {
     id: courseId,
     title: courseTitle,
@@ -154,6 +176,18 @@ mathCourses.push(
     'math-8-uravneniya-i-sistemy-t01-s01': {
       dataFile: 'math/8/algebra/uravneniya-i-sistemy.json',
       description: 'Уравнения видов ax² + c = 0, ax² + bx = 0 и ax² = 0: нахождение корней и случаи, когда корней нет.',
+    },
+    'math-8-uravneniya-i-sistemy-t01-s02': {
+      dataFile: 'math/8/algebra/uravneniya-i-sistemy-diskriminant.json',
+      description: 'Дискриминант D = b² − 4ac и формула корней: решение квадратных уравнений и определение числа корней.',
+    },
+    'math-8-uravneniya-i-sistemy-t01-s03': {
+      dataFile: 'math/8/algebra/uravneniya-i-sistemy-zadachi.json',
+      description: 'Решение текстовых задач с помощью квадратных уравнений: составление уравнения по условию и отбор корней по смыслу задачи.',
+    },
+    'math-8-uravneniya-i-sistemy-t01-s04': {
+      dataFile: 'math/8/algebra/uravneniya-i-sistemy-vieta.json',
+      description: 'Теорема Виета и обратная теорема: связь корней и коэффициентов, нахождение корней и подбор уравнения.',
     },
   })
 );

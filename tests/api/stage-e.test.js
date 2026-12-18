@@ -173,14 +173,11 @@ test('этап E: строгая валидация контента — schemaV
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trener-content-e-'));
   const siteCopy = path.join(tmp, 'site');
   const dataDir = path.join(siteCopy, 'data');
-  fs.mkdirSync(dataDir, { recursive: true });
-  fs.copyFileSync(path.join(SITE_DIR, 'data', 'catalog.json'), path.join(dataDir, 'catalog.json'));
+  fs.cpSync(path.join(SITE_DIR, 'data'), dataDir, { recursive: true });
   const bankPath = path.join(dataDir, 'math', '8', 'algebra', 'uravneniya-i-sistemy.json');
-  fs.mkdirSync(path.dirname(bankPath), { recursive: true });
   const originalBank = JSON.parse(
     fs.readFileSync(path.join(SITE_DIR, 'data', 'math', '8', 'algebra', 'uravneniya-i-sistemy.json'), 'utf8')
   );
-  fs.writeFileSync(bankPath, JSON.stringify(originalBank), 'utf8');
   try {
     assert.doesNotThrow(() => loadContent({ siteDir: siteCopy }));
 

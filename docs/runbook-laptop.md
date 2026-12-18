@@ -75,24 +75,45 @@ Invoke-WebRequest http://127.0.0.1:3000/api/v1/ready -UseBasicParsing
 ```powershell
 # один раз: вход в аккаунт Tuna (сессия хранится в системном keyring)
 tuna login
-# сервер и демон туннеля (перезапускает клиент при обрыве; URL постоянный)
-powershell -ExecutionPolicy Bypass -File scripts\windows\run-app-server.ps1
-powershell -ExecutionPolicy Bypass -File scripts\windows\run-tuna-tunnel.ps1 -Subdomain quick-hedgehog-5724
+# основной способ запуска/проверки сервера и туннеля (запускает недостающее, печатает URL и логи)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\start-public-stack.ps1
 ```
+
+Ручной запуск обёрток `run-app-server.ps1` и `run-tuna-tunnel.ps1` (`powershell -ExecutionPolicy Bypass -File scripts\windows\run-app-server.ps1`, `...\run-tuna-tunnel.ps1 -Subdomain quick-hedgehog-5724`) оставлен только как отладочный: `stop-public-stack.ps1`/`restart-public-stack.ps1` останавливают обёртки с относительным путём (`-File scripts\windows\run-*.ps1`), только если обёртка связана с worker-процессом нашего проекта (чужие копии не затрагиваются), но ручной запуск может конфликтовать с mutex/ярлыками автозагрузки — для обычного запуска используйте `start-public-stack.ps1` или ярлыки.
 
 URL: `https://quick-hedgehog-5724.a.tuna.free` (пишется в `logs\public-url.txt`; `PUBLIC_ORIGIN` в `.env` должен совпадать). Для API-клиентов и curl передавайте заголовок `tuna-skip-browser-warning: 1`; в браузере при первом заходе Tuna показывает страницу подтверждения — нужно один раз нажать «Посетить» (дальше предупреждение не показывается). Логи: `logs\server.log`, `logs\tuna-tunnel.log`. Инспектор запросов отключён (`--inspect=false`), чтобы не сохранять тела запросов и cookie.
 
 Сессия Tuna действует до истечения срока (сейчас до 17.01.2027); после этого выполните `tuna login` заново. При необходимости постоянный поддомен можно посмотреть в личном кабинете или в логе при запуске `tuna http`.
 
-Автозапуск (от имени администратора): `scripts\windows\install-public-tunnel-task.ps1` — создаёт задачи `TrenerApp` и `TrenerPublicTunnel` (AtStartup, S4U). Без прав администратора на ноутбуке созданы ярлыки `Trener App.lnk` и `Trener Tunnel.lnk` в автозагрузке пользователя (`shell:startup`); они запускают те же скрипты скрыто после входа в Windows. Скрипты используют named mutex (нет дублей) и перезапускают сервер/туннель при падении.
+Автозапуск (от имени администратора): `scripts\windows\install-public-tunnel-task.ps1` — создаёт задачи `TrenerApp` и `TrenerPublicTunnel` (AtStartup, S4U). Без прав администратора на ноутбуке создаются ярлыки `Trener App.lnk` и `Trener Tunnel.lnk` в автозагрузке пользователя (`shell:startup`) — они запускают те же скрипты скрыто после входа в Windows (ярлыки создаёт/обновляет `start-public-stack.ps1`, см. ниже). Скрипты используют named mutex (нет дублей) и перезапускают сервер/туннель при падении.
+
+#### Если сайт упал: запуск и перезапуск без администратора
+
+Выполняйте команды из корня проекта:
+
+```powershell
+# запустить/проверить (если уже работает — ничего не перезапускает; запускает только недостающее)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\start-public-stack.ps1
+
+# полный перезапуск сервера и туннеля
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\restart-public-stack.ps1
+
+# остановить процессы проекта (и отключить проектные задачи планировщика)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\stop-public-stack.ps1
+```
+
+- `start-public-stack.ps1` проверяет локальный `/api/v1/ready` и публичные `/api/v1/ready` и `/api/v1/health` (через Tuna); проверка (`Test-Health`) требует HTTP 200 и JSON `ok:true`, а успех и код выхода 0 — только если все три проверки ОК (на первичные проверки отведён отдельный бюджет времени). Делает `.env` preflight (`PUBLIC_ORIGIN` должен совпадать с URL Tuna) и берёт mutex `Local\TrenerStartPublicStack` (ожидание до 10 с; если занят — код выхода 1). Режим управления выбирается по компонентам: для сервера — задача `TrenerApp` (предпочтительно, если включены и `TrenerApp`, и `TrenerServer`; при двух включённых выводится предупреждение с рекомендацией отключить лишнюю) или `TrenerServer`; для туннеля — `TrenerPublicTunnel`; если для компонента включённой задачи нет — создаётся/обновляется ярлык автозагрузки (`Trener App.lnk` / `Trener Tunnel.lnk`) и запуск идёт скрыто через `explorer.exe` (процессы переживают закрытие окна PowerShell). Если есть включённые задачи и одновременно ярлыки в Startup — выводится предупреждение о конфликте после перезагрузки (лишние ярлыки удалить/переименовать вручную). Задачи или ярлыки запускаются только для нездорового компонента; если задача уже в состоянии Running — скрипт ожидает восстановления. Ждёт до 30 с и печатает URL `https://quick-hedgehog-5724.a.tuna.free` и пути к логам (`logs\server.log`, `logs\tuna-tunnel.log`). Если стек уже работает, повторный запуск ничего не перезапускает.
+- `restart-public-stack.ps1` берёт mutex `Local\TrenerStartPublicStack` (ожидание до 10 с, при занятости — код 1), удерживает его и вызывает start с `-LockHeld`. Сначала останавливает и **отключает** (`Disable-ScheduledTask`) включённые проектные задачи (`TrenerHealth` первой, затем `TrenerApp`, `TrenerPublicTunnel`, `TrenerServer`), чтобы `TrenerHealth` не перезапустил сервер; при отказе прав процессы **не** убиваются, выводится подсказка запустить от администратора/отключить задачи вручную и код 1. Останавливает только процессы проекта (`run-app-server.ps1`, `run-tuna-tunnel.ps1`, `node server.js`, `tuna.exe --subdomain=quick-hedgehog-5724`); обёртки с относительным путём (`-File scripts\windows\run-*.ps1`) — только если обёртка связана с worker-процессом нашего проекта (чужие копии не затрагиваются). После остановки проверяет локальный `http://127.0.0.1:<Port>/api/v1/ready` (по умолчанию порт 3000): если сервер всё ещё отвечает (например, запущен вручную `node server/server.js` вне обёртки/ярлыка) — ошибка, новый стек не запускается, код 1 (такой процесс остановите вручную). Выдерживает контрольное окно ~4.2 с (ловит перезапуск обёрткой) и запускает стек заново.
+- `stop-public-stack.ps1` (параметр `-Port`, по умолчанию 3000) — те же mutex `Local\TrenerStartPublicStack` (ожидание до 10 с, при занятости код 1), остановка и отключение включённых проектных задач (`TrenerHealth` первой, затем `TrenerApp`, `TrenerPublicTunnel`, `TrenerServer`) и процессов проекта (сервер и туннель), не затрагивая остальные программы; при отказе прав процессы не убиваются, выводится подсказка про администратора/ручное отключение задач и код 1. После остановки проверяет `http://127.0.0.1:<Port>/api/v1/ready`: если сервер всё ещё отвечает (ручной `node server/server.js` вне обёртки/ярлыка) — ошибка и код 1. Выдерживает контрольное окно ~4.2 с; при успешном отключении печатает подсказку, как вернуть задачи (`Enable-ScheduledTask -TaskName ...` или install-скрипт).
+- Если скрипты запускаются не из корня проекта — указывайте полный путь к `.ps1`, например `-File "C:\path\to\Тренажёр\scripts\windows\start-public-stack.ps1"`.
+
+После входа в Windows ярлыки в автозагрузке поднимают стек сами (сервер и туннель перезапускаются при падении, named mutex не даёт дублей). Для возврата к режиму задач планировщика после `stop`/`restart` включите отключённые задачи (`Enable-ScheduledTask -TaskName TrenerHealth` и т.д.) или перезапустите install-скрипт. Для реальных учеников используйте российский VPS/прокси (или платный тариф Tuna без предупреждения) с постоянным HTTPS-адресом.
 
 Проверить текущий URL:
 ```powershell
 Get-Content .\logs\public-url.txt
 (Select-String -Path .env -Pattern '^PUBLIC_ORIGIN=').Line
 ```
-
-Для реальных учеников используйте российский VPS/прокси (или платный тариф Tuna без предупреждения) с постоянным HTTPS-адресом.
 
 ## 3. Автозапуск, логи и питание ноутбука
 

@@ -1313,21 +1313,27 @@
                           "title": "Дискриминант и формула корней",
                           "paragraphRef": "п. 21",
                           "skill": "решать квадратные уравнения по формуле корней",
-                          "plannedCount": 11
+                          "plannedCount": 11,
+                          "dataFile": "math/8/algebra/uravneniya-i-sistemy-diskriminant.json",
+                          "description": "Дискриминант D = b² − 4ac и формула корней: решение квадратных уравнений и определение числа корней."
                         },
                         {
                           "id": "math-8-uravneniya-i-sistemy-t01-s03",
                           "title": "Решение задач с помощью квадратных уравнений",
                           "paragraphRef": "п. 22",
                           "skill": "составлять уравнение по условию текстовой задачи",
-                          "plannedCount": 9
+                          "plannedCount": 9,
+                          "dataFile": "math/8/algebra/uravneniya-i-sistemy-zadachi.json",
+                          "description": "Решение текстовых задач с помощью квадратных уравнений: составление уравнения по условию и отбор корней по смыслу задачи."
                         },
                         {
                           "id": "math-8-uravneniya-i-sistemy-t01-s04",
                           "title": "Теорема Виета",
                           "paragraphRef": "п. 23",
                           "skill": "применять теорему Виета и обратную теорему",
-                          "plannedCount": 8
+                          "plannedCount": 8,
+                          "dataFile": "math/8/algebra/uravneniya-i-sistemy-vieta.json",
+                          "description": "Теорема Виета и обратная теорема: связь корней и коэффициентов, нахождение корней и подбор уравнения."
                         }
                       ]
                     },
