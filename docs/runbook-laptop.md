@@ -68,24 +68,27 @@ Invoke-WebRequest http://127.0.0.1:3000/api/v1/ready -UseBasicParsing
 - Брандмауэр Windows: не создавайте входящее правило для порта 3000; входящий трафик — только к прокси/туннелю (HTTPS).
 - Проверьте, что снаружи открывается только HTTPS-сайт, а `http://<IP>:3000` недоступен.
 
-### Временный публичный тест через Serveo (для друзей/знакомых)
+### Временный публичный тест через localtunnel (для друзей/знакомых)
 
-Быстрый способ открыть сайт наружу без домена и аккаунта (только для теста, зарубежный посредник):
+Бесплатный анонимный Serveo закрывает туннель через ~10 минут, поэтому для длительного теста используется localtunnel с постоянным поддоменом (только для теста, зарубежный посредник):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\windows\start-public-tunnel.ps1
+# сервер и демон localtunnel (перезапускает клиент при обрыве; URL постоянный)
+powershell -ExecutionPolicy Bypass -File scripts\windows\run-app-server.ps1
+powershell -ExecutionPolicy Bypass -File scripts\windows\run-localtunnel.ps1 -Subdomain trener-sereg-test
 ```
 
-Скрипт поднимает SSH-туннель Serveo на `127.0.0.1:3000`, получает новый HTTPS-адрес, обновляет `PUBLIC_ORIGIN` в `.env`, перезапускает сервер и печатает `PUBLIC_URL=...`; адрес также сохраняется в `logs\public-url.txt`. Узнать текущий URL в любой момент:
+URL: `https://trener-sereg-test.loca.lt` (пишется в `logs\public-url.txt`; `PUBLIC_ORIGIN` в `.env` должен совпадать). При первом заходе localtunnel показывает страницу-напоминание: нужно ввести **IP, показанный на этой же странице** (например `46.166.162.144`) — один раз на 7 дней для каждого посетителя. Логи: `logs\server.log`, `logs\localtunnel.log`.
 
+Автозапуск (от имени администратора): `scripts\windows\install-public-tunnel-task.ps1` — создаёт задачи `TrenerApp` и `TrenerPublicTunnel` (AtStartup, S4U). Без прав администратора процессы можно запустить отдельно (как в текущем тестовом запуске).
+
+Проверить текущий URL:
 ```powershell
 Get-Content .\logs\public-url.txt
 (Select-String -Path .env -Pattern '^PUBLIC_ORIGIN=').Line
 ```
 
-При первом заходе в браузере Serveo показывает предупреждение — нужно нажать «Continue to Site». Адрес меняется при каждом перезапуске туннеля (скрипт обновляет `.env` и сервер автоматически); при обрыве SSH просто запустите скрипт снова. После теста туннель можно закрыть, а для реальных учеников использовать российский VPS/прокси или Tailscale Funnel с постоянным адресом.
-
-Для длительного теста можно запустить демон `scripts\windows\run-public-tunnel.ps1`: он держит SSH-туннель, при обрыве переподключается, получает новый URL, обновляет `.env`, перезапускает сервер и пишет `logs\public-url.txt` (лог — `logs\tunnel-daemon.log`). Автозапуск — `scripts\windows\install-public-tunnel-task.ps1` (задача `TrenerPublicTunnel`, требует прав администратора; при регистрации из обычной сессии можно запустить скрипт отдельным процессом). В `logs\tunnel-daemon.log` видно текущий `PUBLIC_URL=...`.
+Для реальных учеников используйте российский VPS/прокси или Tailscale Funnel с постоянным HTTPS-адресом.
 
 ## 3. Автозапуск, логи и питание ноутбука
 
