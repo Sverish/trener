@@ -68,17 +68,21 @@ Invoke-WebRequest http://127.0.0.1:3000/api/v1/ready -UseBasicParsing
 - Брандмауэр Windows: не создавайте входящее правило для порта 3000; входящий трафик — только к прокси/туннелю (HTTPS).
 - Проверьте, что снаружи открывается только HTTPS-сайт, а `http://<IP>:3000` недоступен.
 
-### Временный публичный тест через localtunnel (для друзей/знакомых)
+### Временный публичный тест через Tuna (для друзей/знакомых)
 
-Бесплатный анонимный Serveo закрывает туннель через ~10 минут, поэтому для длительного теста используется localtunnel с постоянным поддоменом (только для теста, зарубежный посредник):
+Бесплатный анонимный Serveo закрывает туннель через ~10 минут, а localtunnel периодически отдаёт 408/502 и требует ввод IP, поэтому для длительного теста используется российский сервис Tuna (бесплатный тариф: 1 HTTP-туннель без ограничения по времени и 1 постоянный поддомен):
 
 ```powershell
-# сервер и демон localtunnel (перезапускает клиент при обрыве; URL постоянный)
+# один раз: вход в аккаунт Tuna (сессия хранится в системном keyring)
+tuna login
+# сервер и демон туннеля (перезапускает клиент при обрыве; URL постоянный)
 powershell -ExecutionPolicy Bypass -File scripts\windows\run-app-server.ps1
-powershell -ExecutionPolicy Bypass -File scripts\windows\run-localtunnel.ps1 -Subdomain trener-sereg-test
+powershell -ExecutionPolicy Bypass -File scripts\windows\run-tuna-tunnel.ps1 -Subdomain quick-hedgehog-5724
 ```
 
-URL: `https://trener-sereg-test.loca.lt` (пишется в `logs\public-url.txt`; `PUBLIC_ORIGIN` в `.env` должен совпадать). При первом заходе localtunnel показывает страницу-напоминание: нужно ввести **IP, показанный на этой же странице** (например `46.166.162.144`) — один раз на 7 дней для каждого посетителя. Логи: `logs\server.log`, `logs\localtunnel.log`.
+URL: `https://quick-hedgehog-5724.a.tuna.free` (пишется в `logs\public-url.txt`; `PUBLIC_ORIGIN` в `.env` должен совпадать). Для API-клиентов и curl передавайте заголовок `tuna-skip-browser-warning: 1`; в браузере при первом заходе Tuna показывает страницу подтверждения — нужно один раз нажать «Посетить» (дальше предупреждение не показывается). Логи: `logs\server.log`, `logs\tuna-tunnel.log`. Инспектор запросов отключён (`--inspect=false`), чтобы не сохранять тела запросов и cookie.
+
+Сессия Tuna действует до истечения срока (сейчас до 17.01.2027); после этого выполните `tuna login` заново. При необходимости постоянный поддомен можно посмотреть в личном кабинете или в логе при запуске `tuna http`.
 
 Автозапуск (от имени администратора): `scripts\windows\install-public-tunnel-task.ps1` — создаёт задачи `TrenerApp` и `TrenerPublicTunnel` (AtStartup, S4U). Без прав администратора процессы можно запустить отдельно (как в текущем тестовом запуске).
 
@@ -88,7 +92,7 @@ Get-Content .\logs\public-url.txt
 (Select-String -Path .env -Pattern '^PUBLIC_ORIGIN=').Line
 ```
 
-Для реальных учеников используйте российский VPS/прокси или Tailscale Funnel с постоянным HTTPS-адресом.
+Для реальных учеников используйте российский VPS/прокси (или платный тариф Tuna без предупреждения) с постоянным HTTPS-адресом.
 
 ## 3. Автозапуск, логи и питание ноутбука
 
